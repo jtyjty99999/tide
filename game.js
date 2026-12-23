@@ -304,8 +304,10 @@ function autoNext(){
   }
   gather(i)
 }
-const headings={map:'出海地图',market:'海港市场',home:'海边小屋',book:'潮间图鉴',medal:'我的成就',bag:'我的背包',trap:'我的地笼',time:'潮汐时钟',help:'潮间日记',updates:'更新记录'}
+const headings={map:'出海地图',market:'海港市场',cabinet:'标本与珍藏',bed:'休息',rack:'工具架',tank:'水族箱',book:'潮间图鉴',medal:'我的成就',bag:'我的背包',trap:'我的地笼',time:'潮汐时钟',help:'潮间日记',updates:'更新记录'}
 function closeMenu(){
+  if(el('panel').classList.contains('watching'))return zoomTank(false)
+  if(!el('house').hidden)return menu==='home'?leaveHouse():showHouse()
   menu='';el('cover').hidden=true;draw()
 }
 function openMenu(id,section='',index=0,keepScroll=false){
@@ -318,8 +320,10 @@ function openMenu(id,section='',index=0,keepScroll=false){
   const old=keepScroll?el('paper')?.scrollTop||0:0
   menu=id;tab=section;selected=index
   el('cover').hidden=false
-  el('panel').innerHTML=`<header><h2 id="heading">${headings[id]}</h2>${['market','map','bag'].includes(id)?money(s.gold):''}${btn('close',icon('close',17),'mini','关闭')}</header><div id="paper">${pages[id]()}</div>`
+  el('house').inert=true
+  el('panel').innerHTML=`<header><h2 id="heading">${headings[id]}</h2>${['market','map','bag','tank'].includes(id)?money(s.gold):''}${btn('close',icon('close',17),'mini','关闭')}</header><div id="paper">${pages[id]()}</div>`
   el('paper').scrollTop=old
+  if(!el('house').hidden)save()
   if(index&&id==='market'&&!keepScroll)el('gear'+index)?.scrollIntoView({block:'nearest'})
 }
 function refresh(){save();openMenu(menu,tab,selected,true)}
@@ -351,12 +355,16 @@ const pages={
     }).join(''):`<div class="summary">一键售卖会保留珍藏 ${action('sellBio','卖出全部生物 '+money(sumSell()),!sumSell())}</div>`+inventory('sell'))
   },
   bag(){
-    return `<div class="summary">已用 ${count(s.bag)} / ${cap(s)} 格 ${action('market:sell','去售卖')}${action('home:make','做标本',false,'gold')}</div>`+inventory('bag')
+    return `<div class="summary">已用 ${count(s.bag)} / ${cap(s)} 格 ${action('market:sell','去售卖')}${action('cabinet:make','做标本',false,'gold')}</div>`+inventory('bag')
   },
-  home(){
+  tank:tankView,
+  rack:rackView,
+  bed(){
+    return `<div class="row rest">${sprite(8,72)}<div><b>第 ${day(s.time)} 天　体力 ${s.energy} / 100</b><small>睡到明早 07:00，恢复全部体力。</small></div>${action('sleep','休息一晚')}</div>`
+  },
+  cabinet(){
     if(!tab)tab='shelf'
-    return `<div class="row rest">${sprite(8,72)}<div><b>第 ${day(s.time)} 天　体力 ${s.energy} / 100</b><small>睡到明早 07:00，恢复全部体力。</small></div>${action('sleep','休息一晚')}</div>`+
-      tabs([['shelf','标本与珍藏 · '+count(s.show)],['make','制作与陈列']])+
+    return tabs([['shelf','标本与珍藏 · '+count(s.show)],['make','制作与陈列']])+
       (tab==='make'?'<p>每种可陈列一件，将消耗背包中的一件收获。</p>'+inventory('home'):
       `<div class="shelf">${species.filter(a=>s.show[a.id]).map(a=>btn('detail:'+a.id,animal(a.id,70)+a.name,'display')).join('')}${btn('tab:make','＋<small>添加展品</small>','display new')}</div>`)
   },
@@ -414,6 +422,7 @@ const pages={
       <p>拖动画面、滚轮或方向键可查看周围。点击空地走过去，点小地图回到角色。白框表示视野，红点是你，金点是地笼。<br>点击冒泡的双孔挖沙。同一片礁滩里只有少数石头下藏着蟹。留意缝边的细小动静，翻石后赶紧点横跑的蟹。空查用时 2 分钟，不扣体力。走动会惊动附近的鱼虾和沙蟹，站在洞边不动，等它们探头再点。</p><p>点桌珊瑚放下诱饵，点水草拨开叶片，观察藤壶旁的螺尖。图鉴里的「限定」列出 7 种只在特定时段、海域和装备等级下出现的生物。</p>
       <p>按 1–6 或点击底栏选工具。拿错时会自动换上合适的工具。自动赶海会自己找线索和换工具，打开菜单可暂停。</p>
       <p>在海边每 5 秒流逝 1 分钟，打开菜单或切到后台暂停。每次捕捉另用 15 分钟，消耗 ${cost(s)} 点体力。蟹螯和龙虾的棘刺可能伤人。地笼要等 2 小时，右上角可快进。</p>
+      <p>进小屋后，点地板走动，左右滑动查看家具。点缸放养对应海域的生物，点标本柜制作标本，点工具架换装备，点床休息。</p>
       <p>背包装满就去市场售卖，或回家制成标本。买鱼叉能捕鱼，买潜具后从地图潜入珊瑚礁，升级可去深水区。回小屋睡一晚可恢复体力。</p>
       <small>${storageOK?'进度自动保存在此设备。':'当前存储不可用，退出后进度可能丢失。'} 海域、潮时、稀有度、价格与成功率均为游戏设定。图鉴附有物种参考资料。</small></div>`
   }
@@ -441,9 +450,29 @@ function command(key,hit=false){
     auto=true;draw();autoNext();return
   }
   if(auto){stop();draw()}
+  if(cmd==='home')return showHouse()
+  if(cmd==='tank')return openMenu('tank','',i)
   if(pages[cmd])return openMenu(cmd,arg)
   switch(cmd){
     case 'close':return closeMenu()
+    case 'observe':return zoomTank(!el('panel').classList.contains('watching'))
+    case 'leave':return leaveHouse()
+    case 'unlock':
+      if(!buyTank(s,i))return
+      sound('sell');notify(aquariums[i].name+' 已安放')
+      return openMenu('tank','stock',i)
+    case 'stock':case 'take':{
+      const adding=cmd==='stock'
+      if(!(adding?stockTank:retrieveTank)(s,selected,i))return
+      sound('get');notify(species[i].name+(adding?' 已放养':' 已放回背包'))
+      return openMenu('tank',adding?'watch':'take',selected)
+    }
+    case 'inhabitant':
+      el('tankNote').textContent=species[i].name+' · '+species[i].note
+      return
+    case 'equip':
+      if(i>=4||!s.lv[i])return
+      s.tool=i;notify('已带上'+tools[i].name);return refresh()
     case 'gear':return openMenu('market','gear',i)
     case 'detail':return openMenu('book','全部',i)
     case 'tab':return openMenu(menu,arg)
@@ -474,7 +503,7 @@ function command(key,hit=false){
     case 'mount':
       if(!s.bag[i]||s.show[i])return
       s.bag[i]--;s.show[i]++;sound('get');notify(species[i].name+' 已放入展柜')
-      return openMenu('home','shelf')
+      save();return openMenu('cabinet','shelf')
     case 'sleep':
       advance(s,1440-s.time%1440+420);s.energy=100
       notify('新的一天，体力已恢复');return closeMenu()
@@ -500,7 +529,7 @@ document.addEventListener('pointerdown',e=>{
 document.addEventListener('click',e=>{
   const b=e.target.closest('button')
   if(b){
-    if(menu&&!el('panel').contains(b))return
+    if(menu&&!(menu==='home'?el('house'):el('panel')).contains(b))return
     return command(b.dataset.act,!!e.target.closest('.runner')||e.detail===0)
   }
   if(e.target===el('cover'))return closeMenu()

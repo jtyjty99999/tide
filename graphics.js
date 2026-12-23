@@ -231,7 +231,7 @@ function surf(){
   let last=0
   function frame(now){
     requestAnimationFrame(frame)
-    if(now-last<65||!el('cover').hidden)return
+    if(now-last<65||menu)return
     last=now
     const w=Math.round(canvas.clientWidth/2),h=Math.round(canvas.clientHeight/2)
     if(w!==canvas.width||h!==canvas.height){canvas.width=w;canvas.height=h}

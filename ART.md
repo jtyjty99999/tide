@@ -1,6 +1,6 @@
 # 潮间日记美术资源
 
-以下六幅原创像素素材均由内置 image_gen 生成。游戏本地读取 PNG 图像，精灵定位通过 CSS 完成。潜水员以岸上角色为参考。应用图标由系统工具将角色图转成 ICNS。
+以下原创像素素材均由内置 image_gen 生成。游戏本地读取 PNG 图像，精灵定位通过 CSS 完成。潜水员以岸上角色为参考。应用图标由系统工具将角色图转成 ICNS。
 
 ## assets/beach.png
 
@@ -20,7 +20,7 @@ Create a second game sprite of the same character shown in the reference, now in
 
 ## assets/species.png
 
-Game assets for an original cozy seaside pixel RPG. A PERFECTLY SQUARE 4 column by 4 row sprite sheet on a transparent background with exactly 16 separate evenly spaced centered icons filling 75 percent of their equally sized square cells, ample transparent space between them. No dividing lines, no shadows, no letters, NO text or frames. All species are naturalistic in shape and color but rendered in lovely vivid chunky 32px retro pixel art style, visible stepped square pixel clusters, highlights and bold dark brown outlines. 
+Game assets for an original cozy seaside pixel RPG. A PERFECTLY SQUARE 4 column by 4 row sprite sheet on a transparent background with exactly 16 separate evenly spaced centered icons filling 75 percent of their equally sized square cells, ample transparent space between them. No dividing lines, no shadows, no letters, NO text or frames. All species are naturalistic in shape and color but rendered in lovely vivid chunky 32px retro pixel art style, visible stepped square pixel clusters, highlights and bold dark brown outlines.
 Row 1 left to right: a closed oval cream clam with brown zigzag patterns on the shell; a single long thin tan rectangular razor clam; a single glossy dark purple mussel; a beautiful mint green piece of sea glass.
 Row 2: a brown and maroon colored Asian shore crab with banded legs; an orange fiddler crab with ONE huge white and orange claw; a green mud crab with massive dark green pincers; a blue grey swimming crab with a wide diamond shaped body. All crabs viewed from above.
 Row 3: a Japanese tiger prawn with brown stripes in side view; a large black tiger shrimp with yellow stripes in side view; a blue green white-striped spiny lobster with long antennae viewed from above; a shiny round silvery pink pearl.
@@ -28,9 +28,9 @@ Row 4: a silvery charcoal black sea bream; a red orange coral grouper fish with 
 
 ## assets/items.png
 
-A production pixel art sprite atlas for a delightful original seaside foraging RPG. Perfectly square image, TRANSPARENT background. EXACT 4 columns by 4 rows of 16 separate inventory item icons with NO cells visible. Each icon is centered at the exact center of its own equal square grid cell and fills 72% of its cell. Ample transparent spacing. NO shadows, no borders around cells, NO text, letters, numbers or scenery. Authentic lush chunky 32x32 pixel sprites enlarged, sharp stairstep pixels, bold dark brown 1 pixel outline around each item, punchy vibrant colors and excellent shading and highlights, highly readable silhouettes. 
+A production pixel art sprite atlas for a delightful original seaside foraging RPG. Perfectly square image, TRANSPARENT background. EXACT 4 columns by 4 rows of 16 separate inventory item icons with NO cells visible. Each icon is centered at the exact center of its own equal square grid cell and fills 72% of its cell. Ample transparent spacing. NO shadows, no borders around cells, NO text, letters, numbers or scenery. Authentic lush chunky 32x32 pixel sprites enlarged, sharp stairstep pixels, bold dark brown 1 pixel outline around each item, punchy vibrant colors and excellent shading and highlights, highly readable silhouettes.
 Row one from left to right: a single golden yellow work glove, a silver hand digging trowel with red wooden handle diagonal, a round green fishing hand net with wooden handle diagonal, a trident fishing spear with shiny silver prongs diagonal.
-Row two left to right: green wire box crab trap with small red float, blue diving goggles with yellow snorkel, a cute big brown leather backpack, a folded paper treasure map with red X. 
+Row two left to right: green wire box crab trap with small red float, blue diving goggles with yellow snorkel, a cute big brown leather backpack, a folded paper treasure map with red X.
 Row three left to right: a small wooden seaside cottage with red roof, a wooden merchant market stall with red striped awning, a closed teal field guide book featuring a golden seashell on its cover, a gold trophy cup with red ribbons.
 Row four left to right: a large pink ridged scallop shell, a cute red crab with raised claws, a mossy blue gray round rock with a tiny tuft of seaweed on it, a blue metal pail filled with pretty seashells.
 Keep strict 4x4 alignment. Single icon per slot.
@@ -88,3 +88,20 @@ Row 1: four DIFFERENT individual tide-worn dark slate boulders with gray-blue fa
 Row 2: four different connected rocky outcrops built from many irregular overlapping dark grey basalt rocks with tiny green seaweed and barnacles, natural fractured ledges and small gravel edges.
 Row 3: four different low colorful coral reef formations, irregular mounds with clusters of many little corals and deep teal craggy rock crevices. Varied rounded orange, turquoise, pink and lavender polyps, branching corals, seaweed. Lush.
 Row 4: a dark submerged reef rubble outcrop with blue sponges, a group of twisting mangrove roots emerging from mud, a tangle of driftwood sticks with green wrack, a ragged meadow of ribbon seagrass.
+
+## assets/cottage.png
+
+Original exquisite cozy 16-bit pixel art game BACKGROUND, landscape 3:2. Show one large seaside naturalist's wooden cottage interior filling the ENTIRE rectangular image, NO outer border, no UI, no text, no characters, no animals. A straight-on orthographic top-down 3/4 RPG view. Tiny beautiful crisp square pixel clusters, dark chocolate contours, high readability. Authentic crafted sprites, vibrant summer light. All vertical room edges are vertical, horizontal back wall parallel to image, never isometric diagonal.
+PRECISE GAMEPLAY LAYOUT. The TOP 38 percent of the image is one long back wall of honey wood planks and beams, running left to right. Arrange furnishings against the back wall in this order. Far left a teal arched door with brass porthole. At 27% across a WIDE EMPTY wooden open display case with exactly two large rectangular wide EMPTY dark wooden shelf compartments for displaying specimens later, brass drawer base. At exact horizontal center a beautiful wide sash window with sea breeze gauze curtains looking out at sparkling turquoise ocean, blue sky and clouds, creeping greenery and a seashell wind chime. At 71% across a wide EMPTY pegboard above a little workbench with drawers to hang tools onto later. Far right a cozy single bed in front of wall with quilted turquoise blanket, white pillow, bedside lantern. Add lovingly detailed nautical interior trim, hanging copper lanterns, fishing net floats, small potted houseplants only along the sides and upper wall. Keep display cabinet shelves and tool board empty.
+BOTTOM 60 percent is a very spacious unobstructed EMPTY expanse of warm honey maple wood floorboards, front view looking down, beautiful grain and little nailheads, a soft patch of sunshine cast diagonally on the floor from the window. Small round flat woven blue rug at the center around 53% down. The entire lower third must be bare continuous wooden floor all the way to the bottom edge for later placement of furniture by the game. No foreground objects, NO fish tanks, no tables or chairs in middle, no foreground wall, no cutaway. Full bleed, gorgeous cozy inviting atmosphere.
+
+## assets/aquariums.png
+
+Pixel art environment atlas for a cozy ocean collecting game. LANDSCAPE 3:2 rectangular sheet, EXACTLY SIX separate SQUARE underwater aquarium backgrounds tiled edge to edge in an EXACT 3 columns x 2 rows grid. Boundaries vertical at 1/3 and 2/3 width, horizontal precisely at 1/2 height, no strokes, no gaps, no margins. These are straight-on front views INTO the water. Each square is a different lovingly landscaped underwater environment. Water fills each square to the very top. No aquarium glass, frames, borders, UI, no text, no creatures, NO FISH, NO ANIMALS anywhere. Clean luminous Japanese 16-bit pixel art with rich nuanced colors, crisp clusters, stepped pixels. Each square has an open luminous central swimming area covering 75 percent and a low, relatively flat substrate across bottom 16%, details framing outer left and right. Subtle shafts of light from top, peaceful and gorgeous.
+TOP LEFT: shallow clear light cyan beach sand tank with a soft wavy pale golden sand bottom, a couple tiny smooth white pebbles and short green seagrass tufts at corners.
+TOP CENTER: temperate emerald tidepool, framing piles of dark blue-grey basalt boulders and golden-green kelp at edges and pebble floor.
+TOP RIGHT: lush tropical mangrove estuary, jade water with a tangle of distinctive slender dark brown branching stilt roots entering water from top left and right corners, muddy floor and sprouting shoots. Empty center.
+BOTTOM LEFT: tropical coral reef turquoise open blue water, elaborate pink orange and lavender staghorn and table corals in bottom corners.
+BOTTOM CENTER: mysterious deep navy blue open water with subtle shafts of blue light, midnight blue boulders, a sunken broken ship on the far right, a few glowing sea fans, indigo sand.
+BOTTOM RIGHT: deep blue underwater cavern with a rocky arch.
+NO animals of any kind. Make sure grid is perfectly regular.

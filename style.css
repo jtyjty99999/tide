@@ -448,3 +448,135 @@ article a{display:block;margin-top:8px;color:#176a73;font-size:13px}
   .releases section{padding:9px}
   .releases ul{font-size:14px}
 }
+
+/* The fishing cottage is a separate scrollable scene above the paused coast. */
+.indoors :is(#scene,#hud,#chart){visibility:hidden}
+#house,#interior,#furniture{position:absolute;inset:0}
+#house{z-index:4;background:#472619;--dockH:0px}
+#interior{bottom:var(--dockH);overflow:auto hidden;overscroll-behavior:contain;touch-action:pan-x}
+#room{position:relative;min-width:100%;width:max(580px,calc(150dvh - 1.5 * var(--dockH)));height:100%;background:url(assets/cottage.png) center/100% 100%;image-rendering:pixelated;container-type:size}
+#room.evening:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 33% 10%,#ffae3222,transparent 32%),radial-gradient(ellipse at 72% 10%,#ffae3230,transparent 32%),#26186342}
+#homeBar{position:absolute;inset:calc(var(--st) + 10px) calc(var(--sr) + 12px) auto calc(var(--sl) + 12px);display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+#homeBar button{pointer-events:auto}
+#homeBar .panel{padding:7px 12px 10px;display:flex;gap:7px;align-items:center}
+.houseStats .money{margin-left:6px}
+.houseTitle{position:absolute;left:50%;translate:-50% 0}
+.houseTitle small{color:#8a5032}
+.houseDock{display:none}
+#resident{position:absolute;left:50%;top:64%;width:17cqh;aspect-ratio:1;translate:-50% -93%;pointer-events:none}
+#resident:before{content:'';position:absolute;left:21%;right:21%;bottom:0;height:11%;border-radius:50%;background:#55241059;box-shadow:0 1px 4px #52240966}
+#resident:not(.moving):after{content:"";position:absolute;inset:0;background:url(assets/hero.png) center/contain no-repeat;animation:idle 1.8s steps(2) infinite}
+#houseRig{display:none;position:absolute;top:-14%;left:-14%;width:128%;height:128%}
+.moving #houseRig{display:block}
+#furniture>button{position:absolute;top:14%;height:31%;border-radius:8px;touch-action:pan-x}
+#furniture>button:is(:hover,:focus-visible){box-shadow:inset 0 0 0 3px #fff2adbb,0 0 10px #ffd671a1}
+#furniture>button>b{position:absolute;bottom:2%;padding:2px 9px 3px;border-radius:7px;background:#ffecb1;color:#562c19;border:2px solid #693219;box-shadow:inset 0 -2px #eaac5b,0 2px #451c10;font-size:clamp(12px,1.2cqw,18px)}
+.door{left:6%;width:10.4%}
+.cupboard{left:17.4%;width:20%}
+.pegboard{left:63.5%;width:19%}
+#furniture .quilt{left:84%;width:15.6%;top:26%;height:23%}
+.cupboard>span,.pegboard>span{display:grid;position:absolute;grid-template:repeat(2,1fr)/repeat(4,1fr);place-items:center;top:13%;left:6%;width:88%;height:57%}
+.pegboard>span{top:4%;height:48%}
+#furniture>button span :is(.sprite,svg){width:4.25cqw!important;height:4.25cqw!important;filter:drop-shadow(0 2px 1px #371909aa)}
+#furniture .cupboard span :is(.sprite,svg){align-self:end}
+.tankLine{position:absolute;left:2.5%;right:2.5%;top:70%;height:27%;display:flex;gap:1.4%}
+.fishcase{display:flex;flex:1;flex-direction:column;position:relative;min-width:0;gap:0;touch-action:pan-x;filter:drop-shadow(0 .65cqh .25cqh #4e210a66)}
+.fishcase:hover:not(:disabled){filter:brightness(1.1) drop-shadow(0 0 5px #fffdb4)}
+.waterbox{position:relative;isolation:isolate;display:block;overflow:hidden;container-type:inline-size;background:url(assets/aquariums.png) no-repeat;background-size:303% 202%;image-rendering:pixelated}
+.habitat0{background-position:.25% .5%}
+.habitat1{background-position:50% .5%}
+.habitat2{background-position:99.75% .5%}
+.habitat3{background-position:.25% 99.5%}
+.habitat4{background-position:50% 99.5%}
+.waterbox:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 12%,#ffffff24 12.5% 17%,transparent 17.5% 19%,#fff2 19.5% 21%,transparent 21.5%);box-shadow:inset 0 0 0 1px #d1ffffb3,inset 0 0 15px #04305559;pointer-events:none}
+.fishcase .waterbox{width:95%;height:72%;border:.4cqh solid #453023;border-top:.88cqh ridge #784928;box-shadow:0 -2px #422315,inset 2px 3px #efffff80,0 0 2.4cqh #86fff4;border-radius:5px 5px 2px 2px}
+.unbuilt .waterbox{filter:saturate(.72);box-shadow:none;opacity:.65;border-style:dashed;border-top:2px dashed #fff6c7}
+.unbuilt .waterbox:before{content:"＋";position:absolute;top:50%;left:50%;translate:-50% -50%;font-size:4cqh;line-height:1.2;background:#331100;color:white;border:2px dashed white;border-radius:20%;width:5cqh}
+.unbuilt .aeration{display:none}
+.plinth{display:flex;align-items:center;justify-content:space-evenly;width:100%;height:28%;border:clamp(2px,.35cqh,4px) solid #4a2515;border-radius:3px;background:linear-gradient(#faba68 6%,#a04c1f 12% 21%,#632e1c 22% 26%,#ae5c29 27%,#72381c 95%);box-shadow:inset 0 -3px #502719,inset 4px 0 #ffbe7061,inset -4px 0 #48200a66;color:#fff5bf;font-size:clamp(11px,1.1cqw,18px);text-shadow:0 1px #422}
+.plinth>span{display:flex;gap:3px;align-items:center}
+.plinth .money{font-size:inherit;color:#fff5bf;gap:2px}
+.plinth svg{width:1.1em!important;height:1.1em!important}
+.plinth strong{border:1px solid #633315;background:#ffe1a2;color:#5b301a;text-shadow:none;padding:1px 5px;border-radius:4px}
+@container (max-width:850px){
+  .plinth{font-size:10px}
+  .plinth strong{padding:0 2px}
+  .plinth>span>svg{display:none}
+}
+@media (orientation:portrait){
+  #house{--dockH:calc(64px + var(--sb))}
+  .houseDock{position:fixed;bottom:calc(10px + var(--sb));left:7px;right:7px;display:flex;gap:5px}
+  #homeBar .houseDock button{flex:1;justify-content:center;padding:8px 0 10px;font-size:14px}
+}
+@media (max-width:600px),(max-height:500px){
+  #homeBar .panel,#homeBar>.action{padding:6px 8px 8px;font-size:14px;gap:4px;border-width:2px}
+  .houseTitle small{display:none}
+  #homeBar{left:calc(var(--sl) + 6px);right:calc(var(--sr) + 6px);top:calc(var(--st) + 6px)}
+  .houseStats .money{font-size:14px;margin:0}
+}
+@media(max-width:355px){#homeBar .houseTitle{display:none}}
+
+/* Fish follow broad arcs. Crustaceans travel in bursts along the bottom. */
+.aquatic{position:absolute;translate:-50% -50%;display:block;aspect-ratio:1;animation:patrol var(--lap) ease-in-out var(--delay) infinite}
+.aquatic :is(svg,.animal){width:100%!important;height:100%!important;display:block;filter:drop-shadow(0 2px 1px #0b2e4f55)}
+.aquatic.swimmer :is(svg,.animal){animation:swimLevel 4.4s ease-in-out var(--delay) infinite}
+.aquatic.prawn{animation-name:dart}
+.aquatic.bivalve{animation:none}
+.aquatic.snail{animation-duration:52s}
+.aquatic.crawler{animation-name:amble}
+.aquatic.skipper{animation-name:hopMud}
+.aeration i{position:absolute;bottom:-10%;width:1.3%;aspect-ratio:1;border-radius:50%;border:1px solid #dfffffb0;box-shadow:inset 1px 1px #effbff99;animation:airUp 6s linear infinite}
+@keyframes airUp{0%{opacity:0}15%{opacity:.94}50%{translate:-1.7cqw 0}100%{bottom:100%;opacity:.3;scale:1.4}}
+@keyframes patrol{
+  0%,100%{transform:translateX(var(--span)) scaleX(.15)}
+  4%{transform:translateX(var(--span))}
+  46%{transform:translateX(calc(-1 * var(--span)))}
+  54%{transform:translateX(calc(-1 * var(--span))) scaleX(-1)}
+  96%{transform:translateX(var(--span)) scaleX(-1)}
+}
+@keyframes swimLevel{0%,100%{transform:translateY(-16%) rotate(3deg)}50%{transform:translateY(19%) rotate(-4deg)}}
+@keyframes dart{0%,30%,100%{transform:translate(-48%,15%)}40%,58%{transform:translate(115%,-80%) rotate(-13deg)}70%{transform:translate(10%,-20%)}}
+@keyframes amble{0%,20%,100%{transform:translateX(calc(-1 * var(--span)))}36%,58%{transform:translateX(var(--span))}64%,89%{transform:translateX(0)}}
+@keyframes hopMud{0%,52%,100%{transform:translateX(0)}56%{transform:translate(-33%,-43%)}61%,80%{transform:translateX(calc(-1 * var(--span)))}}
+@media(prefers-reduced-motion:reduce){#house *,#resident:after,.waterbox *{animation:none!important}}
+.tankNav,.tenants{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.tankNav h3{text-align:center;font-size:18px}
+.tankNav small{font-size:13px;color:#784121;display:block}
+.tankNav{margin:0 3px 12px}
+.closeup{border:4px solid #713f25;border-radius:9px;overflow:hidden;background:#123849;box-shadow:0 3px #452412;margin-bottom:14px}
+.closeup .waterbox{width:100%;height:clamp(215px,44dvh,430px)}
+.tankView p{text-align:center;margin:12px auto 0;font-size:14px}
+.tenants{flex-wrap:wrap;justify-content:center}
+.tenant{font-size:14px;background:#fffae1;border:1px solid #c69053;border-radius:7px;padding:3px 7px}
+#panel:has(.tankView){width:min(100%,770px)}
+@media(max-height:540px) and (orientation:landscape){
+  .tankView{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;align-content:start}
+  .tankView>*{grid-column:2}
+  .tankView .closeup{grid-column:1;grid-row:1/span 10;position:sticky;top:0;align-self:start;margin:0}
+  .closeup .waterbox{height:calc(100dvh - 137px)}
+  .tankView .tabs,.tankNav{margin-bottom:0}
+  .tankView .row{flex-wrap:wrap}
+  .tankView .row>div{min-width:95px}
+}
+@media(max-width:520px){
+  .closeup .waterbox{height:min(83vw,42dvh)}
+  #panel:has(.tankView) .money{font-size:15px}
+  .tankView .row{flex-wrap:wrap}
+  .tankView .row div{min-width:108px}
+  #panel:has([data-act^="equip:"]) .row{display:grid;grid-template-columns:42px 1fr auto}
+  #panel:has([data-act^="equip:"]) .row>div{grid-column:2/-1}
+  #panel:has([data-act^="equip:"]) .row .action{grid-column:3}
+  #panel:has([data-act^="equip:"]) .row [data-act^="equip:"]{grid-column:2}
+}
+
+.closeup{position:relative}
+.zoomTank{position:absolute;right:6px;top:6px;color:white;background:#103542cb;border:1px solid #caffff9c;font-size:13px;border-radius:8px;padding:6px 10px}
+#cover:has(.watching){padding:0}
+#panel.watching,#panel.watching #paper{padding:0;border:0;max-height:none;width:100%;height:100%;border-radius:0;animation:none;overflow:hidden}
+#panel.watching header,.watching .tankView>:not(.closeup){display:none}
+.watching .tankView,.watching .closeup,.watching .closeup .waterbox{width:100%;height:100%;border:0;margin:0;display:block;border-radius:0}
+.watching .closeup .waterbox{container-type:size}
+.watching .aquatic{max-width:27cqh;cursor:pointer}
+.watching .aeration{pointer-events:none}
+.watching .zoomTank{right:calc(var(--sr) + 14px);top:calc(var(--st) + 12px);padding:10px 15px;font-size:15px}
+@media(orientation:portrait){.watching .aquatic{scale:1.18}}

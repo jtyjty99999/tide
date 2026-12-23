@@ -28,10 +28,19 @@
     <span id="windowBox"></span><i id="here"></i><i id="trapPin" hidden></i>
     <b>回到角色</b>
   </button>
+  <div id="house" hidden>
+    <div id="interior"><div id="room">
+      <div id="furniture"></div>
+      <div id="resident"><canvas width="256" height="256" id="houseRig"></canvas></div>
+    </div></div>
+    <div id="homeBar"></div>
+  </div>
   <div id="messages" role="status" aria-live="polite"></div>
   <div id="cover" hidden><section id="panel" class="panel" role="dialog" aria-modal="true" aria-labelledby="heading"></section></div>
 </main>
-<template id="releaseNotes" data-version="v1.4.0">
+<template id="releaseNotes" data-version="v1.5.0">
+<section><h3><b>v1.5.0</b>海边有个家</h3><time>2026-12-23</time>
+<ul><li>小屋变成了能走动的海景木屋。点地板走动，手机上左右滑动看房间。点门就能回到刚才赶海的地方。</li><li>标本和珍藏会摆进展柜，工具挂上墙。点工具架换装备，点床休息到第二天。</li><li>入住就送沙滩缸，还能购买礁石潮池缸、热带红树林缸、珊瑚礁缸和深海缸。每缸可放养对应海域的 6 只生物，随时可取回背包。</li><li>点缸看特写，切到全屏观赏可以点生物认名字。五个缸都有住客时，解锁「海边饲养员」成就。</li></ul></section>
 <section><h3><b>v1.4.0</b>踏浪入海</h3><time>2026-12-23</time>
 <ul><li>从岸边往海里走，浪花会先漫过靴子，再没过小腿和腰。潮位越高，越靠岸就能踩到水。</li><li>正面和斜向走路时，拿铲子和提桶的手会自然错开。潜水时双腿交替踢水，停下来后脚蹼轻轻摆动。</li><li>白鹭滩和黑石屿换上了新的潮滩底图。红树根、泥滩和浅水纹理现在更清楚了。</li><li>点主界面的版本号就能查看历次更新。小红点表示有新内容，读过后就会消失。</li></ul></section>
 <section><h3><b>v1.3.0</b>一路沿海走</h3><time>2026-12-23</time>
@@ -45,6 +54,6 @@
 <section><h3><b>v1.0.0</b>第一次出海</h3><time>2026-12-23</time>
 <ul><li>从月牙湾出发，探索沙滩、礁石、红树林、珊瑚礁和深水区。可以手动赶海、自动采集，也可以下地笼。</li><li>去市场卖收获、升级装备，回小屋休息或陈列标本。解锁图鉴、珍藏和成就。</li></ul></section>
 </template>
-<script src="world.js"></script><script src="graphics.js"></script><script src="motion.js"></script><script src="wildlife.js"></script><script src="camera.js"></script><script src="game.js"></script>
+<script src="world.js"></script><script src="graphics.js"></script><script src="motion.js"></script><script src="wildlife.js"></script><script src="camera.js"></script><script src="house.js"></script><script src="game.js"></script>
 </body>
 </html>

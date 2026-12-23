@@ -152,6 +152,51 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/world.js','utf8')+`
   const restored=restore(old)
   assert.equal(restored.bag[5],2);assert.equal(restored.show[9],1)
   assert.equal(restored.bag.length,49);assert.equal(patch(restored)[4].id,0)
+  // Existing scrolling saves acquire a free beach tank without regenerating the coast.
+  const legacy=fresh()
+  legacy.version=3
+  delete legacy.tanks
+  patch(legacy)[4].gone=true
+  legacy.trap={x:63,y:42}
+  const home=restore(JSON.parse(JSON.stringify(legacy)))
+  assert.ok(patch(home)[4].gone)
+  assert.equal(home.trap.x,63)
+  assert.deepEqual(home.tanks,[[],null,null,null,null])
+  assert.equal(buyTank(home,0),false)
+  assert.equal(buyTank(home,4),false)
+  assert.equal(home.gold,120)
+  assert.equal(stockTank(home,0,0),false)
+  home.bag[3]=1;home.bag[4]=1
+  for(const [tank,id] of [[0,3],[1,4],[0,4]])assert.equal(stockTank(home,tank,id),false)
+  assert.equal(count(home.bag),2)
+  home.gold=1600
+  for(const a of aquariums.slice(1)){
+    const gold=home.gold
+    assert.ok(buyTank(home,a.id))
+    assert.equal(buyTank(home,a.id),false)
+    assert.equal(home.gold,gold-a.price)
+  }
+  for(const a of species){
+    const fit=aquariums.filter(t=>fitsTank(t.id,a.id))
+    assert.equal(fit.length,a.latin?1:0)
+    if(!a.latin)continue
+    home.bag[a.id]=1
+    assert.ok(stockTank(home,fit[0].id,a.id))
+    assert.ok(retrieveTank(home,fit[0].id,a.id))
+    assert.equal(retrieveTank(home,fit[0].id,a.id),false)
+    home.bag[a.id]=0
+  }
+  home.bag.fill(0);home.bag[0]=7
+  for(let j=0;j<tankLimit;j++)assert.ok(stockTank(home,0,0))
+  assert.equal(stockTank(home,0,0),false)
+  assert.equal(home.bag[0],1)
+  home.bag[1]=11
+  assert.equal(retrieveTank(home,0,0),false)
+  assert.equal(home.tanks[0].length,6)
+  const loaded=restore(JSON.parse(JSON.stringify(home)))
+  assert.deepEqual(loaded.tanks,home.tanks)
+  assert.equal(loaded.gold,home.gold)
+  console.log('OK: five tank habitats, all species, prices, storage limits and v3 migration')
   console.log('OK: manual catch, reveal, energy, sale, gear, diving, traps, capacity, tide, night, progression, all 49 records, limited species and migration')
 }
 `,{assert,console})

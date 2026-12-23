@@ -94,9 +94,36 @@ const count=items=>items.reduce((a,b)=>a+b,0)
 const cap=s=>[0,12,20,30][s.lv[6]]
 const free=s=>cap(s)-count(s.bag)
 const cacheKey='tidal-journal-1'
+// One habitat per coastal site. null = not purchased, [] = owned and empty.
+const aquariums=[
+  ['沙滩缸',0],['礁石潮池缸',90],['热带红树林缸',150],['珊瑚礁缸',240],['深海缸',360]
+].map(([name,price],id)=>({name,price,id}))
+const tankLimit=6
+const fitsTank=(tank,id)=>Number.isInteger(id)&&!!species[id]?.latin&&sites[tank].ids.includes(id)
+function buyTank(s,tank){
+  const a=aquariums[tank]
+  if(!a||s.tanks[tank]!==null||s.gold<a.price)return false
+  s.gold-=a.price
+  s.tanks[tank]=[]
+  return true
+}
+function stockTank(s,tank,id){
+  const residents=s.tanks[tank]
+  if(!residents||residents.length>=tankLimit||!fitsTank(tank,id)||!s.bag[id])return false
+  s.bag[id]--
+  residents.push(id)
+  return true
+}
+function retrieveTank(s,tank,id){
+  const residents=s.tanks[tank],slot=residents?.indexOf(id)??-1
+  if(slot<0||free(s)<=0)return false
+  s.bag[id]++
+  residents.splice(slot,1)
+  return true
+}
 function fresh(){
   const zero=()=>Array(species.length).fill(0)
-  return {version:3,seed:Math.floor(Math.random()*4294967296),time:420,energy:100,gold:120,lv:[1,1,1,0,1,0,1],bag:zero(),found:zero(),show:zero(),site:0,tool:1,
+  return {version:4,tanks:aquariums.map(a=>a.price?null:[]),seed:Math.floor(Math.random()*4294967296),time:420,energy:100,gold:120,lv:[1,1,1,0,1,0,1],bag:zero(),found:zero(),show:zero(),site:0,tool:1,
     visits:[0],patches:{},trap:null,night:0,sales:0,caged:0,sound:true}
 }
 function restore(data){
@@ -106,7 +133,12 @@ function restore(data){
   for(const field of ['bag','show','found']){
     saved[field]=state[field].map((_,i)=>data[field]?.[i]||0)
   }
-  if(data.version!==state.version){
+  saved.tanks=state.tanks.map((initial,tank)=>{
+    const list=data.tanks?.[tank]
+    return Array.isArray(list)?list.filter(id=>fitsTank(tank,id)).slice(0,tankLimit):initial
+  })
+  // Version 3 already uses scrolling maps. Preserve its patches and trap location.
+  if(!(data.version>=3)){
     saved.patches={}
     if(saved.trap)Object.assign(saved.trap,{x:44,y:51})
   }
@@ -123,7 +155,8 @@ const medals=[
   ['珊瑚花园','找到星砂礁的全部 12 种生物',s=>sites[3].ids.every(i=>!species[i].latin||s.found[i])],
   ['追潮人','收获一种限定时段的生物',s=>Object.keys(windows).some(i=>s.found[i])],
   ['暗夜双星','记录虎斑宝贝和豆点裸胸鳝',s=>s.found[39]&&s.found[44]],
-  ['海洋博物学家','记录全部 46 种生物',s=>species.every(a=>!a.latin||s.found[a.id])]
+  ['海洋博物学家','记录全部 46 种生物',s=>species.every(a=>!a.latin||s.found[a.id])],
+  ['海边饲养员','在五种水族箱里各放养至少一只生物',s=>s.tanks.every(t=>t?.length)]
 ]
 function inWindow(s,id){
   return windows[id]==null||Math.floor(s.time%1440/180)*3===windows[id]
