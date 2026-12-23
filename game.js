@@ -67,13 +67,14 @@ function hud(){
       'tool '+(s.tool===id?'chosen ':'')+(!s.lv[id]?'locked':''),name+' · '+(s.lv[id]?rank[s.lv[id]]:'市场购入'))).join('')}</div>
     ${btn('auto',icon(auto?'pause':'play',18)+(auto?'停止赶海':'自动赶海'),'auto panel '+(auto?'stop':''))}
     ${btn('bag',sprite(6,48)+'<span>背包<small>'+count(s.bag)+' / '+cap(s)+'</small></span>','bag panel')}
-    ${t?btn('trap',sprite(4,29)+sites[t.site].name+' · '+(t.ready<=s.time?'可收笼':(t.ready-s.time)+' 分钟'),'trapinfo panel'):''}
+    ${t?btn('trap',sprite(4,29)+'<span>'+sites[t.site].name+' · </span>'+(t.ready<=s.time?'可收笼':(t.ready-s.time)+' 分钟'),'trapinfo panel'):''}
   `
 }
 function draw(){
   const scene=el('scene')
   scene.className=(dark(s.time)?'night ':'')+(s.site>=3?'under ':'')+'phase'+phase(s.time)
   el('land').style.cssText=background(s.site)
+  el('land').dataset.site=s.site
   const first=s.time<540&&!count(s.found)&&s.site===0&&!auto&&px===49&&py===55
   el('spots').innerHTML=patch(s).map((p,i)=>{
     if(wet(s,p)||p.gone)return ''
@@ -160,20 +161,26 @@ function gather(i){
     s.tool=a.tool;draw()
     if(!auto){notify(sprite(a.tool,28)+' 已换上'+tools[a.tool].name+'，再点一次'+(p.opened?'捕获':clues[p.sign]));return}
   }
-  const dist=Math.min(10,65/el('scene').clientWidth*100)
-  walk(p.x+(p.x>50?-dist:dist),p.y+3,()=>{
+  // CSS moves some targets clear of touch controls on small screens.
+  // Navigate and play the catch effect at the actual displayed position.
+  const scene=el('scene')
+  const marker=el('spots').querySelector('.n'+i)
+  const target=()=>({x:marker.offsetLeft*100/scene.clientWidth,y:marker.offsetTop*100/scene.clientHeight})
+  const {x,y}=target()
+  const dist=Math.min(13,65/scene.clientWidth*100)
+  walk(x+(x>50?-dist:dist),y+3,()=>{
     const result=attempt(s,p)
     if(!result)return
     if(result.reveal){sound('dig');notify('发现'+a.name+(auto?'':'，再点一次捕捉'))}
     else{
       sound(result.won?'get':'fail')
-      splash(p,result.won)
+      splash({...p,...target()},result.won)
       const msg=result.won?animal(p.id,36)+' '+a.name+' × 1'+(s.found[p.id]===1?' · 新图鉴':''):a.name+' 逃走了'
       notify(msg+(result.damage?' · 受伤 −'+result.damage+' 体力':''))
     }
     draw()
     if(auto)timer=setTimeout(autoNext,result.reveal?480:1100)
-  },p.x)
+  },x)
 }
 function autoNext(){
   if(!auto)return
@@ -304,7 +311,10 @@ function command(key){
     case 'gear':return openMenu('market','gear',i)
     case 'detail':return openMenu('book','全部',i)
     case 'tab':return openMenu(menu,arg)
-    case 'select':return openMenu('book',tab,i,true)
+    case 'select':
+      openMenu('book',tab,i,true)
+      if(matchMedia('(max-width:760px)').matches)el('paper').querySelector('article').scrollIntoView({block:'nearest'})
+      return
     case 'tool':return chooseTool(i)
     case 'spot':return gather(i)
     case 'go':

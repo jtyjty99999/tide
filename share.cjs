@@ -7,15 +7,23 @@ const read = name => fs.readFileSync(path.join(__dirname, name), 'utf8')
 const out = path.join(__dirname, '分享')
 fs.mkdirSync(out, { recursive: true })
 const files = ['beach', 'coasts', 'hero', 'angles', 'diver', 'items', 'species']
-const images = Object.fromEntries(files.map(name => [
-  name, fs.readFileSync(path.join(__dirname,'assets', name+'.png')).toString('base64')
-]))
+const phone = process.argv.includes('--mobile')
+const source = Object.fromEntries(files.map(name => [name, 'assets/'+name+'.png']))
+Object.assign(source,{shore:'mobile/assets/shore.png',seas:'mobile/assets/seas.png'})
+async function build(){
+const images = {}
+const codec=phone?require('sharp'):null
+for(const [name,file] of Object.entries(source)){
+  const buf=fs.readFileSync(path.join(__dirname,file))
+  const bytes=phone?await codec(buf).webp({quality:90,alphaQuality:100,effort:5}).toBuffer():buf
+  images[name]=bytes.toString('base64')
+}
 const embed = `<script>
 const gameImages = {}
 for (const [name, source] of Object.entries(${JSON.stringify(images)})) {
   const data=atob(source), bytes=new Uint8Array(data.length)
   for(let i=0;i<data.length;i++)bytes[i]=data.charCodeAt(i)
-  gameImages[name]=URL.createObjectURL(new Blob([bytes],{type:'image/png'}))
+  gameImages[name]=URL.createObjectURL(new Blob([bytes],{type:'image/${phone?'webp':'png'}'}))
   document.documentElement.style.setProperty('--img-'+name,'url('+gameImages[name]+')')
 }
 </script>`
@@ -27,12 +35,20 @@ function cssAssets(src){
 }
 const result = read('index.html')
   .replace('<link rel="stylesheet" href="style.css">', () => embed+'\n<style>'+cssAssets(read('style.css'))+'</style>')
+  .replace('<link rel="stylesheet" href="mobile/mobile.css">', () => '<style>'+cssAssets(read('mobile/mobile.css'))+'</style>')
   .replace(/<script src="(\w+\.js)"><\/script>/g, (_, file) => {
     if(!['world.js','graphics.js','motion.js','game.js'].includes(file))throw Error(file)
     const code = cssAssets(read(file)).replace(/'assets\/(\w+)\.png'/g, (_, name) => 'gameImages.'+name)
     return '<script>\n'+code+'\n</script>\n'
   })
 if(/assets\/|\/Users\/|\/private\/|<script src=|stylesheet" href=/.test(result))throw Error('Unexpected local dependency')
+if(phone){
+  const file='潮间日记-手机试玩.html'
+  fs.writeFileSync(path.join(out,file),result)
+  fs.writeFileSync(path.join(__dirname,'mobile','Play.html'),result)
+  console.log('Built '+file)
+  return
+}
 fs.writeFileSync(path.join(out,'Play.html'), result)
 const note = `《潮间日记》  ·  赶海物语
 
@@ -59,3 +75,5 @@ sys.stdout.buffer.write(data.getvalue())
 `],{cwd:out,input:'\ufeff'+note.replaceAll('\n','\r\n'),maxBuffer:50*1024*1024})
 fs.writeFileSync(path.join(out,'潮间日记-离线试玩.zip'),zip)
 console.log('Built Play.html and 潮间日记-离线试玩.zip')
+}
+build().catch(err=>{console.error(err);process.exitCode=1})
