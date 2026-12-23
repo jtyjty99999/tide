@@ -7,30 +7,79 @@ const species = [
   ['海玻璃','',0,66,'shine','旧玻璃在海浪和砂砾中反复磨蚀，变成带柔和磨砂表面的碎片。','偶遇'],
   ['肉球近方蟹','Hemigrapsus sanguineus',0,29,'rock','宽方的甲壳，步足上有深浅相间的横纹。翻开潮间带的石块，有时会见到它。','潮退后',6,'https://www.marinepests.gov.au/pests/identify/asian-shore-crab'],
   ['弧边管招潮蟹','Tubuca arcuata',0,35,'crab','红树林泥滩上的小居民。雄蟹挥动橙白色的大螯，求偶或警告对手。','白天退潮',3,'https://t-smart.xmu.edu.cn/info/2101/3854.htm'],
-  ['拟穴青蟹','Scylla paramamosain',0,79,'burrow','青绿色甲壳上有 H 形沟纹，双螯有力。白天藏在泥穴里，入夜才常出来觅食。','夜间',12,'https://www.hengqin.gov.cn/ghhjsj/2024/stbh/hqstzrk/yydw/content/post_3857453.html'],
+  ['拟穴青蟹','Scylla paramamosain',0,79,'roots','青绿色甲壳上有 H 形沟纹，双螯有力。白天藏在泥穴里，入夜才常出来觅食。','夜间',12,'https://www.hengqin.gov.cn/ghhjsj/2024/stbh/hqstzrk/yydw/content/post_3857453.html'],
   ['三疣梭子蟹','Portunus trituberculatus',0,69,'sand','梭形甲壳上有三枚突起，最后一对步足像小桨。栖息在近海的沙底或沙泥底。','沙底',9,'https://kmweb.moa.gov.tw/theme_data.php?id=168&theme=fisheasy'],
   ['日本囊对虾','Marsupenaeus japonicus',2,42,'shrimp','身体有醒目的横纹。白天会把自己埋进沙泥，到了夜晚才游出来寻找食物。','夜间',0,'https://www.penghu.gov.tw/phmlps/home.jsp?id=82'],
-  ['斑节对虾','Penaeus monodon',2,54,'shrimp','腹部有醒目的深浅横带。幼虾会在河口、红树林等沿岸水域育肥，成虾游向外海。','夜间',0,'https://www.fao.org/fishery/docs/DOCUMENT/aquaculture/CulturedSpecies/file/zh/zh_gianttigerprawn.htm'],
-  ['杂色龙虾','Panulirus versicolor',2,138,'whisker','白纹触角从石洞中探出，身体却隐在洞内。常见于浅水的岩礁或珊瑚礁。','夜间',7,'https://kmweb.moa.gov.tw/subject/subject.php?id=38535'],
+  ['斑节对虾','Penaeus monodon',2,54,'nursery','腹部有醒目的深浅横带。幼虾会在河口、红树林等沿岸水域育肥，成虾游向外海。','夜间',0,'https://www.fao.org/fishery/docs/DOCUMENT/aquaculture/CulturedSpecies/file/zh/zh_gianttigerprawn.htm'],
+  ['杂色龙虾','Panulirus versicolor',2,138,'table','白纹触角从石洞中探出，身体却隐在洞内。常见于浅水的岩礁或珊瑚礁。','夜间',7,'https://kmweb.moa.gov.tw/subject/subject.php?id=38535'],
   ['粉珍珠','',0,188,'shine','一颗泛着粉色珠光的珍珠，或许是从一条旧项链上掉下来的。','偶遇'],
   ['黑鲷','Acanthopagrus schlegelii',3,72,'fish','银灰色的体侧有暗色横带。常在河口、堤岸和礁沙混合区寻找贝类与甲壳类。','近岸',0,'https://fishdb.sinica.edu.tw/mobi/species.php?science=Acanthopagrus+schlegelii'],
-  ['青星九棘鲈','Cephalopholis miniata',3,161,'fish','橙红的身体上散布着蓝色小点。这种石斑鱼生活在清澈的礁区，从浅礁到深礁都有踪迹。','礁区',0,'https://fishdb.sinica.edu.tw/taxon/382517-fishdb'],
-  ['康德锯鳞鱼','Myripristis kuntee',3,125,'fish','大眼睛和红色鱼身是它的特征。白天躲在珊瑚礁洞里，夜晚出来捕食小鱼和甲壳类。','夜间',0,'https://fishdb.sinica.edu.tw/taxon/380915-fishdb'],
-  ['鎏金螺饰','',0,260,'shine','沙里闪着一点金光。擦去盐粒，螺口内侧还能看见细细的手工錾纹。','偶遇']
-].map(([name,latin,tool,price,sign,note,habit,hurt=0,url],id)=>({id,name,latin,tool,price,sign,note,habit,hurt,url,
-  group:!latin?'珍藏':id<3?'贝类':id<8?'蟹类':id<11?'虾类':'鱼类', need:[6,10,13].includes(id)?2:1}))
+  ['青星九棘鲈','Cephalopholis miniata',3,161,'grotto','橙红的身体上散布着蓝色小点。这种石斑鱼生活在清澈的礁区，从浅礁到深礁都有踪迹。','礁区',0,'https://fishdb.sinica.edu.tw/taxon/382517-fishdb'],
+  ['康德锯鳞鱼','Myripristis kuntee',3,125,'cavern','大眼睛和红色鱼身是它的特征。白天躲在珊瑚礁洞里，夜晚出来捕食小鱼和甲壳类。','夜间',0,'https://fishdb.sinica.edu.tw/taxon/380915-fishdb'],
+  ['鎏金螺饰','',0,260,'shine','沙里闪着一点金光。擦去盐粒，螺口内侧还能看见细细的手工錾纹。','偶遇'],
+  ['扁玉螺','Glossaulax didyma',1,35,'trail','宽大的足在沙上推开一道沟。繁殖时会把卵和沙粒黏成领圈状的卵带。','退潮',0,'https://bwg.shou.edu.cn/2020/0709/c15626a272755/page.htm','贝类'],
+  ['文蛤','Meretrix petechialis',1,27,'shell','壳面光滑，近三角形，花纹变化很多。喜欢河口附近的细沙底。','潮退后',0,'https://www.snhm.org.cn/cpjc/info.htm?eid=514','贝类'],
+  ['玉筋鱼','Ammodytes personatus',3,47,'fish','身形细长，腹面银白。鱼群在近岸游动，受惊时能钻进松软的细沙。','浅水',0,'https://www.fishbkw.com/b/770.html','鱼类'],
+  ['日本沙鮻','Sillago japonica',3,58,'grass','嘴尖而小，身体银白。常在近岸沙底寻找小型底栖动物。','浅水',0,'https://fishdb.sinica.edu.tw/taxon/382628-fishdb','鱼类'],
+  ['中国明对虾','Fenneropenaeus chinensis',2,188,'run','又叫东方对虾。甲壳薄而透亮，生长过程中会在近岸和外海间洄游。','夜间',0,'https://nmt.nmg.gov.cn/yw/pzzy/scpz/202502/t20250227_2673202.html','虾类'],
+  ['脉红螺','Rapana venosa',0,57,'whelk','厚实的螺壳带有一圈突起，壳口呈橙色。会捕食牡蛎等双壳类。','蚝床',0,'https://shell.sinica.edu.tw/chinese/shellbase_detail.php?science_no=933','贝类'],
+  ['短滨螺','Littorina brevicula',0,28,'ledge','灰褐色的小螺壳顶端尖，生活在潮间带岩石表面，能耐受一段时间的干露。','岩面',0,'https://www.museum.tohoku.ac.jp/exhibition_info/mini/fosss/plate/33-0.html','贝类'],
+  ['皱纹盘鲍','Haliotis discus hannai',0,255,'abalone','扁平椭圆的壳边排着一列呼吸孔。宽厚的腹足紧贴岩面，以藻类为食。','夜间',0,'https://www.nmns.edu.tw/collect/catalog/detail/?id=32552','贝类'],
+  ['许氏平鲉','Sebastes schlegelii',3,96,'pool','俗称黑鲪。体色暗，背鳍棘发达，常在黄海和渤海沿岸的岩礁间活动。','礁区',5,'https://m.fx361.com/news/2019/0529/17503468.html','鱼类'],
+  ['大泷六线鱼','Hexagrammos otakii',3,110,'kelp','体侧有多条侧线，斑驳的花纹近似海藻和岩面，是北方近海岩礁的常客。','藻场',0,'https://www.fx361.com/page/2024/0411/24145156.shtml','鱼类'],
+  ['日本蟳','Charybdis japonica',0,82,'rock','甲壳前侧缘有一排锐齿，最后一对步足扁平。常藏在浅海礁石缝隙里。','潮退后',9,'https://kmweb.moa.gov.tw/theme_data.php?id=181&theme=fisheasy','蟹类'],
+  ['广东弹涂鱼','Periophthalmus modestus',3,68,'log','两只眼睛高高突起，能靠强壮的胸鳍支起身体，在潮湿的泥滩上跳跃。','白天',0,'https://plk-bizarre.org.hk/zh-CN/bizarre-databases/breed/sea-lives/276','鱼类'],
+  ['清白南方招潮蟹','Austruca lactea',0,43,'pencil','体型小，雄蟹的一只螯特别大。浅色大螯挥动时，在潮湿的泥面上格外显眼。','白天退潮',2,'https://t-smart.xmu.edu.cn/info/2101/3854.htm','蟹类'],
+  ['望远镜海蜷','Telescopium telescopium',0,50,'mud','深褐色的高塔形螺壳像收拢的望远镜。常在红树林的泥面缓慢爬行。','泥滩',0,'https://shell.sinica.edu.tw/chinese/shellpic_T.php?science_no=411','贝类'],
+  ['大弹涂鱼','Boleophthalmus pectinirostris',3,213,'hopper','身体有蓝色小斑点。退潮时在泥滩上摆动头部，刮食表层的微藻。','白天退潮',0,'https://fishdb.sinica.edu.tw/taxon/381727-fishdb','鱼类'],
+  ['近江牡蛎','Magallana ariakensis',0,39,'oyster','壳厚而不规则，表层像一片片瓦。常在河口咸淡水交汇处成群固着。','河口',0,'https://www.gbif.org/taxon/C562B','贝类'],
+  ['眼斑双锯鱼','Amphiprion ocellaris',3,85,'anemone','常叫公子小丑鱼，橙色身体上有三道白带。遇到危险会钻进宿主海葵的触手之间。','白天',0,'https://fishdb.sinica.edu.tw/taxon/382320-fishdb','鱼类'],
+  ['克氏双锯鱼','Amphiprion clarkii',3,128,'anemone','能与多种海葵共生。体色变化大，常见的个体有深色躯干、浅色横带和黄色鳍。','白天',0,'https://fishdb.sinica.edu.tw/taxon/382318-fishdb','鱼类'],
+  ['清洁虾','Lysmata amboinensis',2,78,'clean','背部有一道醒目的白线，长触须像细丝。它会替到访的鱼清理体表寄生虫。','清洁站',0,'https://www.nausicaa.fr/en/my-visit/animals/pacific-cleaner-shrimp','虾类'],
+  ['美人虾','Stenopus hispidus',2,249,'boxer','红白相间的粗长螯足很醒目。常在礁洞的背光处伸出细长的白色触须。','夜间',0,'https://museum.wa.gov.au/online-collections/names/Stenopus-hispidus/','虾类'],
+  ['珊瑚守卫蟹','Trapezia cymodoce',0,94,'branch','藏在分枝珊瑚的枝杈之间，能从宿主身上获得食物，也会用螯驱赶啃食珊瑚的动物。','珊瑚枝间',4,'https://www.nparks.gov.sg/florafaunaweb/fauna/3/9/393','蟹类'],
+  ['丝蝴蝶鱼','Chaetodon auriga',3,115,'fan','两组斜纹在人字形的交点相遇。成鱼背鳍后部常拖着一根细长的鳍丝。','白天',0,'https://fishdb.sinica.edu.tw/taxon/381573-fishdb','鱼类'],
+  ['裂唇鱼','Labroides dimidiatus',3,103,'station','俗称鱼医生。眼部到尾鳍有一道深色纵带，会在固定的清洁站为别的鱼清除寄生虫。','白天',0,'https://fishdb.sinica.edu.tw/taxon/381992-fishdb','鱼类'],
+  ['虎斑宝贝','Cypraea tigris',0,386,'cowrie','卵圆形的壳表面光亮，散布着深褐斑点。白天多藏在礁缝等遮蔽处。','夜间',0,'https://dyw.gzhu.edu.cn/info/1015/1275.htm','贝类'],
+  ['蓝绿光鳃鱼','Chromis viridis',3,73,'school','细小的鳞片泛着蓝绿色光泽。常成群游在分枝珊瑚上方，受惊时一起钻进枝间。','白天',0,'https://fishdb.sinica.edu.tw/taxon/382348-fishdb','鱼类'],
+  ['红娇凤凰螺','Conomurex luhuanus',0,87,'conch','外壳有褐色花纹，壳口内侧带鲜艳的红橙色。常在珊瑚礁附近的沙砾底活动。','礁沙',0,'https://kmweb.moa.gov.tw/subject/subject.php?id=64008','贝类'],
+  ['蓝纹笛鲷','Lutjanus kasmira',3,135,'wreck','亮黄色的体侧贯穿着数道蓝色纵纹。常在礁区结群，捕食小鱼和甲壳类。','礁区',0,'https://fishdb.sinica.edu.tw/taxon/382110-fishdb','鱼类'],
+  ['翅蓑鲉','Pterois volitans',3,198,'lion','胸鳍像展开的扇子，体表有红褐色条带。鳍棘有毒，常在礁区伏击猎物。','夜间',17,'https://fishdb.sinica.edu.tw/taxon/382867-fishdb','鱼类'],
+  ['豆点裸胸鳝','Gymnothorax favagineus',3,468,'moray','全身覆有蜂窝状深色斑块。身体细长，常从礁洞探出头，张合嘴巴让水流过鳃。','夜间',20,'https://fishdb.sinica.edu.tw/taxon/380754-fishdb','鱼类'],
+  ['条斑副绯鲤','Parupeneus barberinus',3,117,'barbel','体侧有长黑带，尾柄有黑点。下颌的一对须能在沙砾中探寻猎物。','沙底',0,'https://fishdb.sinica.edu.tw/taxon/382167-fishdb','鱼类'],
+  ['凹吻鲆','Bothus mancus',3,162,'flat','成鱼双眼都在身体左侧。伏在海底时能改变体色，与周围的沙砾融为一体。','沙底',0,'https://fishdb.sinica.edu.tw/taxon/382700-fishdb','鱼类'],
+  ['尖吻棘鳞鱼','Sargocentron spiniferum',3,303,'nightwreck','眼睛大，鱼身鲜红，鳃盖前方有长棘。白天躲在礁洞里，夜间外出觅食。','夜间',10,'https://fishdb.sinica.edu.tw/taxon/380937-fishdb','鱼类'],
+  ['痕掌沙蟹','Ocypode stimpsoni',0,38,'ghost','眼睛大，甲壳近方形，幼蟹的浅色外衣很像沙粒。常在高潮线以上掘洞，遇到干扰会快速横跑。','沙洞',3,'https://tidal.phhcc.gov.tw/03species/species01_02.asp?id=115&sid=4','蟹类']
+].map(([name,latin,tool,price,sign,note,habit,hurt=0,url,group],id)=>({
+  id,name,latin,tool,price,sign,note,habit,hurt,url,
+  group:group||(!latin?'珍藏':id<3?'贝类':id<8?'蟹类':id<11?'虾类':'鱼类'),
+  need:[23,35,39,44,47].includes(id)?3:[6,10,13,20,25,26,30,33,43,46].includes(id)?2:1,
+  rarity:0
+}))
+const rarityNames=['常见','少见','稀有','珍稀','传说']
+const tiers=[
+  [0,2,5,17,18,22,29,31,32,34,40,48],
+  [1,4,7,8,9,12,16,19,21,27,28,36,37,38,41,42,45],
+  [3,6,10,13,14,24,25,26,33,43,46],
+  [11,20,23,30,35,47],
+  [15,39,44]
+]
+tiers.forEach((ids,tier)=>ids.forEach(id=>species[id].rarity=tier))
+// One guaranteed sighting per matching tide, reserved even before a gear upgrade.
+// These are game windows, not statements about wild population rarity.
+const windows={20:21,23:18,30:15,35:21,39:3,44:0,47:18}
 const sites=[
-  ['月牙湾','山东 · 青岛','沙滩','步行',0,0,[0,1,4,8,12,3],'找成对的沙孔，或翻开挂着海藻的石头。'],
-  ['黑石屿','山东 · 烟台','礁石','沿海巴士',15,0,[2,4,8,12,3,11],'礁石上有贻贝，石头下面常藏着蟹。'],
-  ['白鹭滩','广西 · 北海','红树林','渡船',32,0,[1,5,6,9,12,3,11],'日间看招潮蟹挥螯，夜里找青蟹。'],
-  ['星砂礁','海南 · 三亚','珊瑚礁','快艇',55,1,[10,13,14,11,15],'浅潜 8 米，留意礁洞里探出的触角。'],
-  ['蓝鲸湾','南海 · 外海','深水','潜水船',85,2,[7,8,13,14,11,15],'深潜 25 米，沙底有伪装的梭子蟹。']
+  ['月牙湾','山东 · 青岛','沙滩','步行',0,0,[0,1,8,16,17,18,19,20,48,3],'挖双孔、循沙痕找螺，浅草里有鱼虾。'],
+  ['黑石屿','山东 · 烟台','礁石','沿海巴士',15,0,[2,4,12,21,22,23,24,25,26,11],'看藤壶旁的小螺，沿潮池和海带丛找鱼。'],
+  ['白鹭滩','广西 · 北海','红树林','渡船',32,0,[5,6,9,27,28,29,30,31,3,11],'追弹涂鱼，找挥螯的招潮蟹，夜探盘根。'],
+  ['星砂礁','海南 · 三亚','珊瑚礁','快艇',55,1,[10,13,32,33,34,35,36,37,38,39,40,41,11,15],'浅潜 8 米，桌珊瑚下有龙虾，海葵里藏着小丑鱼。'],
+  ['蓝鲸湾','南海 · 外海','深水','潜水船',85,2,[7,14,42,43,44,45,46,47,11,15],'深潜 25 米，搜索沉船、鳝洞与沙底伪装。']
 ].map(([name,region,type,boat,fare,dive,ids,hint],id)=>({id,name,region,type,boat,fare,dive,ids,hint}))
 const tools=[
-  ['手套',[0,105,235],'翻石、捉蟹、拾取，升级可减少夹伤'],
+  ['手套',[0,105,235],'采贝捉蟹，Ⅲ 级可发现虎斑宝贝'],
   ['沙铲',[0,80,175],'挖掘双孔和细长的沙缝'],
-  ['抄网',[0,125,265],'捞虾，Ⅱ 级可捕杂色龙虾'],
-  ['鱼叉',[95,180,320],'捕鱼，Ⅱ 级可捕青星九棘鲈'],
+  ['抄网',[0,125,265],'Ⅱ 级可捕龙虾，Ⅲ 级可发现美人虾'],
+  ['鱼叉',[95,180,320],'Ⅱ 级捕石斑，Ⅲ 级可发现豆点裸胸鳝'],
   ['地笼',[0,155,310],'放置 2 小时后收虾蟹，每级多 1 格'],
   ['潜具',[210,395,500],'Ⅰ 级浅潜，Ⅱ 级深潜，Ⅲ 级节省体力'],
   ['背包',[0,145,315],'容量依次为 12、20、30 格']
@@ -46,9 +95,19 @@ const cap=s=>[0,12,20,30][s.lv[6]]
 const free=s=>cap(s)-count(s.bag)
 const cacheKey='tidal-journal-1'
 function fresh(){
-  const zero=()=>Array(16).fill(0)
-  return {time:420,energy:100,gold:120,lv:[1,1,1,0,1,0,1],bag:zero(),found:zero(),show:zero(),site:0,tool:1,
+  const zero=()=>Array(species.length).fill(0)
+  return {version:2,time:420,energy:100,gold:120,lv:[1,1,1,0,1,0,1],bag:zero(),found:zero(),show:zero(),site:0,tool:1,
     visits:[0],patches:{},trap:null,night:0,sales:0,caged:0,sound:true}
+}
+function restore(data){
+  const state=fresh()
+  if(!Array.isArray(data?.bag))return state
+  const saved={...state,...data,version:state.version}
+  for(const field of ['bag','show','found']){
+    saved[field]=state[field].map((_,i)=>data[field]?.[i]||0)
+  }
+  if(data.version!==state.version)saved.patches={}
+  return saved
 }
 const medals=[
   ['初次赶海','收获第一件物品',s=>count(s.found)],
@@ -58,68 +117,95 @@ const medals=[
   ['小小博物馆','陈列 5 种不同的标本或珍藏',s=>s.show.filter(Boolean).length>=5],
   ['渔市常客','累计卖出 1,000 金币',s=>s.sales>=1000],
   ['寻宝专家','找到 3 种珍藏',s=>[3,11,15].every(id=>s.found[id])],
-  ['海洋博物学家','记录全部 13 种生物',s=>species.every(a=>!a.latin||s.found[a.id])]
+  ['珊瑚花园','找到星砂礁的全部 12 种生物',s=>sites[3].ids.every(i=>!species[i].latin||s.found[i])],
+  ['追潮人','收获一种限定时段的生物',s=>Object.keys(windows).some(i=>s.found[i])],
+  ['暗夜双星','记录虎斑宝贝和豆点裸胸鳝',s=>s.found[39]&&s.found[44]],
+  ['海洋博物学家','记录全部 46 种生物',s=>species.every(a=>!a.latin||s.found[a.id])]
 ]
+function inWindow(s,id){
+  return windows[id]==null||Math.floor(s.time%1440/180)*3===windows[id]
+}
+function visible(s,p){
+  const a=species[p.id]
+  return !p.gone&&!wet(s,p)&&inWindow(s,a.id)&&
+    (windows[a.id]==null||s.lv[a.tool]>=a.need&&s.lv[5]>=sites[s.site].dive)
+}
+function windowLabel(id){
+  const m=windows[id]*60
+  return clock(m)+'–'+clock(m+180)+' · '+stages[phase(m)]
+}
 function weight(id,night){
-  if([6,8,9,10,14].includes(id))return night?5:0.7
-  if(id===5)return night?0:5
-  return 2
+  const a=species[id]
+  const base=[6,4,1.7,1,.4][a.rarity]
+  if(a.habit.startsWith('白天'))return night?0:base
+  if(a.habit==='夜间')return base*(night?2:.28)
+  return base
 }
 function roll(ids,night){
   const weights=ids.map(id=>weight(id,night))
   let r=Math.random()*count(weights)
   return ids.find((id,i)=>(r-=weights[i])<0)??ids[0]
 }
-// Coordinates are percentages of the world layer. A higher band floods earlier.
+function shuffle(list){
+  for(let i=list.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1))
+    ;[list[i],list[j]]=[list[j],list[i]]
+  }
+  return list
+}
+// Draw distinct habitats first. Only repeat a species once the pool is exhausted.
+const alternativeSigns={6:'driftwood',7:'driftwood',9:'scrub',22:'tidal',29:'mudflat',31:'rafts',42:'shoalfish',45:'sponge'}
 function populate(s){
   const n=s.site, sea=n>=3, night=dark(s.time), out=[]
   const opening=s.time<540&&n===0
-  const make=(x,y,id,band=0,sign=species[id].sign)=>{
-    if(!opening){
-      x+=Math.random()*4-2
-      y+=Math.random()*4-2
+  const pool=sites[n].ids.filter(i=>species[i].latin&&windows[i]==null&&(weight(i,night)||n===3&&[33,40].includes(i)))
+    .filter(i=>species[i].rarity<2||[6,10].includes(i)||Math.random()<(night&&species[i].habit==='夜间'?.9:.56))
+  const special=sites[n].ids.find(i=>windows[i]!=null&&inWindow(s,i))
+  function fill(size,ids,first=[]){
+    const picked=first.slice()
+    while(picked.length<size){
+      const unused=ids.filter(i=>!picked.includes(i))
+      picked.push(roll(unused.length?unused:ids,night))
     }
+    return shuffle(picked)
+  }
+  function make(x,y,id,band=0,sign=species[id].sign){
+    if(!opening){x+=Math.random()*3-1.5;y+=Math.random()*3-1.5}
     if(id===8&&!night)sign='sand'
-    if(id===6&&night)sign='crab'
-    if(id===14&&!night)sign='cave'
-    if(id===10&&night)sign='shrimp'
+    if(alternativeSigns[id]&&out.some(v=>v.id===id))sign=alternativeSigns[id]
+    if(n===3&&night&&[32,33,40].includes(id))sign=id===40?'roost':'tentacles'
     out.push({x,y,id,band,sign,opened:false,gone:false})
   }
   if(sea){
-    const pool=sites[n].ids.filter(i=>species[i].latin)
     const slots=[[23,31],[43,26],[62,31],[78,42],[33,48],[60,49],[20,64],[39,71],[62,68],[79,64]]
-    const picks=[...pool,14,...Array.from({length:slots.length-pool.length-1},()=>roll(pool,night))]
-    for(let i=picks.length-1;i>0;i--){
-      const j=Math.floor(Math.random()*(i+1))
-      ;[picks[i],picks[j]]=[picks[j],picks[i]]
-    }
+    const first=n===3?[10,34,36,41,32]:[7,42,45]
+    if(special!=null)first.push(special)
+    const picks=fill(slots.length,pool,first)
     slots.forEach(([x,y],i)=>make(x,y,picks[i]))
   }else{
-    const crab=n===2?(night?6:5):4, shrimp=n===2?9:8, shell=n===0?0:n===1?2:1
-    make(20,32,12)
-    make(37,23,shrimp)
-    make(n===2?19:12,47,night?shrimp:12)
-    make(30,40,shrimp)
-    make(62,53,shell,2)
-    make(76,36,crab,1)
-    make(41,63,crab,2)
-    make(53,74,n===0?1:shell,1)
-    make(n===2?33:26,71,shell,2)
-    make(58,36,n===2?6:shell,2)
-    make(81,66,n===2?crab:n===1?2:4,0,n===0?'crab':undefined)
-    make(69,73,n===0?0:crab,0,n===0?'shell':undefined)
-    if(!opening){
-      // Change the search pattern at each tide, preserving the land and water zones.
-      for(let i=out.length-1;i>4;i--){
-        const j=4+Math.floor(Math.random()*(i-3))
-        for(const key of ['id','sign']){
-          const tmp=out[i][key];out[i][key]=out[j][key];out[j][key]=tmp
-        }
-      }
+    const waterIds=[[8,18,19],[12,24,25],[9,6,27]][n]
+    const water=fill(4,pool.filter(i=>waterIds.includes(i)),n===0&&special!=null?[special]:[])
+    const landPool=pool.filter(i=>!waterIds.includes(i))
+    const land=fill(8,landPool,n===0?[0,1,16,17,48]:n===1?[22,2,4,21]:[29,31])
+    if(opening)land.splice(0,8,0,16,1,17,48,1,48,17)
+    if(!opening&&(n===0||n===2&&!night)){
+      const crab=n===0?48:5
+      const index=land.indexOf(crab)
+      ;[land[6],land[index]]=[crab,land[6]]
     }
+    if(n!==0&&special!=null){
+      // Keep the special on exposed ground without removing the only common clue.
+      const repeat=land.findIndex((v,i)=>i<6&&land.lastIndexOf(v)!==i)
+      if(repeat>=0)land[repeat]=land[7]
+      land[7]=special
+    }
+    const coords=[[20,32],[37,23],[n===2?19:12,47],[30,40],[62,53,2],[76,36,1],
+      [41,63,2],[53,74,1],[n===2?33:26,71,2],[58,36,2],[81,66,0],[69,73,0]]
+    const picks=water.concat(land)
+    coords.forEach(([x,y,band],i)=>make(x,y,picks[i],band))
   }
   const treasures=sites[n].ids.filter(i=>!species[i].latin)
-  if(!count(s.found)||Math.random()<.36)make(73,sea?52:57,treasures[Math.floor(Math.random()*treasures.length)])
+  if(!count(s.found)||Math.random()<.36)make(73,sea?52:57,roll(treasures,night))
   return out
 }
 function patch(s){return s.patches[s.site]??=populate(s)}
@@ -158,16 +244,16 @@ function cost(s){return 4+Math.max(0,sites[s.site].dive*2-(s.lv[5]===3?2:0))}
 function chance(s,a){
   if(s.lv[a.tool]<a.need)return 0
   if(!a.latin||!s.found[0]&&a.id===0)return 100
-  return Math.min(98,Math.round(91-a.price*.30+(s.lv[a.tool]-1)*13+(dark(s.time)&&a.habit==='夜间'?6:0)))
+  return Math.min(98,Math.round(91-Math.min(66,a.price*.30)+(s.lv[a.tool]-1)*13+(dark(s.time)&&a.habit==='夜间'?6:0)))
 }
-function attempt(s,p){
+function attempt(s,p,skill=0){
   const a=species[p.id], odds=chance(s,a)
-  if(!patch(s).includes(p)||wet(s,p)||p.gone||free(s)<1||s.energy<cost(s)||!odds||s.tool!==a.tool)return
-  if(['rock','burrow','cave'].includes(p.sign)&&!p.opened){
+  if(!patch(s).includes(p)||!visible(s,p)||!sites[s.site].ids.includes(p.id)||s.lv[5]<sites[s.site].dive||free(s)<1||s.energy<cost(s)||!odds||s.tool!==a.tool)return
+  if(p.sign==='rock'&&!p.opened){
     p.opened=true
     return {reveal:true}
   }
-  const won=Math.random()*100<odds
+  const won=Math.random()*100<Math.min(100,odds+skill)
   const damage=a.hurt&&Math.random()<(won?.16:.6)?Math.ceil(a.hurt/s.lv[0]):0
   p.gone=true
   s.energy=Math.max(0,s.energy-cost(s)-damage)
@@ -177,7 +263,7 @@ function attempt(s,p){
 }
 function drop(s){
   if(s.trap||s.energy<3)return false
-  const pool=sites[s.site].ids.filter(i=>['虾类','蟹类'].includes(species[i].group)&&i!==5&&species[i].need<=s.lv[4])
+  const pool=sites[s.site].ids.filter(i=>['虾类','蟹类'].includes(species[i].group)&&![5,28,36,48].includes(i)&&windows[i]==null&&species[i].need<=s.lv[4])
   if(!pool.length)return false
   s.trap={site:s.site,ready:s.time+120,loot:Array.from({length:s.lv[4]+1},()=>roll(pool,dark(s.time+60)))}
   s.energy-=3;advance(s,10);return true

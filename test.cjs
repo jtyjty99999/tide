@@ -13,7 +13,8 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/world.js','utf8')+`
   assert.equal(s.energy,96)
   assert.equal(attempt(s,p),undefined)
   s.tool=0
-  p=patch(s)[5]
+  assert.ok(travel(s,1))
+  p=patch(s).find(p=>p.id===4)
   assert.ok(attempt(s,p).reveal)
   assert.equal(s.bag[4],0)
   assert.ok(attempt(s,p))
@@ -36,7 +37,7 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/world.js','utf8')+`
   assert.ok(buy(s,5))
   assert.equal(travel(s,4),false)
   assert.ok(travel(s,3))
-  assert.equal(drop(s),false)
+  assert.ok(drop(s));assert.ok(s.trap.loot.every(id=>id===34));s.trap=null
   assert.ok(buy(s,4)); assert.ok(drop(s))
   assert.ok(buy(s,5)); assert.ok(travel(s,4))
   advance(s,121)
@@ -49,7 +50,7 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/world.js','utf8')+`
   assert.ok(buy(s,6))
   assert.equal(haul(s).length,2)
   assert.equal(s.trap,null)
-  assert.equal(s.bag[10],3)
+  assert.equal(s.bag[10]+s.bag[34],3)
   assert.equal(medals[1][2](s),3)
   s=fresh()
   advance(s,120)
@@ -62,7 +63,7 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/world.js','utf8')+`
   assert.equal(wet(s,patch(s)[5]),false)
   advance(s,180)
   assert.equal(dark(s.time),true)
-  assert.equal(patch(s)[1].sign,'shrimp')
+  assert.ok(patch(s).some(p=>p.sign==='shrimp'))
   assert.ok(travel(s,2))
   assert.ok(patch(s).some(p=>p.id===6))
   assert.equal(chance(s,species[6]),0)
@@ -83,19 +84,51 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/world.js','utf8')+`
     advance(s,1440-s.time%1440+420);s.energy=100
   }
   assert.ok(buy(s,5)&&buy(s,5)&&buy(s,3)&&buy(s,3)&&buy(s,2)&&buy(s,0))
+  assert.equal(species.length,49)
+  assert.equal(new Set(tiers.flat()).size,species.length)
+  const all=sites.flatMap(site=>site.ids.filter(i=>species[i].latin))
+  assert.equal(new Set(all).size,46)
+  assert.equal(all.length,46)
+  s.lv.fill(3)
   const seen=new Set()
   for(let site=0;site<5;site++){
     if(site)assert.ok(travel(s,site))
     for(let k=0;k<200;k++){
       for(const p of patch(s)){
         assert.ok(sites[site].ids.includes(p.id))
-        if(!wet(s,p)&&chance(s,species[p.id]))seen.add(p.id)
+        if(visible(s,p)&&chance(s,species[p.id]))seen.add(p.id)
+        if(windows[p.id]!=null){
+          const tool=species[p.id].tool
+          assert.ok(inWindow(s,p.id)&&visible(s,p))
+          s.lv[tool]=species[p.id].need-1
+          assert.ok(!visible(s,p))
+          assert.ok(!attempt(s,p))
+          s.lv[tool]=3
+        }
       }
       advance(s,180)
     }
   }
-  assert.equal(seen.size,16)
-  console.log('OK: manual catch, reveal, energy, sale, gear, diving, traps, capacity, tide, night, progression, all 16 records')
+  assert.equal(seen.size,49)
+  for(const [id,start] of Object.entries(windows)){
+    s=fresh();s.site=sites.find(v=>v.ids.includes(+id)).id;s.time=start*60
+    s.lv.fill(3)
+    const p=patch(s).find(p=>p.id===+id)
+    assert.ok(p&&visible(s,p),id)
+    s.tool=species[id].tool
+    assert.ok(attempt(s,p))
+    advance(s,165);assert.ok(!inWindow(s,+id))
+    assert.ok(!patch(s).some(p=>p.id===+id))
+    assert.ok(drop(s))
+    assert.ok(s.trap.loot.every(i=>windows[i]==null))
+  }
+  const old=fresh()
+  delete old.version
+  old.bag=old.bag.slice(0,16);old.bag[5]=2;old.show[9]=1;old.patches={0:[{}]}
+  const restored=restore(old)
+  assert.equal(restored.bag[5],2);assert.equal(restored.show[9],1)
+  assert.equal(restored.bag.length,49);assert.equal(patch(restored)[4].id,0)
+  console.log('OK: manual catch, reveal, energy, sale, gear, diving, traps, capacity, tide, night, progression, all 49 records, limited species and migration')
 }
 `,{assert,console})
 
@@ -122,3 +155,40 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/motion.js','utf8')+`
   console.log('OK: limb positions, foot contacts, starting and stopping in 7 routes')
 }
 `,{assert,console})
+
+// Replay the movement state machine with explicit frame deltas.
+vm.runInNewContext(['world','graphics','wildlife'].map(name=>fs.readFileSync(__dirname+'/'+name+'.js','utf8')).join('\n')+`
+  const s=fresh(),px=40,py=50
+  let busy=true
+  const notify=()=>{},sound=()=>{}
+  const actor=id=>({
+    p:{id,sign:species[id].sign},kind:behaviour(species[id]),
+    mode:'roam',x:22,y:0,age:0,duration:0,side:1,
+    node:{dataset:{},offsetLeft:205,offsetTop:300,offsetWidth:80,getBoundingClientRect:()=>({width:80})},
+    runner:{style:{}}
+  })
+  const crab=actor(4)
+  crab.p.opened=true
+  flee(crab)
+  updateAnimal(crab,400)
+  assert.equal(crab.mode,'dash')
+  assert.ok(crab.x>22)
+  updateAnimal(crab,2500)
+  assert.equal(crab.mode,'rest')
+  assert.ok(!crab.p.opened&&crab.runner.hidden)
+  for(const id of [48,5,8,18,32]){
+    busy=true
+    const a=actor(id)
+    updateAnimal(a,40)
+    assert.equal(a.mode,'dash')
+    updateAnimal(a,1500)
+    assert.equal(a.mode,'hide')
+    updateAnimal(a,3200)
+    assert.equal(a.mode,'hide')
+    busy=false
+    updateAnimal(a,1500)
+    assert.equal(a.mode,'peek')
+    assert.ok(!a.runner.hidden)
+  }
+  console.log('OK: rock crab escape, proximity, hiding, return after standing still')
+`,{assert,console,matchMedia:()=>({matches:false}),document:{getElementById:()=>({clientWidth:400,clientHeight:600})}})

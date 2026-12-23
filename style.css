@@ -49,7 +49,7 @@ button:disabled{cursor:default;opacity:.58;filter:grayscale(.55)}
 @keyframes twinkle{50%{scale:.55;opacity:.55}}
 .swimmer{animation:swim 7s infinite ease-in-out;animation-delay:var(--offset)}
 .fish .animal{filter:brightness(.13) sepia(1) saturate(5) hue-rotate(135deg);opacity:.58;rotate:-14deg}
-.n2 .animal{scale:-.73 .73;rotate:15deg}
+.n2.fish .animal{scale:.9;rotate:8deg}
 .under .fish .animal{filter:none;opacity:.93}
 .shrimp .animal{opacity:.56;filter:hue-rotate(85deg);rotate:-23deg}
 .under .shrimp .animal{opacity:1;filter:none}
@@ -244,7 +244,7 @@ article a{display:block;margin-top:8px;color:#176a73;font-size:13px}
 
 .shell .animal{rotate:-20deg;filter:drop-shadow(0 3px 0 #a6532261);clip-path:polygon(0 0,100% 0,100% 65%,0% 81%)}
 .splash{position:absolute;translate:-50% -50%;pointer-events:none;width:56px;height:56px;z-index:3}
-.splash .sprite{animation:catch .82s ease-in forwards;filter:drop-shadow(0 0 5px #fffec6)}
+.splash .animal{animation:catch .82s ease-in forwards;filter:drop-shadow(0 0 5px #fffec6)}
 .splash .spark{position:absolute;top:50%;left:50%;width:7px;height:7px;background:#fff6ad;box-shadow:0 2px #ec9d3d;animation:burst .6s ease-out forwards}
 .splash .spark:nth-of-type(2){rotate:60deg}
 .splash .spark:nth-of-type(3){rotate:130deg}
@@ -253,3 +253,70 @@ article a{display:block;margin-top:8px;color:#176a73;font-size:13px}
 @keyframes catch{0%{transform:scale(.5)}38%{transform:translateY(-50px) scale(1.2)}100%{transform:translateY(-72px) scale(.7);opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 
+
+/* Different atlas pages share the inventory, field and catch animation. */
+.coastal{background-image:url(assets/coastal.png)}
+.tropics{background-image:url(assets/tropics.png)}
+.ghostArt{background:none;flex-shrink:0}
+.spot .sprite.habitat{background-image:url(assets/habitats.png);filter:url(#terrain-alpha) drop-shadow(0 3px 1px #16373e52)!important}
+.spot.spent{pointer-events:none;display:flex;align-items:center;justify-content:center;opacity:.58}
+.peek,.runner,.shoal,.glint{position:absolute;display:flex;align-items:center;justify-content:center}
+.peek{top:28%;left:22%}
+.ledge .peek{top:0;left:40%}
+.whelk .peek,.mud .peek,.oyster .peek,.cowrie .peek{top:50%;left:35%}
+.trail .peek{top:-4%;left:63%}
+.peek .animal{filter:drop-shadow(0 2px 1px #17211eaa)}
+.peek.exposed{top:18%;left:22%;animation:idle 1s steps(3) infinite;filter:drop-shadow(0 0 5px #ffffb8)}
+.glint{right:-3px;top:-12px;color:#fffed6;text-shadow:0 0 4px #ffbe2b,0 0 8px #fc0,0 0 11px #fc0;font-size:30px;animation:idle 1.6s infinite;z-index:2}
+.spot .runner{width:60px;height:60px;pointer-events:auto;touch-action:none;z-index:1}
+.runner .animal{filter:drop-shadow(0 3px 1px #10314a66)}
+.ghost .runner .animal,.crab .runner .animal,.pencil .runner .animal{animation:none}
+.den{width:34px;height:15px;background:#633b22;border:3px solid #c38a50;box-shadow:0 3px #ffe0a0,inset 0 4px #48281b;border-radius:50%;rotate:-8deg}
+.den:after{content:'';position:absolute;left:3px;top:17px;width:4px;height:4px;background:#cb8f46;box-shadow:7px 1px #bb7d34,21px -1px #cb8f46,-10px -6px #cb8f46,27px -5px #cb8f46}
+.ghost .den,.crab .den{position:relative}
+.shoal{top:-12px;gap:5px;animation:swim 4s ease-in-out infinite}
+.shoal .animal:first-child{translate:0 9px}
+.spot[data-state=hide] .shoal,.spot:not([data-state=rest]) .feelers{display:none}
+.spot[data-state=rest] .runner{margin-top:26px;opacity:.76}
+.spot[data-state=rest] .feelers{top:30px;width:27px;height:28px;border-width:2px;rotate:20deg}
+.spot[data-state=peek],.spot[data-state=dash]{z-index:3}
+.spot[data-state=dash] .animal{animation:scurry .18s steps(3) infinite;filter:drop-shadow(0 1px 1px #ffe897)}
+.spot[data-state=dash] .stone{transform:translateY(-12px) rotate(-18deg)}
+.spot[data-state=peek] .habitat{rotate:-10deg}
+.spot[data-state=hide]::after{content:'…';position:absolute;top:-9px;color:white;font-size:23px;text-shadow:0 2px #1b445f;animation:idle 1.3s infinite}
+.spot[data-state=roam].fish .animal,.spot[data-state=roam].shrimp .animal{opacity:.86;filter:drop-shadow(0 4px 2px #10537599)}
+.spot.sand .runner{opacity:.67}
+.spot.sand:not([data-state=roam]) .animal{opacity:1;mask-image:none}
+.spot .tip{z-index:4}
+@keyframes scurry{50%{translate:0 -3px;rotate:4deg}}
+.rarity{display:inline-block;border-radius:5px;padding:1px 6px;background:#ede7cf;color:#665744;font-size:11px;line-height:1.45;white-space:nowrap;vertical-align:middle}
+.r1{background:#d3ead0;color:#28634e}
+.r2{background:#cbeaf6;color:#17588a}
+.r3{background:#eed9ff;color:#733e95}
+.r4{background:#ffdb8c;color:#884313}
+.pagination{display:flex;align-items:center;gap:12px;margin-bottom:9px;font-size:14px}
+.turn{border:2px solid #d19a58;border-radius:8px;font-size:21px;background:#fff6d7;width:41px;height:35px}
+.turn:first-of-type{margin-left:auto}
+.window{margin:7px 0;padding:6px;background:#ffdf99;font-size:13px;border-radius:5px}
+.window .action{margin:6px auto 0;display:flex}
+#paper .tabs:has([data-act="tab:限定"]){display:grid;grid-template-columns:repeat(8,1fr)}
+#paper .tabs:has([data-act="tab:限定"]) button{padding-inline:0}
+@media(max-width:520px){
+  #paper .tabs:has([data-act="tab:限定"]){grid-template-columns:repeat(4,1fr)}
+  .pagination{font-size:13px}
+  .grid button{line-height:1.2}
+  .grid .ghostArt{width:34px;height:34px}
+}
+@media(prefers-reduced-motion:reduce){.runner .animal,.glint,.shoal{animation:none!important}}
+
+.glint::before{content:'';position:absolute;inset:9px -2px;border:2px solid #ffe477;border-radius:50%;box-shadow:0 0 7px #fcb023}
+.spot[data-state=roam] .runner .tropics{animation:fin 1.4s ease-in-out infinite}
+@keyframes fin{50%{rotate:5deg;scale:.96 1}}
+.spot[data-state=roam].crab .runner,.spot[data-state=roam].ghost .runner{animation:footfall .28s steps(2) infinite}
+@keyframes footfall{50%{translate:0 -1px}}
+@media(prefers-reduced-motion:reduce){.spot[data-state] .runner,.spot[data-state] .runner .animal{animation:none!important}}
+.under :is(.barbel,.flat) .habitat,.mudflat .habitat{mask-image:radial-gradient(ellipse,#0009 25%,transparent 69%);opacity:.8}
+.under :is(.barbel,.flat) .habitat{mix-blend-mode:luminosity}
+.spot.flat[data-state=rest] .runner{margin-top:0}
+.under .spot.sand .runner{opacity:.89}
+.under .spot.sand .runner .animal{opacity:.82;filter:sepia(.3) drop-shadow(0 1px 1px #04374d)}

@@ -11,6 +11,9 @@
 </head>
 <body>
 <noscript>请用支持 JavaScript 的浏览器打开《潮间日记》。聊天软件的文件预览可能无法运行游戏。</noscript>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="terrain-alpha"><feComponentTransfer><feFuncA type="linear" slope="15" intercept="-12.55"/></feComponentTransfer></filter>
+</defs></svg>
 <main id="game" aria-label="潮间日记">
   <div id="scene">
     <div id="land"></div>
@@ -22,6 +25,6 @@
   <div id="messages" role="status" aria-live="polite"></div>
   <div id="cover" hidden><section id="panel" class="panel" role="dialog" aria-modal="true" aria-labelledby="heading"></section></div>
 </main>
-<script src="world.js"></script><script src="graphics.js"></script><script src="motion.js"></script><script src="game.js"></script>
+<script src="world.js"></script><script src="graphics.js"></script><script src="motion.js"></script><script src="wildlife.js"></script><script src="game.js"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@ const { execFileSync } = require('node:child_process')
 const read = name => fs.readFileSync(path.join(__dirname, name), 'utf8')
 const out = path.join(__dirname, '分享')
 fs.mkdirSync(out, { recursive: true })
-const files = ['beach', 'coasts', 'hero', 'angles', 'diver', 'items', 'species']
+const files = ['beach', 'coasts', 'hero', 'angles', 'diver', 'items', 'species', 'habitats', 'coastal', 'tropics']
 const phone = process.argv.includes('--mobile')
 const source = Object.fromEntries(files.map(name => [name, 'assets/'+name+'.png']))
 Object.assign(source,{shore:'mobile/assets/shore.png',seas:'mobile/assets/seas.png'})
@@ -37,7 +37,7 @@ const result = read('index.html')
   .replace('<link rel="stylesheet" href="style.css">', () => embed+'\n<style>'+cssAssets(read('style.css'))+'</style>')
   .replace('<link rel="stylesheet" href="mobile/mobile.css">', () => '<style>'+cssAssets(read('mobile/mobile.css'))+'</style>')
   .replace(/<script src="(\w+\.js)"><\/script>/g, (_, file) => {
-    if(!['world.js','graphics.js','motion.js','game.js'].includes(file))throw Error(file)
+    if(!['world.js','graphics.js','motion.js','wildlife.js','game.js'].includes(file))throw Error(file)
     const code = cssAssets(read(file)).replace(/'assets\/(\w+)\.png'/g, (_, name) => 'gameImages.'+name)
     return '<script>\n'+code+'\n</script>\n'
   })
@@ -56,7 +56,7 @@ const note = `《潮间日记》  ·  赶海物语
 如果聊天软件里只有预览，请先保存到本地。游戏本身无需联网，点开图鉴中的外部资料时才需要网络。
 
 从月牙湾开始
-  选沙铲，点击沙滩上的两个小孔。戴手套翻开有海藻的石头，再点一下抓螃蟹。
+  选沙铲，点击沙滩上的两个小孔。戴手套靠近沙蟹洞，停下等它探头再点。
   点左下角「自动赶海」也能收集。点右上角的时钟可以等潮、等天黑或等地笼收获。
   去市场卖货、买鱼叉和潜具，回小屋休息或收藏标本。更多玩法在左上角的问号里。
 
