@@ -78,3 +78,13 @@ Row 2: 1 pale pink trapezoid shaped coral guard crab with dark claw tips from ab
 Row 3: 1 small round blue-green chromis fish with turquoise scales, 2 smooth brown and cream spotted short conical strawberry conch shell with scarlet aperture, 3 bright yellow snapper fish with four bright blue horizontal stripes, 4 striking red and white striped lionfish with long spines and fan fins.
 Row 4: 1 long coiling honeycomb moray eel with black and white leopard spots, 2 white goatfish with bold horizontal black stripe and two chin barbels, 3 flat oval flounder from above with tan brown camouflage and blue spots, 4 a bright vermilion big-eyed long-spined squirrelfish with white stripes.
 Each of the 16 icons centered, equal margins. NO lettering.
+
+## assets/terrain.png
+
+由内置 image_gen 生成。四种可翻的礁石、岩台、珊瑚礁底座和树根等组成独立图集，游戏按地貌种子将它们成片放置。
+
+Transparent square 4x4 sprite atlas for an original coastal exploring game. Exactly 16 separate irregularly-shaped terrain sprites, centered at evenly spaced grid centers, 12% transparent margins all sides of every sprite. Rich premium SNES pixel art, clear clusters of pixels, sun upper left, 3/4 top down RPG view. No text, icons, frames, grid lines, tile edges, water, ground rectangles, animals or shadows. Fully transparent background. Wide, low, natural silhouettes.
+Row 1: four DIFFERENT individual tide-worn dark slate boulders with gray-blue faceted tops, small patches of olive algae, few white barnacles. One flat oval, one angular cracked, one low rounded, one triangular.
+Row 2: four different connected rocky outcrops built from many irregular overlapping dark grey basalt rocks with tiny green seaweed and barnacles, natural fractured ledges and small gravel edges.
+Row 3: four different low colorful coral reef formations, irregular mounds with clusters of many little corals and deep teal craggy rock crevices. Varied rounded orange, turquoise, pink and lavender polyps, branching corals, seaweed. Lush.
+Row 4: a dark submerged reef rubble outcrop with blue sponges, a group of twisting mangrove roots emerging from mud, a tangle of driftwood sticks with green wrack, a ragged meadow of ribbon seagrass.

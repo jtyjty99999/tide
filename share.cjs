@@ -6,7 +6,7 @@ const { execFileSync } = require('node:child_process')
 const read = name => fs.readFileSync(path.join(__dirname, name), 'utf8')
 const out = path.join(__dirname, '分享')
 fs.mkdirSync(out, { recursive: true })
-const files = ['beach', 'coasts', 'hero', 'angles', 'diver', 'items', 'species', 'habitats', 'coastal', 'tropics']
+const files = ['beach', 'coasts', 'hero', 'angles', 'diver', 'items', 'species', 'habitats', 'coastal', 'tropics', 'terrain']
 const phone = process.argv.includes('--mobile')
 const source = Object.fromEntries(files.map(name => [name, 'assets/'+name+'.png']))
 Object.assign(source,{shore:'mobile/assets/shore.png',seas:'mobile/assets/seas.png'})
@@ -37,7 +37,7 @@ const result = read('index.html')
   .replace('<link rel="stylesheet" href="style.css">', () => embed+'\n<style>'+cssAssets(read('style.css'))+'</style>')
   .replace('<link rel="stylesheet" href="mobile/mobile.css">', () => '<style>'+cssAssets(read('mobile/mobile.css'))+'</style>')
   .replace(/<script src="(\w+\.js)"><\/script>/g, (_, file) => {
-    if(!['world.js','graphics.js','motion.js','wildlife.js','game.js'].includes(file))throw Error(file)
+    if(!['world.js','graphics.js','motion.js','wildlife.js','camera.js','game.js'].includes(file))throw Error(file)
     const code = cssAssets(read(file)).replace(/'assets\/(\w+)\.png'/g, (_, name) => 'gameImages.'+name)
     return '<script>\n'+code+'\n</script>\n'
   })

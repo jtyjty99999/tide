@@ -96,7 +96,7 @@ const free=s=>cap(s)-count(s.bag)
 const cacheKey='tidal-journal-1'
 function fresh(){
   const zero=()=>Array(species.length).fill(0)
-  return {version:2,time:420,energy:100,gold:120,lv:[1,1,1,0,1,0,1],bag:zero(),found:zero(),show:zero(),site:0,tool:1,
+  return {version:3,seed:Math.floor(Math.random()*4294967296),time:420,energy:100,gold:120,lv:[1,1,1,0,1,0,1],bag:zero(),found:zero(),show:zero(),site:0,tool:1,
     visits:[0],patches:{},trap:null,night:0,sales:0,caged:0,sound:true}
 }
 function restore(data){
@@ -106,7 +106,10 @@ function restore(data){
   for(const field of ['bag','show','found']){
     saved[field]=state[field].map((_,i)=>data[field]?.[i]||0)
   }
-  if(data.version!==state.version)saved.patches={}
+  if(data.version!==state.version){
+    saved.patches={}
+    if(saved.trap)Object.assign(saved.trap,{x:44,y:51})
+  }
   return saved
 }
 const medals=[
@@ -127,7 +130,7 @@ function inWindow(s,id){
 }
 function visible(s,p){
   const a=species[p.id]
-  return !p.gone&&!wet(s,p)&&inWindow(s,a.id)&&
+  return p.id!=null&&!p.gone&&!wet(s,p)&&inWindow(s,a.id)&&
     (windows[a.id]==null||s.lv[a.tool]>=a.need&&s.lv[5]>=sites[s.site].dive)
 }
 function windowLabel(id){
@@ -153,60 +156,147 @@ function shuffle(list){
   }
   return list
 }
-// Draw distinct habitats first. Only repeat a species once the pool is exhausted.
-const alternativeSigns={6:'driftwood',7:'driftwood',9:'scrub',22:'tidal',29:'mudflat',31:'rafts',42:'shoalfish',45:'sponge'}
+// The same stretch of coast survives the tide. Its residents are sampled separately.
+function randomStream(seed){
+  return ()=>{
+    seed=(Math.imul(1664525,seed)+1013904223)>>>0
+    return seed/4294967296
+  }
+}
+function landscapeSeed(s){
+  return (s.seed^Math.imul(day(s.time),1597334677)^Math.imul(s.site+1,3812015801))>>>0
+}
+// Substrates are ordered from open water towards the back of the beach.
+// Multiple species can use a bed, and most beds don't have a resident.
+const substrates={
+  ripple:[18,8,12],grass:[19,20],hole:[0],slit:[1],trail:[16],shell:[17],ghost:[48],
+  kelp:[25,23],pool:[24],rock:[4,26],ledge:[22],mussel:[2],whelk:[21],
+  roots:[6,9],log:[27],pencil:[28,30,29],crab:[5],oyster:[31],
+  table:[10,39],anemone:[32,33],branch:[36,40],fan:[37,38,43],clean:[34],
+  grotto:[13,35,14,44],conch:[41],wreck:[42,47],flat:[46,7],barbel:[45],shine:[3,11,15]
+}
+const shores=[
+  ['ripple ripple grass grass','hole slit trail ghost shell hole slit ghost trail hole shell ghost shine'],
+  ['ripple pool kelp pool','rock rock rock ledge rock mussel whelk rock rock kelp ledge rock rock whelk mussel rock rock shine'],
+  ['roots roots log roots','pencil pencil crab oyster roots pencil crab log oyster pencil roots pencil crab shine'],
+  ['', 'table table anemone branch branch fan fan grotto grotto clean clean conch conch anemone table branch grotto fan anemone shine'],
+  ['', 'wreck grotto fan barbel flat grotto flat fan wreck barbel grotto flat fan flat barbel grotto flat shine']
+]
+const landing=site=>site===0?{x:43,y:44}:{x:49,y:55}
+const dailyLayouts=new Map()
+// Five banks share one continuous world. The middle bank straddles the
+// landing, two follow the shore, the others extend offshore and inland.
+function coastLayout(s){
+  const seed=landscapeSeed(s),n=s.site,under=n>=3
+  const cached=dailyLayouts.get(n)
+  if(cached?.seed===seed)return cached.rows.map(p=>({...p}))
+  const rand=randomStream(seed),rows=[]
+  const [water,land]=shores[n]
+  const banks=[n===0?[43,46]:[49,53],[20,73],[78,29],[24,26],[76,75]]
+  for(const [zone,[cx,cy]] of banks.entries()){
+    let channel=water?water.split(' '):[],back=land.split(' ')
+    if(!under&&zone===3){
+      channel=Array.from({length:11},(_,i)=>channel[i%channel.length])
+      back=['shine']
+    }
+    if(!under&&zone===4)channel=[]
+    const features=channel.concat(back)
+    const spine=rand()*Math.PI*2
+    const centres=Array.from({length:4},(_,j)=>{
+      const theta=spine+j*Math.PI*.5
+      return [cx+11*Math.cos(theta),cy+10*Math.sin(theta)]
+    })
+    for(const [i,bed] of features.entries()){
+      const coastWater=i<channel.length
+      let best=-Infinity,point
+      for(let k=0;k<60;k++){
+        let x=cx+(rand()-.5)*31,y=cy+(rand()-.5)*30
+        // Keep the first dig in easy reach, including short landscape phones.
+        if(n===0&&!zone&&i===4){x=48+rand()*.8;y=44+rand()*.9}
+        if(coastWater&&n<2){
+          // Both desktop and portrait artwork must have water at this point.
+          // Reserve room for a startled fish to dart sideways along the shore.
+          const line=n===0?(bed==='ripple'?52:55):64
+          if(y+.78*x>line){
+            y=Math.max(13+rand()*3,line-.78*x-rand()*7)
+            x=Math.min(x,(line-y)/.78-rand()*11)
+          }
+        }
+        if(x<7||x>93||y<12||y>85)continue
+        const height=y+.76*x
+        const wrong=under||coastWater?0:Math.max(0,73-height)
+        let d2=400
+        for(const a of rows){
+          const dx=x-a.x,dy=y-a.y
+          const dd=dx*dx+dy*dy
+          if(dd<d2)d2=dd
+        }
+        const d=Math.sqrt(d2)
+        const cluster=Math.min(...centres.map(([u,v])=>Math.hypot(x-u,y-v)))
+        const gap=under||n===1?4.6:5.2
+        const centre=Math.hypot(x-banks[0][0],y-banks[0][1])
+        let score=-Math.max(0,3.9-d)*80-Math.max(0,gap-d)*6-.5*cluster-wrong*1.5
+        score-=Math.max(0,5.6-centre)*15
+        if(['crab','ghost'].includes(bed))score-=Math.max(0,94-height)
+        if(n===1&&bed==='rock')score-=Math.abs(height-90)*.4
+        if(n===0&&!zone&&i!==4)score-=Math.max(0,4.2-Math.hypot(x-48.5,y-44.5))*15
+        if(score>best){best=score;point={x,y,height}}
+      }
+      const {x,y,height}=point
+      const band=under||coastWater||height>=111?0:height>98?1:2
+      rows.push({x,y,zone,bed,band,variant:Math.floor(rand()*65536),sign:bed,id:null,opened:false,gone:false})
+    }
+  }
+  dailyLayouts.set(n,{seed,rows})
+  return rows.map(p=>({...p}))
+}
 function populate(s){
-  const n=s.site, sea=n>=3, night=dark(s.time), out=[]
-  const opening=s.time<540&&n===0
-  const pool=sites[n].ids.filter(i=>species[i].latin&&windows[i]==null&&(weight(i,night)||n===3&&[33,40].includes(i)))
-    .filter(i=>species[i].rarity<2||[6,10].includes(i)||Math.random()<(night&&species[i].habit==='夜间'?.9:.56))
-  const special=sites[n].ids.find(i=>windows[i]!=null&&inWindow(s,i))
-  function fill(size,ids,first=[]){
-    const picked=first.slice()
-    while(picked.length<size){
-      const unused=ids.filter(i=>!picked.includes(i))
-      picked.push(roll(unused.length?unused:ids,night))
-    }
-    return shuffle(picked)
+  const map=coastLayout(s),site=sites[s.site],night=dark(s.time)
+  const special=site.ids.find(i=>windows[i]!=null&&inWindow(s,i))
+  function occupy(p,id){
+    p.id=id;p.sign=species[id].sign
+    if(id===8&&!night)p.sign='sand'
+    if(night&&[32,33,40].includes(id))p.sign=id===40?'roost':'tentacles'
   }
-  function make(x,y,id,band=0,sign=species[id].sign){
-    if(!opening){x+=Math.random()*3-1.5;y+=Math.random()*3-1.5}
-    if(id===8&&!night)sign='sand'
-    if(alternativeSigns[id]&&out.some(v=>v.id===id))sign=alternativeSigns[id]
-    if(n===3&&night&&[32,33,40].includes(id))sign=id===40?'roost':'tentacles'
-    out.push({x,y,id,band,sign,opened:false,gone:false})
+  if(special!=null){
+    const options=map.filter(p=>substrates[p.bed].includes(special)&&!wet(s,p))
+    occupy(shuffle(options)[0],special)
   }
-  if(sea){
-    const slots=[[23,31],[43,26],[62,31],[78,42],[33,48],[60,49],[20,64],[39,71],[62,68],[79,64]]
-    const first=n===3?[10,34,36,41,32]:[7,42,45]
-    if(special!=null)first.push(special)
-    const picks=fill(slots.length,pool,first)
-    slots.forEach(([x,y],i)=>make(x,y,picks[i]))
-  }else{
-    const waterIds=[[8,18,19],[12,24,25],[9,6,27]][n]
-    const water=fill(4,pool.filter(i=>waterIds.includes(i)),n===0&&special!=null?[special]:[])
-    const landPool=pool.filter(i=>!waterIds.includes(i))
-    const land=fill(8,landPool,n===0?[0,1,16,17,48]:n===1?[22,2,4,21]:[29,31])
-    if(opening)land.splice(0,8,0,16,1,17,48,1,48,17)
-    if(!opening&&(n===0||n===2&&!night)){
-      const crab=n===0?48:5
-      const index=land.indexOf(crab)
-      ;[land[6],land[index]]=[crab,land[6]]
+  for(let zone=0;zone<5;zone++){
+    const rows=map.filter(p=>p.zone===zone)
+    function settle(id){
+      const options=rows.filter(p=>p.id==null&&substrates[p.bed].includes(id))
+      if(!options.length)return
+      const dry=options.filter(p=>!wet(s,p))
+      occupy(shuffle(dry.length?dry:options)[0],id)
     }
-    if(n!==0&&special!=null){
-      // Keep the special on exposed ground without removing the only common clue.
-      const repeat=land.findIndex((v,i)=>i<6&&land.lastIndexOf(v)!==i)
-      if(repeat>=0)land[repeat]=land[7]
-      land[7]=special
+    if(!zone&&s.site===0&&s.time<540)occupy(rows[4],0)
+    const anchors=[[8,48,1,16,17],[4,22,21,2,12],[9,29,31,night?6:5],[10,32,34,41,36],[7,42,45]][s.site]
+    for(const i of anchors)if(!zone||Math.random()<.78)settle(i)
+    const options=site.ids.filter(i=>species[i].latin&&windows[i]==null&&weight(i,night)&&!rows.some(p=>p.id===i))
+    for(const id of shuffle(options)){
+      const a=species[id]
+      if(Math.random()<(a.rarity<2?(zone?.73:1):night&&a.habit==='夜间'?.86:.47))settle(id)
     }
-    const coords=[[20,32],[37,23],[n===2?19:12,47],[30,40],[62,53,2],[76,36,1],
-      [41,63,2],[53,74,1],[n===2?33:26,71,2],[58,36,2],[81,66,0],[69,73,0]]
-    const picks=water.concat(land)
-    coords.forEach(([x,y,band],i)=>make(x,y,picks[i],band))
+    if(s.site===0){settle(0);settle(48)}
+    if(s.site===1&&Math.random()<.5)settle(4)
+    if(s.site===2){settle(night?6:5);settle(9)}
+    if(s.site===3&&night)settle(40)
+    if(s.site===4){settle(7);settle(14)}
+    if(zone===3&&s.site<3)for(const id of [[8,19,18,8],[12,24,25,12],[9,6,9]][s.site])settle(id)
+    const treasures=site.ids.filter(i=>!species[i].latin)
+    if(!zone&&!count(s.found)||Math.random()<.16)settle(roll(treasures,night))
   }
-  const treasures=sites[n].ids.filter(i=>!species[i].latin)
-  if(!count(s.found)||Math.random()<.36)make(73,sea?52:57,roll(treasures,night))
-  return out
+  return map
+}
+function searchable(s,p){
+  return !wet(s,p)&&p.bed!=='shine'&&p.bed!=='ripple'&&!p.gone
+}
+function inspectEmpty(s,p){
+  if(!patch(s).includes(p)||visible(s,p)||!searchable(s,p)||p.checked)return false
+  p.checked=true
+  advance(s,2)
+  return true
 }
 function patch(s){return s.patches[s.site]??=populate(s)}
 function wet(s,p){return p.band>0&&(phase(s.time)===2||phase(s.time)===1&&p.band===2)}
@@ -247,6 +337,7 @@ function chance(s,a){
   return Math.min(98,Math.round(91-Math.min(66,a.price*.30)+(s.lv[a.tool]-1)*13+(dark(s.time)&&a.habit==='夜间'?6:0)))
 }
 function attempt(s,p,skill=0){
+  if(p.id==null)return
   const a=species[p.id], odds=chance(s,a)
   if(!patch(s).includes(p)||!visible(s,p)||!sites[s.site].ids.includes(p.id)||s.lv[5]<sites[s.site].dive||free(s)<1||s.energy<cost(s)||!odds||s.tool!==a.tool)return
   if(p.sign==='rock'&&!p.opened){
@@ -261,11 +352,11 @@ function attempt(s,p,skill=0){
   advance(s,15)
   return {won,damage}
 }
-function drop(s){
+function drop(s,x=49,y=55){
   if(s.trap||s.energy<3)return false
   const pool=sites[s.site].ids.filter(i=>['虾类','蟹类'].includes(species[i].group)&&![5,28,36,48].includes(i)&&windows[i]==null&&species[i].need<=s.lv[4])
   if(!pool.length)return false
-  s.trap={site:s.site,ready:s.time+120,loot:Array.from({length:s.lv[4]+1},()=>roll(pool,dark(s.time+60)))}
+  s.trap={site:s.site,x,y,ready:s.time+120,loot:Array.from({length:s.lv[4]+1},()=>roll(pool,dark(s.time+60)))}
   s.energy-=3;advance(s,10);return true
 }
 function haul(s){

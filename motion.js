@@ -63,6 +63,44 @@ function poseAt(route,beat){
   })
   return {x,z,rise,lean,amount,limbs}
 }
+// Choose a shallow arc around large outcrops. Sample the same path for
+// footprints and body position, keeping both endpoints fixed.
+function footpath(start,end,width,height,size,obstacles){
+  const dx=end.x-start.x,dy=end.y-start.y,length=Math.hypot(dx,dy)
+  const at=(t,bend=0)=>{
+    const d=length?Math.sin(Math.PI*t)*bend/length:0
+    return {x:start.x+dx*t-dy*d,y:start.y+dy*t+dx*d}
+  }
+  if(!obstacles.length||length<size*.8)return at
+  const span=Math.min(length*.2,size*.77)
+  let best=Infinity,arc=0
+  for(const f of [0,.45,-.45,1,-1]){
+    let cost=Math.abs(f)*size*.28
+    for(let j=1;j<10;j++){
+      const {x,y}=at(j/10,span*f)
+      if(x<width*.065||x>width*.91||y<height*.22||y>height*.81)cost+=size
+      for(const q of obstacles)cost+=Math.max(0,size*.34-Math.hypot(x-q.x,(y-q.y)*1.35))
+    }
+    if(cost<best){arc=f*span;best=cost}
+  }
+  return t=>at(t,arc)
+}
+// A short squat with planted boots, the spade angled into the sand.
+function searchPose(facing,t){
+  const pose=poseAt(planRoute(facing,0,100),0)
+  pose.rise=-14*t
+  pose.lean=10*t
+  for(const limb of pose.limbs){
+    const near=limb.side===-1
+    limb.hip[0]-=facing*3*t;limb.hip[1]+=14*t
+    limb.knee[0]+=facing*6*t;limb.knee[1]+=6*t
+    limb.shoulder[0]+=facing*12*t;limb.shoulder[1]+=14*t
+    limb.elbow[0]+=facing*(near?17:1)*t;limb.elbow[1]+=11*t
+    limb.hand[0]+=facing*(near?22:-8)*t;limb.hand[1]+=(near?10:1)*t
+    limb.dig=t
+  }
+  return pose
+}
 function makeWalker(canvas){
   const c=canvas.getContext('2d')
   const front=new Image(),angles=new Image()
@@ -132,12 +170,12 @@ function makeWalker(canvas){
       for(const a of [-8,5]){rect(a,-1,3,3,brown);rect(a+.5,-1,2,2,'#ffdc33')}
     }
   }
-  function arm({shoulder,elbow,hand,side,swing},x,z){
+  function arm({shoulder,elbow,hand,side,swing,dig=0},x,z){
     line(elbow,hand,brown,8.8);line(elbow,hand,skin,6)
     line(shoulder,elbow,brown,11);line(shoulder,elbow,'#ffefcd',8)
     line([shoulder[0]-1,shoulder[1]],[elbow[0]-1,elbow[1]-2],'#fffce8',4)
     const bucket=side===1
-    at(hand,bucket?x*swing*.19:-.4*z+x*(.98+.27*swing),()=>{
+    at(hand,bucket?x*swing*.19:-.4*z+x*(.98+.27*swing+1.17*dig),()=>{
       if(bucket){
         for(const edge of [-1,1]){
           line([0,-1],[edge*6,7],brown,2.6)
@@ -177,4 +215,3 @@ function makeWalker(canvas){
   }
   return {paint}
 }
-

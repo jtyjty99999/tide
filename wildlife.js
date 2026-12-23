@@ -6,6 +6,7 @@ let actors=[],lastFrame=0,elapsed=0
 const minuteMs=5000
 const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
 function behaviour(p){
+  if(p.id==null)return ''
   if(p.sign==='rock')return 'rock'
   if(['crab','ghost','pencil'].includes(p.sign))return 'burrow'
   if(['鱼类','虾类','蟹类'].includes(species[p.id].group))return habitats[p.sign]?.[2]||'swim'
@@ -14,12 +15,10 @@ function behaviour(p){
 function roamingArt(p){
   const kind=behaviour(p)
   if(!kind)return signArt(p)
-  const shelter=habitats[p.sign]?sprite(habitats[p.sign][0],74,'habitat'):
-    kind==='rock'?'<div class="stone">'+sprite(14,78)+'</div>':
-    kind==='burrow'?'<span class="den"></span>':'<b class="bubbles"></b>'
+  const shelter=bedArt(p)
   const extras=['school','wreck'].includes(p.sign)?'<span class="shoal">'+animal(p.id,26)+animal(p.id,23)+'</span>':''
   const size=kind==='rock'?58:kind==='burrow'?42:species[p.id].group==='鱼类'?52:45
-  return shelter+extras+'<span class="runner">'+animal(p.id,size)+'</span>'+
+  return shelter+extras+(kind==='rock'?'<b class="crack"></b>':'')+'<span class="runner">'+animal(p.id,size)+'</span>'+
     (['table','boxer'].includes(p.sign)?'<span class="feelers"></span>':'')
 }
 function bindAnimals(){
@@ -47,7 +46,7 @@ function paintAnimal(a){
   if(node.dataset.state!==mode)node.dataset.state=mode
   const buried=mode==='rest'||mode==='hide'
   const retreat=mode==='dash'&&kind!=='rock'?Math.max(0,a.age/a.duration-.72)/.28:0
-  const size=buried?.59:mode==='peek'?.88:1-retreat*.72
+  const size=buried?.36:mode==='peek'?.88:1-retreat*.72
   const face=species[p.id].group==='鱼类'&&side>0?-1:1
   runner.style.transform='translate('+x+'px,'+y+'px) scale('+face*size+','+size+')'
   runner.hidden=mode==='hide'||mode==='rest'&&kind==='rock'
@@ -60,7 +59,7 @@ function distanceTo(a){
   const scene=el('scene'),node=a.node,scale=node.getBoundingClientRect().width/node.offsetWidth
   return Math.hypot(node.offsetLeft+a.x*scale-px*scene.clientWidth/100,node.offsetTop+a.y*scale-py*scene.clientHeight/100)
 }
-const reach=()=>Math.min(128,Math.max(85,el('scene').clientWidth*.16))
+const reach=()=>Math.min(126,Math.max(78,el('player').offsetWidth*.93))
 function flee(a){
   const rock=a.kind==='rock',burrow=a.kind==='burrow'
   const away=a.node.offsetLeft>el('scene').clientWidth*px/100?1:-1
@@ -152,5 +151,8 @@ function tick(now){
       save()
     }
   }
-  if(!auto)for(const a of actors)updateAnimal(a,dt)
+  if(!auto)for(const a of actors){
+    const x=a.p.x*view.width/100-view.x,y=a.p.y*view.height/100-view.y
+    if(x>-120&&x<view.w+120&&y>-120&&y<view.h+120||a.mode==='dash'||a.mode==='peek'||a.mode==='hide')updateAnimal(a,dt)
+  }
 }

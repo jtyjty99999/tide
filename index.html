@@ -17,14 +17,20 @@
 <main id="game" aria-label="潮间日记">
   <div id="scene">
     <div id="land"></div>
+    <div id="seabed" aria-hidden="true"></div>
     <canvas id="sea"></canvas><div id="spots"></div>
     <div id="player"><div id="body"></div><canvas id="rig" width="256" height="256" aria-hidden="true"></canvas></div>
     <div id="lighting"></div>
   </div>
   <header id="hud"></header>
+  <button id="chart" data-act="recenter" title="回到角色 · 拖动画面探索" aria-label="回到角色">
+    <canvas width="144" height="110" id="coastChart"></canvas>
+    <span id="windowBox"></span><i id="here"></i><i id="trapPin" hidden></i>
+    <b>回到角色</b>
+  </button>
   <div id="messages" role="status" aria-live="polite"></div>
   <div id="cover" hidden><section id="panel" class="panel" role="dialog" aria-modal="true" aria-labelledby="heading"></section></div>
 </main>
-<script src="world.js"></script><script src="graphics.js"></script><script src="motion.js"></script><script src="wildlife.js"></script><script src="game.js"></script>
+<script src="world.js"></script><script src="graphics.js"></script><script src="motion.js"></script><script src="wildlife.js"></script><script src="camera.js"></script><script src="game.js"></script>
 </body>
 </html>

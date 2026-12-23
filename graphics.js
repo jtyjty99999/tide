@@ -66,28 +66,83 @@ const habitats={
 const clues={ghost:'沙蟹洞口',hole:'双呼吸孔',slit:'细长沙缝',rock:'翻开石头',shine:'沙中闪光',crab:'横行的蟹',mussel:'附着的贝',fish:'游动的鱼影',sand:'沙下的轮廓',shrimp:'水中气泡',shell:'露出的贝壳'}
 for(const [key,[,label]] of Object.entries(habitats))clues[key]=label
 const badge=a=>'<span class="rarity r'+a.rarity+'">'+rarityNames[a.rarity]+'</span>'
-function habitatArt(p){
-  const [art,,mode]=habitats[p.sign]
-  const ground=sprite(art,78,'habitat')
-  if(p.gone)return ground
-  const peek=p.sign==='trail'&&!p.opened?'':animal(p.id,p.opened?49:29)
-  return ground+'<span class="peek '+(p.opened?'exposed':mode)+'">'+peek+'</span>'+
-    (p.sign==='trail'&&!p.opened?'<b class="bubbles"></b>':'')
+const bedNames={
+  rock:'翻动石块',ledge:'查看岩面',mussel:'检查礁缝',whelk:'查看蚝床',kelp:'拨开海带',pool:'观察潮池',
+  hole:'挖沙孔',slit:'沿沙缝挖',shell:'查看碎贝',ghost:'观察洞口',trail:'循着沙痕',grass:'拨开水草',
+  roots:'探查根部',pencil:'查看呼吸根',crab:'观察泥洞',log:'检查朽木',oyster:'查看蚝丛',
+  table:'查看桌珊瑚下方',anemone:'观察海葵',branch:'查看枝杈',fan:'观察海扇',grotto:'探查礁洞',
+  clean:'观察海绵',conch:'检查海草',flat:'检查沙底',barbel:'寻找翻沙痕',wreck:'查看沉船'
+}
+const terrain=(index,size)=>sprite(index,size,'terrain')
+function bedArt(p){
+  const k=p.bed,v=p.variant
+  let art=''
+  switch(k){
+    case 'rock':art='<span class="stone">'+terrain(v%4,80)+'</span>';break
+    case 'ledge':case 'mussel':art=terrain(4+v%4,83);break
+    case 'grass':case 'conch':art=terrain(15,72);break
+    case 'log':art=terrain(14,85);break
+    case 'roots':art=terrain(13,98);break
+    case 'crab':case 'ghost':art='<span class="den"></span>';break
+    case 'hole':case 'slit':art='<span class="mound"><b></b><b></b></span>';break
+    case 'shell':art=animal(17,26);break
+    case 'flat':case 'barbel':art='<span class="silt"></span>';break
+    case 'shine':case 'ripple':return ''
+    default:art=sprite(habitats[k][0],k==='trail'?67:72,'habitat')
+  }
+  return '<span class="substrate">'+art+'</span>'
 }
 function signArt(p){
-  if(habitats[p.sign])return habitatArt(p)
-  if(p.opened)return animal(p.id,58)
-  switch(p.sign){
-    case 'rock':return '<div class="stone">'+sprite(14,86)+'</div>'
-    case 'hole':case 'slit':return '<div class="mound"><b></b><b></b></div><i class="jet"></i>'
-    case 'shine':return animal(p.id,39)+icon('star',27)+icon('star',15)
-    case 'mussel':return animal(2,42)+animal(2,40)
-    case 'sand':return animal(p.id,52)+'<i class="jet"></i>'
-    case 'shell':return animal(p.id,47)
-    case 'fish':return '<div class="swimmer">'+animal(p.id,68)+'</div>'
-    case 'shrimp':return '<div class="swimmer">'+animal(p.id,48)+'</div><b class="bubbles"></b>'
-    default:return animal(p.id,54)
+  const ground=bedArt(p)
+  if(p.sign==='shine')return animal(p.id,31)+icon('star',19)+icon('star',11)
+  if(['hole','slit','trail'].includes(p.sign)&&!p.opened)return ground+'<i class="jet"></i>'
+  if(p.sign==='mussel')return ground+'<span class="peek">'+animal(2,27)+animal(2,22)+'</span>'
+  return ground+'<span class="peek '+(p.opened?'exposed':'')+'">'+animal(p.id,p.opened?46:22)+'</span>'
+}
+// Deposit rubble, low coral, wrack and fine fragments in the gaps between
+// compatible beds. The layer is keyed to the coast, never to occupied sites.
+function paintCoast(){
+  const layer=el('seabed'),seed=landscapeSeed(s)
+  if(layer.dataset.seed===String(seed))return
+  const rand=randomStream(seed+8147),rows=patch(s),n=s.site
+  const parts=[]
+  function add(x,y,size,id,alpha=1){
+    const transform='scaleX('+(rand()<.5?-1:1)+') rotate('+(rand()*26-13)+'deg)'
+    parts.push([y,`<i class="deposit" style="left:${x}%;top:${y}%;--size:${size};opacity:${alpha};transform:${transform}">${terrain(id,60)}</i>`])
   }
+  const palette=n===1?[4,5,6,7]:n===3?[8,9,10,11]:n===4?[12,12,4,5]:n===2?[13,14,15]:[15,15,15]
+  const pick=()=>palette[Math.floor(rand()*palette.length)]
+  const solid=rows.filter(p=>!['ripple','shine','hole','slit','shell','trail','ghost','crab','flat','barbel'].includes(p.bed))
+  for(const p of rows){
+    const {x,y}=p,hard=solid.includes(p)
+    const damp=n>=3||y+x*.76<67
+    const tone=damp?'marine':n===2?'muddy':'pebbly'
+    if(hard||n>=3)parts.push([y-12,`<span class="shelf-shadow ${tone}" style="left:${x}%;top:${y}%"></span>`])
+    if(hard){
+      const others=solid.filter(q=>q!==p).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))
+      for(const q of others.slice(0,n===1||n===3?2:1)){
+        if(q.y<y||Math.hypot(q.x-x,q.y-y)>10)continue
+        const t=.37+rand()*.28
+        add(x+(q.x-x)*t,y+(q.y-y)*t-1,1.02+rand()*.64,pick(),.91)
+      }
+      if(n===1||n===3||n===4)add(x+rand()*3-1.5,y-.7-rand()*1.2,.87+rand()*.71,pick(),.9)
+      if(n===2&&p.bed==='roots')add(x-2,y-1.7,1.7,13)
+    }
+    for(let j=0;j<(hard?6:3);j++){
+      const theta=rand()*Math.PI*2,r=.9+rand()*2.9
+      const xx=x+Math.cos(theta)*r,yy=y+Math.sin(theta)*r*.72
+      if(hard&&j<3)add(xx,yy,.18+rand()*.47,j===1?pick():Math.floor(rand()*4),.86)
+      else parts.push([yy,`<i class="grit ${tone}" style="left:${xx}%;top:${yy}%;scale:${.55+rand()*1.2}"></i>`])
+    }
+  }
+  // Continue the formations beyond the playable area, with open channels.
+  for(let j=0;j<4;j++){
+    const x=j%2?92:6,y=(j<2?20:86)+rand()*6
+    if(n===0)continue
+    for(let i=0;i<6;i++)add(x+rand()*17-8,y+rand()*13-7,.8+rand()*1.7,pick(),.88)
+  }
+  layer.innerHTML=parts.sort((a,b)=>a[0]-b[0]).map(a=>a[1]).join('')
+  layer.dataset.seed=seed
 }
 let tracks=[]
 function surf(){

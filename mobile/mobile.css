@@ -9,7 +9,7 @@ html,body{overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%
 noscript{position:fixed;z-index:50;background:#fff4cf;border-radius:12px;padding:20px;inset:20% 10% auto}
 #paper{min-height:0;overscroll-behavior:contain;touch-action:pan-y}
 @media (pointer:coarse),(max-width:760px){
-  #hud,#scene{touch-action:manipulation;-webkit-touch-callout:none}
+  #hud,#scene{touch-action:none;-webkit-touch-callout:none}
   #cover{padding:calc(var(--st) + 6px) calc(var(--sr) + 6px) calc(var(--sb) + 10px) calc(var(--sl) + 6px);grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
   #panel{max-height:100%;width:min(100%,700px)}
   #panel header{padding:6px 8px 9px;gap:10px}
@@ -44,7 +44,7 @@ noscript{position:fixed;z-index:50;background:#fff4cf;border-radius:12px;padding
   .spot:hover .sprite{filter:unset}
   .spot.fish:hover .sprite{filter:brightness(.13) sepia(1) saturate(5) hue-rotate(135deg)}
   .under .spot.fish:hover .sprite{filter:none}
-  .intro .tip{pointer-events:auto}
+
 }
 @media (orientation:portrait) and (max-width:1024px){
   :root{
@@ -56,10 +56,8 @@ noscript{position:fixed;z-index:50;background:#fff4cf;border-radius:12px;padding
     --shadow:0 3px #502f21,0 5px #60330b33
   }
   #hud{inset:var(--st) var(--sr) var(--sb) var(--sl);width:auto;height:auto}
-  #scene{top:var(--hpad);bottom:var(--foot);height:auto;overflow:visible}
-  #land,#lighting{top:calc(-1 * var(--hpad));bottom:calc(-1 * var(--foot));height:auto}
   #land[data-site]{background-image:url(assets/seas.png)!important}
-  #land[data-site="0"]{background-image:url(assets/shore.png)!important}
+  #land[data-site="0"]{background-image:url(assets/shore.png)!important;background-size:100% 121%!important}
   #spots{overflow:visible}
   #player{width:clamp(72px,min(24vw,12dvh),130px)}
   .panel{border-width:2px;border-radius:10px}
@@ -105,18 +103,10 @@ noscript{position:fixed;z-index:50;background:#fff4cf;border-radius:12px;padding
   .trapinfo span{display:none}
   #messages{bottom:calc(var(--foot) + 75px)}
   .spot{scale:.74}
-  .spot.n10{left:81%!important}
-  .spot.cage{left:14%;top:60%}
-  .spot.shine.n12{left:79%!important;top:52%!important}
+
+
   .spot.n4.intro .tip{font-size:17px;padding:9px 13px;bottom:91%;left:76%}
   .spot.n4.intro .tip:before,.spot.n4.intro .tip:after{left:34%}
-  .spot.n1{left:36%!important}
-  .spot.n2{left:11%!important}
-  #scene:not(.under) .spot.n8{left:27%!important}
-  .under .spot.n1{left:43%!important}
-  .under .spot.n2{left:62%!important}
-  .under .spot.n5{left:64%!important}
-  .under .spot.n10.shine{left:80%!important;top:53%!important}
   @media (min-width:560px){
     .spot{scale:.94}
     .readout{max-width:215px}
@@ -155,15 +145,12 @@ noscript{position:fixed;z-index:50;background:#fff4cf;border-radius:12px;padding
     #player{width:70px}
   }
   @media (max-height:585px){
-    .spot.n1,.under .spot.n1{top:27%!important}
     .spot.n4.intro .tip{bottom:75%;font-size:16px}
   }
 }
 @media (orientation:landscape) and (max-height:555px){
   :root{--gap:7px;--shadow:0 3px #502f21,0 4px #60330b33}
   #hud{inset:var(--st) var(--sr) var(--sb) var(--sl);width:auto;height:auto}
-  #scene{left:var(--sl);right:var(--sr);width:auto;bottom:calc(var(--sb) + 24px);height:auto;overflow:visible}
-  #land,#lighting{left:calc(-1 * var(--sl));right:calc(-1 * var(--sr));width:auto;height:auto;bottom:calc(-1 * var(--sb) - 24px)}
   #player{width:clamp(54px,18dvh,86px)}
   .location{top:var(--gap);scale:.86}
   .stats,.time{scale:.64}
@@ -181,8 +168,7 @@ noscript{position:fixed;z-index:50;background:#fff4cf;border-radius:12px;padding
   .trapinfo{left:var(--gap);bottom:66px;scale:none;padding:3px 7px 6px;font-size:13px}
   .trapinfo span{display:none}
   .spot{scale:.7}
-  .spot.n12.shine,.under .spot.n10.shine{left:71%!important;top:55%!important}
-  .spot.cage{left:11%;top:60%}
+
   #messages{bottom:calc(var(--sb) + 82px)}
   @media (max-width:700px),(max-height:364px){
     .utils{gap:4px}
@@ -200,13 +186,9 @@ noscript{position:fixed;z-index:50;background:#fff4cf;border-radius:12px;padding
     nav{top:52%}
     .nav{height:clamp(26px,calc((100dvh - var(--sb) - 144px)/5),36px);width:48px}
     .nav .sprite{display:none}
-    .spot.n1{top:29%!important;left:41%!important}
-    .spot.n2{left:13%!important}
-    .under .spot.n2{left:61%!important}
     .trapinfo{left:var(--gap);bottom:56px}
     .tools{height:53px}
     .tool{height:38px}
     .tool .sprite{height:21px!important;width:21px!important}
   }
 }
-.under .spot.cage{left:12%;top:46%}

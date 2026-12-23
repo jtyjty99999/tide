@@ -1,7 +1,7 @@
 'use strict'
 let s=fresh(),storageOK=true
 try{const saved=JSON.parse(localStorage.getItem(cacheKey));s=restore(saved)}catch{storageOK=false}
-let auto=false,busy=false,timer,menu='',tab='',selected=0,px=49,py=55,achieved=medals.map(m=>!!m[2](s))
+let auto=false,busy=false,timer,menu='',tab='',selected=0,px=s.position?.x??landing(s.site).x,py=s.position?.y??landing(s.site).y,achieved=medals.map(m=>!!m[2](s))
 let audio
 function sound(type='tap'){
   if(!s.sound||!window.AudioContext)return
@@ -37,6 +37,7 @@ function notify(msg){
   setTimeout(()=>node.remove(),2600)
 }
 function save(){
+  s.position={x:px,y:py}
   try{localStorage.setItem(cacheKey,JSON.stringify(s));storageOK=true}
   catch{if(storageOK)notify('无法写入存档，请检查本地存储权限');storageOK=false}
   medals.forEach(([name,,test],i)=>{
@@ -75,14 +76,21 @@ function draw(){
   scene.className=(dark(s.time)?'night ':'')+(s.site>=3?'under ':'')+'phase'+phase(s.time)
   el('land').style.cssText=background(s.site)
   el('land').dataset.site=s.site
-  const first=s.time<540&&!count(s.found)&&s.site===0&&!auto&&px===49&&py===55
+  const first=s.time<540&&!count(s.found)&&s.site===0&&!auto&&px===landing(0).x&&py===landing(0).y
+  paintCoast();drawChart()
   el('spots').innerHTML=patch(s).map((p,i)=>{
-    if(!visible(s,p))return p.gone&&habitats[p.sign]?`<span class="spot spent n${i}" style="left:${p.x}%;top:${p.y}%">${sprite(habitats[p.sign][0],74,'habitat')}</span>`:''
-    const a=species[p.id],text=p.opened?a.name:clues[p.sign]
+    const live=visible(s,p),empty=!live
+    if(empty&&['shine','ripple'].includes(p.bed))return ''
     const hint=first&&i===4&&s.tool===1
-    return `<button aria-label="${text}" data-act="spot:${i}" class="spot ${p.sign} n${i} ${hint?'intro':''}" style="left:${p.x}%;top:${p.y}%;--offset:-${i*.47}s">
-    ${roamingArt(p)}${windows[p.id]!=null?'<b class="glint">✦</b>':''}<span class="tip">${sprite(a.tool,23)}${hint?'点击挖沙':text}</span></button>`
-  }).join('')+(s.trap?.site===s.site?btn('trap',sprite(4,65)+'<b class="bubbles"></b>','spot cage','查看地笼'):'')
+    const text=live&&p.opened?species[p.id].name:bedNames[p.bed]||clues[p.sign]
+    const cls='spot '+(live?p.sign:p.bed)+' n'+i+(hint?' intro':'')+(p.checked||p.gone?' checked':'')
+    const v=p.variant
+    const pos=`left:${p.x}%;top:${p.y}%;--offset:-${i*.47}s;--tilt:${v%23-11}deg;--flip:${v%5<2?-1:1};--width:${.83+(v%17)/50};--light:${.83+(v%19)/60}`
+    if(wet(s,p))return `<span class="${cls} submerged" style="${pos}">${bedArt(p)}</span>`
+    const cue=live&&windows[p.id]!=null?'<i class="rare-cue"></i>':''
+    return `<button aria-label="${text}" data-act="spot:${i}" class="${cls}" style="${pos}">
+    ${live?roamingArt(p):bedArt(p)}${cue}<span class="tip">${hint?'点击挖沙':text}</span></button>`
+  }).join('')+(s.trap?.site===s.site?btn('trap',sprite(4,65)+'<b class="bubbles"></b>','spot cage','查看地笼').replace('<button',`<button style="left:${s.trap.x}%;top:${s.trap.y}%"`):'')
   bindAnimals();hud();save()
 }
 function splash(p,won){
@@ -97,23 +105,32 @@ const walker=makeWalker(el('rig'))
 let motionFrame=0
 function cancelWalk(){
   cancelAnimationFrame(motionFrame)
-  el('player').classList.remove('walking','posed')
+  el('player').classList.remove('walking','posed','reaching')
+  el('spots').querySelector('.looking')?.classList.remove('looking')
   busy=false
 }
 function walk(x,y,then,faceX=x){
   if(busy)cancelWalk()
   el('spots').querySelector('.intro')?.classList.remove('intro')
   busy=true
+  recenter()
   const player=el('player'),scene=el('scene'),w=scene.clientWidth,h=scene.clientHeight
   const startX=px,startY=py,dx=x-px,dy=y-py,size=player.offsetWidth
+  const obstacles=s.site===1||s.site===2?patch(s)
+    .filter(q=>['rock','ledge','roots','log','whelk','mussel'].includes(q.bed))
+    .map(q=>({x:q.x*w/100,y:q.y*h/100})):[]
+  const path=footpath({x:px*w/100,y:py*h/100},{x:x*w/100,y:y*h/100},w,h,size,obstacles)
   const route=planRoute(dx*w/100,dy*h/100,size)
   const dive=s.site>=3,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
-  const duration=reduce?0:dive?Math.min(1400,route.duration*.65):route.duration
+  const duration=reduce?0:dive?Math.min(3400,route.duration*.65):Math.min(5400,route.duration)
   const start=performance.now()
   let nextPrint=1
   function place(f){
-    px=startX+dx*f;py=startY+dy*f
+    const pos=path(f)
+    px=pos.x*100/w;py=pos.y*100/h
     player.style.left=px+'%';player.style.top=py+'%'
+    if(view.follow)followPlayer()
+    else{el('here').style.left=px+'%';el('here').style.top=py+'%'}
   }
   function frame(now){
     const t=duration?clamp01((now-start)/duration):1
@@ -126,6 +143,7 @@ function walk(x,y,then,faceX=x){
       }
       el('body').style.transform=(then?faceX>x:dx>0)?'scaleX(-1)':''
       busy=false
+      if(!then)save()
       then?.()
       return
     }
@@ -136,8 +154,9 @@ function walk(x,y,then,faceX=x){
       if(walker.paint(pose))player.classList.add('walking','posed')
       while(nextPrint<=beat+.39&&nextPrint<route.count){
         const side=nextPrint%2?-1:1,f=nextPrint/route.count
-        tracks.push([startX+dx*f+side*6*route.z*size/w,
-          startY+dy*f+(5-side*6*route.x*depth)*size/h,now,Math.atan2(dy*h,dx*w)])
+        const contact=path(f)
+        tracks.push([contact.x*100/w+side*6*route.z*size/w,
+          contact.y*100/h+(5-side*6*route.x*depth)*size/h,now,Math.atan2(dy*h,dx*w)])
         nextPrint++
       }
     }
@@ -153,14 +172,76 @@ function blocked(){
   if(!free(s))return '背包已满，去市场售卖或回小屋制作标本'
   if(s.energy<cost(s))return '体力不足，回小屋休息一下吧'
 }
+// Stand on the near side, reach toward the substrate, then settle back.
+function examine(marker,done){
+  const player=el('player'),scene=el('scene'),size=player.offsetWidth
+  const dive=s.site>=3
+  const spacing=Math.min(size*.41,scene.clientWidth*.115)
+  function approachCost(side){
+    const tx=marker.offsetLeft-side*spacing
+    if(tx<scene.clientWidth*.065||tx>scene.clientWidth*.97)return Infinity
+    let score=Math.abs(tx-px*scene.clientWidth/100)
+    for(const node of el('spots').querySelectorAll('.rock,.ledge,.log,.roots,.grotto,.table')){
+      if(node===marker)continue
+      score+=Math.max(0,spacing-Math.hypot(tx-node.offsetLeft,marker.offsetTop-node.offsetTop))*3
+    }
+    return score
+  }
+  const right=approachCost(1)<=approachCost(-1)
+  const facing=right?1:-1
+  const x=(marker.offsetLeft-facing*spacing)*100/scene.clientWidth
+  const y=marker.offsetTop*100/scene.clientHeight+Math.min(3,size*8/scene.clientHeight)
+  const approach=Math.hypot(x-px,(y-py)*scene.clientHeight/scene.clientWidth)*scene.clientWidth/100
+  function inspect(){
+    if(reducedMotion())return done()
+    busy=true
+    const start=performance.now()
+    marker.classList.add('looking')
+    player.classList.add('reaching')
+    player.style.setProperty('--side',facing)
+    el('body').style.transform=right?'scaleX(-1)':''
+    function pose(now){
+      const t=clamp01((now-start)/600)
+      if(!dive)player.classList.toggle('posed',walker.paint(searchPose(facing,Math.sin(t*Math.PI))))
+      if(t<1){motionFrame=requestAnimationFrame(pose);return}
+      busy=false
+      marker.classList.remove('looking')
+      player.classList.remove('reaching')
+      done()
+    }
+    pose(start)
+  }
+  if(approach<10){recenter();inspect()}
+  else walk(x,y,inspect,marker.offsetLeft*100/scene.clientWidth)
+}
+function searchBare(p,marker){
+  if(p.checked||p.gone){notify('这里已经找过了');return}
+  examine(marker,()=>{
+    if(!inspectEmpty(s,p))return
+    sound('dig')
+    if(!auto){
+      const msg=p.bed==='rock'?'石下只有湿沙':s.site>=3?'水流掠过，没有动静':s.site===2?'泥面上只剩旧痕':'没有发现，换一处看看'
+      notify(msg+' · 2 分钟')
+    }
+    draw()
+    if(auto)timer=setTimeout(autoNext,400)
+  })
+}
 function gather(i,hit=false){
   const p=patch(s)[i]
-  if(!p||!visible(s,p))return
+  if(!p||wet(s,p))return
+  const marker=el('spots').querySelector('.n'+i)
+  if(!marker)return
+  if(!visible(s,p))return searchBare(p,marker)
   const a=species[p.id],actor=animals.get(p),habitat=habitats[p.sign]
   if(blocked()){stop();hud();notify(blocked());return}
-  if(!chance(s,a)){openMenu('market','gear',a.tool);notify('这里需要 '+tools[a.tool].name+' '+rank[a.need]+' 级');return}
+  if(!chance(s,a)){
+    const gear=()=>{openMenu('market','gear',a.tool);notify('发现'+a.name+'，需要'+tools[a.tool].name+' '+rank[a.need]+' 级')}
+    if(!hit||actor?.mode==='rest')return examine(marker,gear)
+    return gear()
+  }
   if(s.tool!==a.tool){s.tool=a.tool;hud()}
-  const scene=el('scene'),marker=el('spots').querySelector('.n'+i)
+  const scene=el('scene')
   const target=()=>({x:marker.offsetLeft*100/scene.clientWidth,y:marker.offsetTop*100/scene.clientHeight})
   const {x,y}=target()
   function settle(bonus=0){
@@ -187,8 +268,7 @@ function gather(i,hit=false){
     }
     if((near||nearbyHome)&&(actor.kind!=='rock'||p.opened))return coax(actor)
   }
-  const dist=Math.min(13,60/scene.clientWidth*100)
-  walk(x+(x>50?-dist:dist),y+3,()=>{
+  const interact=()=>{
     if(!auto){
       if(actor&&(actor.kind!=='rock'||p.opened))return coax(actor)
       if(!actor&&habitat&&!p.opened){
@@ -198,11 +278,20 @@ function gather(i,hit=false){
       }
     }
     settle(p.opened&&!auto?8:0)
-  },x)
+  }
+  if(actor&&actor.mode!=='rest'||p.opened){
+    const dist=Math.min(13,55/scene.clientWidth*100)
+    walk(x+(x>px?-dist:dist),y+15/scene.clientHeight*100,interact,x)
+  }else examine(marker,interact)
 }
 function autoNext(){
   if(!auto)return
-  const i=patch(s).findIndex(p=>visible(s,p)&&chance(s,species[p.id]))
+  const rows=patch(s)
+  const candidates=rows.map((p,i)=>({i,p,d:Math.hypot(p.x-px,p.y-py)}))
+    .filter(({p})=>visible(s,p)?chance(s,species[p.id]):searchable(s,p)&&!p.checked)
+    .sort((a,b)=>a.d-b.d)
+  const target=candidates.find(({p})=>visible(s,p))
+  const i=target?(candidates[0].d<target.d*.58?candidates[0].i:target.i):-1
   if(i<0||blocked()){
     stop();draw();notify(blocked()||'这片找完了，点时钟等下一轮潮水');return
   }
@@ -271,8 +360,9 @@ const pages={
     const eligible=s.lv[a.tool]>=a.need&&s.lv[5]>=site.dive
     const wait=(windows[selected]*60-s.time%1440+1440)%1440
     const current=s.site===site.id&&inWindow(s,selected)
+    const area=limited?patch(s).find(p=>p.id===a.id&&!p.gone):null
     const tip=!eligible?'升级装备后才能发现':site.id!==s.site?'前往'+site.name:
-      !current?'下一次出没 '+clock(s.time+wait):patch(s).some(p=>p.id===selected&&!p.gone)?'现在可找，注意金色闪光':'本轮已结束'
+      !current?'下一次出没 '+clock(s.time+wait):area?'留意'+['中部','西南侧','东北侧','西北侧','东南侧'][area.zone]+'的微光':'本轮已结束'
     return tabs(['全部','本地','限定','贝类','蟹类','虾类','鱼类','珍藏'].map(k=>[k,k]))+
     `<div class="pagination">记录 ${list.filter(v=>s.found[v.id]).length} / ${list.length}
     ${list.length>12?btn('page:'+(list[start-12]?.id||0),'‹','turn','上一页',!page)+(page+1)+' / '+Math.ceil(list.length/12)+btn('page:'+(list[start+12]?.id||0),'›','turn','下一页',start+12>=list.length):tab==='限定'?'满足时段与装备才会出现':''}</div>
@@ -306,7 +396,7 @@ const pages={
   },
   help(){
     return `<div class="guide"><h3>海边的一天</h3>
-      <p>点击空地移动，点击冒泡的双孔挖沙。翻石后赶紧点横跑的蟹。走动会惊动附近的鱼虾和沙蟹，站在洞边不动，等它们探头再点。</p><p>点桌珊瑚放下诱饵，点水草拨开叶片，观察藤壶旁的螺尖。图鉴里的「限定」列出 7 种只在特定时段、海域和装备等级下出现的生物。</p>
+      <p>拖动画面、滚轮或方向键可查看周围。点击空地走过去，点小地图回到角色。白框表示视野，红点是你，金点是地笼。<br>点击冒泡的双孔挖沙。同一片礁滩里只有少数石头下藏着蟹。留意缝边的细小动静，翻石后赶紧点横跑的蟹。空查用时 2 分钟，不扣体力。走动会惊动附近的鱼虾和沙蟹，站在洞边不动，等它们探头再点。</p><p>点桌珊瑚放下诱饵，点水草拨开叶片，观察藤壶旁的螺尖。图鉴里的「限定」列出 7 种只在特定时段、海域和装备等级下出现的生物。</p>
       <p>按 1–6 或点击底栏选工具。拿错时会自动换上合适的工具。自动赶海会自己找线索和换工具，打开菜单可暂停。</p>
       <p>在海边每 5 秒流逝 1 分钟，打开菜单或切到后台暂停。每次捕捉另用 15 分钟，消耗 ${cost(s)} 点体力。蟹螯和龙虾的棘刺可能伤人。地笼要等 2 小时，右上角可快进。</p>
       <p>背包装满就去市场售卖，或回家制成标本。买鱼叉能捕鱼，买潜具后从地图潜入珊瑚礁，升级可去深水区。回小屋睡一晚可恢复体力。</p>
@@ -321,6 +411,7 @@ function chooseTool(i){
   s.tool=i;draw();notify(sprite(i,28)+' '+tools[i].name+' '+rank[s.lv[i]]+' · '+tools[i].desc)
 }
 function command(key,hit=false){
+  if(key==='recenter'){recenter();return}
   if(busy&&key!=='sound')cancelWalk()
   const [cmd,arg]=key.split(':'),i=+arg
   if(cmd==='sound'){
@@ -351,7 +442,7 @@ function command(key,hit=false){
     case 'go':
       if(!travel(s,i))return
       cancelWalk()
-      px=49;py=55;tracks=[]
+      px=landing(i).x;py=landing(i).y;tracks=[]
       el('player').style.left=px+'%';el('player').style.top=py+'%'
       notify(sites[i].name+' · '+sites[i].hint);return closeMenu()
     case 'buy':
@@ -378,7 +469,7 @@ function command(key,hit=false){
       notify(clock(s.time)+' · '+stages[phase(s.time)]+'，'+(dark(s.time)?'夜行生物更活跃':'天光明亮'))
       return closeMenu()
     case 'drop':
-      if(drop(s)){notify('地笼已投放 · '+clock(s.trap.ready)+' 可收笼');return closeMenu()}
+      if(drop(s,px+(px>50?-1:1)*60/view.width*100,py)){notify('地笼已投放 · '+clock(s.trap.ready)+' 可收笼');return closeMenu()}
       return
     case 'haul':{
       const ids=haul(s)
@@ -400,7 +491,22 @@ document.addEventListener('click',e=>{
   if(e.target===el('cover'))return closeMenu()
   if(!menu&&!auto&&el('scene').contains(e.target)){
     const r=el('scene').getBoundingClientRect()
-    walk(Math.max(6,Math.min(90,(e.clientX-r.left)*100/r.width)),Math.max(23,Math.min(80,(e.clientY-r.top)*100/r.height)))
+    const x=e.clientX-r.left,y=e.clientY-r.top
+    let closest,dist=Math.min(76,Math.max(30,Math.min(view.w,view.h)*.091))
+    for(const node of el('spots').querySelectorAll('button.spot:not(.cage)')){
+      const p=patch(s)[Number(node.dataset.act.split(':')[1])]
+      if(!['rock','ledge','mussel','roots','log','grotto','table','anemone','branch','fan','clean','wreck','whelk'].includes(p.bed))continue
+      const d=Math.hypot(x-node.offsetLeft,(y-node.offsetTop)*1.2)
+      if(d<dist){dist=d;closest=node}
+    }
+    if(closest)return command(closest.dataset.act)
+    const tx=bound(x*100/r.width,4,96),ty=bound(y*100/r.height,10,85)
+    const ripple=document.createElement('i')
+    ripple.className='footTarget'
+    ripple.style.cssText=`left:${tx}%;top:${ty}%`
+    el('scene').append(ripple)
+    setTimeout(()=>ripple.remove(),750)
+    walk(tx,ty)
   }
 })
 document.addEventListener('keydown',e=>{
@@ -416,4 +522,4 @@ document.addEventListener('visibilitychange',()=>{
   if(document.hidden){stop();hud();audio?.suspend()}
   else if(s.sound)audio?.resume()
 })
-draw();surf();requestAnimationFrame(tick)
+activateCamera();draw();surf();requestAnimationFrame(tick)

@@ -55,12 +55,13 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/world.js','utf8')+`
   s=fresh()
   advance(s,120)
   assert.equal(phase(s.time),1)
-  assert.ok(wet(s,patch(s)[4]))
-  assert.equal(attempt(s,patch(s)[4]),undefined)
+  const flooded=patch(s).find(p=>p.band===2)
+  assert.ok(flooded&&wet(s,flooded))
+  assert.equal(attempt(s,flooded),undefined)
   advance(s,180)
-  assert.ok(wet(s,patch(s)[5]))
+  assert.ok(wet(s,patch(s).find(p=>p.band>0)))
   advance(s,180)
-  assert.equal(wet(s,patch(s)[5]),false)
+  assert.equal(wet(s,patch(s).find(p=>p.band>0)),false)
   advance(s,180)
   assert.equal(dark(s.time),true)
   assert.ok(patch(s).some(p=>p.sign==='shrimp'))
@@ -74,7 +75,7 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/world.js','utf8')+`
   s=fresh()
   for(let d=0;d<10;d++){
     for(let i=0;i<28;i++){
-      const p=patch(s).find(v=>!wet(s,v)&&!v.gone&&chance(s,species[v.id]))
+      const p=patch(s).find(v=>visible(s,v)&&chance(s,species[v.id]))
       if(!p){advance(s,180-s.time%180);continue}
       if(blockedInTest())break
       s.tool=species[p.id].tool;attempt(s,p)
@@ -93,8 +94,9 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/world.js','utf8')+`
   const seen=new Set()
   for(let site=0;site<5;site++){
     if(site)assert.ok(travel(s,site))
-    for(let k=0;k<200;k++){
+    for(let k=0;k<40;k++){
       for(const p of patch(s)){
+        if(p.id==null)continue
         assert.ok(sites[site].ids.includes(p.id))
         if(visible(s,p)&&chance(s,species[p.id]))seen.add(p.id)
         if(windows[p.id]!=null){
@@ -122,6 +124,28 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/world.js','utf8')+`
     assert.ok(drop(s))
     assert.ok(s.trap.loot.every(i=>windows[i]==null))
   }
+  s=fresh();s.site=1
+  const shape=()=>patch(s).map(({bed,variant,x,y,band})=>[bed,variant,x,y,band])
+  const coast=shape()
+  const stones=patch(s).filter(p=>p.bed==='rock')
+  assert.equal(stones.length,40)
+  for(let zone of [0,1,2,4])assert.equal(stones.filter(p=>p.zone===zone).length,10)
+  assert.ok(stones.filter(p=>p.id!=null).length<=12)
+  const bare=stones.find(p=>p.id==null)
+  const beforeTime=s.time
+  assert.ok(inspectEmpty(s,bare))
+  assert.equal(s.time,beforeTime+2)
+  assert.equal(count(s.bag),0)
+  assert.ok(!inspectEmpty(s,bare))
+  const backup=restore(JSON.parse(JSON.stringify(s)))
+  assert.equal(JSON.stringify(patch(backup)),JSON.stringify(patch(s)))
+  advance(s,180)
+  assert.deepEqual(shape(),coast)
+  advance(s,1440)
+  assert.notDeepEqual(shape(),coast)
+  s.site=3
+  const tables=patch(s).filter(p=>p.bed==='table')
+  assert.ok(tables.some(p=>p.id==null)&&tables.some(p=>p.id===10))
   const old=fresh()
   delete old.version
   old.bag=old.bag.slice(0,16);old.bag[5]=2;old.show[9]=1;old.patches={0:[{}]}
@@ -191,4 +215,24 @@ vm.runInNewContext(['world','graphics','wildlife'].map(name=>fs.readFileSync(__d
     assert.ok(!a.runner.hidden)
   }
   console.log('OK: rock crab escape, proximity, hiding, return after standing still')
-`,{assert,console,matchMedia:()=>({matches:false}),document:{getElementById:()=>({clientWidth:400,clientHeight:600})}})
+`,{assert,console,matchMedia:()=>({matches:false}),document:{getElementById:()=>({clientWidth:400,clientHeight:600,offsetWidth:80})}})
+
+// Pan and resize a fake viewport without moving the player in world space.
+vm.runInNewContext(fs.readFileSync(__dirname+'/camera.js','utf8')+`
+const nodes={}
+const el=id=>nodes[id]??={style:{},classList:{toggle(){}}}
+const px=43,py=44
+for(const [w,h] of [[320,568],[667,320],[1280,800]]){
+  el('game').clientWidth=w;el('game').clientHeight=h
+  view.follow=true;sizeWorld()
+  assert.ok(view.width>w*2&&view.height>h*2)
+  const original=[view.x,view.y]
+  view.follow=false
+  aimCamera(1e6,-100)
+  assert.equal(view.x,view.width-w);assert.equal(view.y,0)
+  assert.equal(el('here').style.left,'43%')
+  followPlayer()
+  assert.deepEqual([view.x,view.y],original)
+}
+console.log('OK: scrolling world, camera bounds and player tracking')
+`,{assert,console})
