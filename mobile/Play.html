@@ -262,10 +262,10 @@ article a{display:block;margin-top:8px;color:#176a73;font-size:13px}
 .shell .animal{rotate:-20deg;filter:drop-shadow(0 3px 0 #a6532261);clip-path:polygon(0 0,100% 0,100% 65%,0% 81%)}
 .splash{position:absolute;translate:-50% -50%;pointer-events:none;width:56px;height:56px;z-index:3}
 .splash .sprite{animation:catch .82s ease-in forwards;filter:drop-shadow(0 0 5px #fffec6)}
-.splash i{position:absolute;top:50%;left:50%;width:7px;height:7px;background:#fff6ad;box-shadow:0 2px #ec9d3d;animation:burst .6s ease-out forwards}
-.splash i:nth-of-type(2){rotate:60deg}
-.splash i:nth-of-type(3){rotate:130deg}
-.splash i:nth-of-type(4){rotate:200deg}
+.splash .spark{position:absolute;top:50%;left:50%;width:7px;height:7px;background:#fff6ad;box-shadow:0 2px #ec9d3d;animation:burst .6s ease-out forwards}
+.splash .spark:nth-of-type(2){rotate:60deg}
+.splash .spark:nth-of-type(3){rotate:130deg}
+.splash .spark:nth-of-type(4){rotate:200deg}
 @keyframes burst{to{transform:translate(-46px,-26px);opacity:0}}
 @keyframes catch{0%{transform:scale(.5)}38%{transform:translateY(-50px) scale(1.2)}100%{transform:translateY(-72px) scale(.7);opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
@@ -483,7 +483,6 @@ noscript{position:fixed;z-index:50;background:#fff4cf;border-radius:12px;padding
   }
 }
 .under .spot.cage{left:12%;top:46%}
-
 </style>
 </head>
 <body>
@@ -1089,7 +1088,7 @@ function splash(p,won){
   const effect=document.createElement('div')
   effect.className='splash'
   effect.style.left=p.x+'%';effect.style.top=p.y+'%'
-  effect.innerHTML=(won?animal(p.id,55):'')+'<i></i><i></i><i></i><i></i>'
+  effect.innerHTML=(won?animal(p.id,55):'')+'<span class="spark"></span>'.repeat(4)
   el('scene').append(effect)
   setTimeout(()=>effect.remove(),850)
 }

@@ -89,7 +89,7 @@ function splash(p,won){
   const effect=document.createElement('div')
   effect.className='splash'
   effect.style.left=p.x+'%';effect.style.top=p.y+'%'
-  effect.innerHTML=(won?animal(p.id,55):'')+'<i></i><i></i><i></i><i></i>'
+  effect.innerHTML=(won?animal(p.id,55):'')+'<span class="spark"></span>'.repeat(4)
   el('scene').append(effect)
   setTimeout(()=>effect.remove(),850)
 }
