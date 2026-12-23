@@ -144,6 +144,86 @@ function paintCoast(){
   layer.innerHTML=parts.sort((a,b)=>a[0]-b[0]).map(a=>a[1]).join('')
   layer.dataset.seed=seed
 }
+// The two beach paintings have different shore contours. Profiles include
+// the wet sand at the edge of the foam, sampled every 5% of map width.
+const beachEdges=[
+  [74,68,61,56,51,45,42,38,36,33,28,24,19,16,14,11,8,6,4,2,0],
+  [76,69,61,55,51,48,44,40,36,33,32,28,25,22,21,19,16,14,13,11,9]
+]
+const portraitShore=()=>matchMedia('(orientation:portrait) and (max-width:1024px)').matches
+function waterline(site,level,x,portrait){
+  let edge
+  if(site===0){
+    const samples=beachEdges[portrait?1:0],u=Math.max(0,Math.min(20,x*20))
+    const i=Math.min(19,Math.floor(u))
+    edge=(samples[i]+(samples[i+1]-samples[i])*(u-i))*.01
+  }else{
+    edge=.703-.76*x+.014*Math.sin(26*x)+.009*Math.sin(71*x)
+    edge+=.084*Math.exp(-(((x-.43)/.155)**2))
+    if(site===2)edge+=.032*Math.sin(14*x)+.017*Math.cos(38*x)
+  }
+  return level===0?edge:Math.max(edge,[0,1,1.13,.78][level]-.79*x)
+}
+function swell(x,t){
+  return Math.sin(t+10*x)*5+Math.cos(t*1.5+36*x)*3
+}
+function immersion(edge,y){
+  // Shallow along the swash, knee deep a few strides on, capped below the chin.
+  return 44*(1-Math.exp(-Math.max(0,edge-y)*6.8))
+}
+// Build a continuous, low-resolution tidal flat. Vegetation and boulders
+// are separate world-sized sprites, not enlarged parts of the ground.
+function paintTideland(){
+  const n=s.site
+  if(n!==1&&n!==2)return
+  const cv=el('tideland'),seed=landscapeSeed(s),mud=n===2
+  const w=Math.round(view.width/3),h=Math.round(view.height/3)
+  if(cv.width===w&&cv.height===h&&cv.dataset.seed===String(seed))return
+  cv.width=w;cv.height=h;cv.dataset.seed=seed
+  const ctx=cv.getContext('2d'),rand=randomStream(seed+38)
+  const grid=Float32Array.from({length:65536},rand)
+  function noise(x,y){
+    const i=Math.floor(x),j=Math.floor(y),k=((j&255)<<8)+(i&255)
+    const a=x-i,b=y-j
+    return (grid[k]*(1-a)+grid[(k+1)&65535]*a)*(1-b)+
+      (grid[(k+256)&65535]*(1-a)+grid[(k+257)&65535]*a)*b
+  }
+  const water=mud?['#175967','#176e77','#207f83','#2c9895','#47af9c','#73c7ab','#98d2b4','#b2dabd']:
+    ['#094b75','#05638b','#057fa5','#0698b0','#14afc2','#38c5c4','#63d2cb','#95e5d4']
+  const ground=mud?['#745041','#92634c','#a87859','#bc8961','#c9966c','#d3a67a','#d9b287']:
+    ['#765948','#956e55','#a98261','#b9946e','#cfa378','#dfb688','#e6c496']
+  const pixels=ctx.createImageData(w,h),rgba=pixels.data
+  const colors=water.concat(ground,['#d7f6dc','#fff9df']).map(hex=>parseInt(hex.slice(1),16))
+  for(let x=0;x<w;x++){
+    const edge=waterline(n,0,x/w,false)*h
+    for(let y=0;y<h;y++){
+      const broad=noise(x*.027,y*.042),fine=noise(x*.14,y*.31)
+      const ripple=noise(x*.062,y*.47)
+      const d=(edge-y)+3*(fine-.5)+5*(broad-.5)
+      let index
+      if(d>=0){
+        index=Math.min(7,Math.max(0,Math.floor(6.5-6*Math.min(1,d/(h*.24))+(broad-.5)*3+(ripple-.5)*2+rand()*.42)))
+        if(d<1.3||d<4&&fine>.65||ripple>.9&&d<24)index=fine>.52?16:15
+      }else{
+        const grit=(fine-.5)*1.65+(ripple-.5)*1.15+rand()*.47
+        index=8+Math.min(6,Math.max(0,Math.floor(2.6+broad*2.1-2.3*Math.exp(d/19)+grit)))
+        if(mud&&broad+.10*(fine-.5)<.16&&d>-h*.19)index=5+Math.round(fine*2)
+      }
+      const rgb=colors[index],o=(y*w+x)*4
+      rgba[o]=rgb>>16;rgba[o+1]=(rgb>>8)&255;rgba[o+2]=rgb&255;rgba[o+3]=255
+    }
+  }
+  ctx.putImageData(pixels,0,0)
+  for(let i=0;i<w*h/70;i++){
+    const x=Math.floor(rand()*w),y=Math.floor(rand()*h)
+    const water=y<waterline(n,0,x/w,false)*h
+    const size=water?1+Math.floor(rand()*6):1+Math.floor(rand()*2)
+    ctx.fillStyle=water?'#075b783b':'#653e303b'
+    ctx.fillRect(x,y,size,1)
+    ctx.fillStyle=water?'#d5fff553':'#fff4c153'
+    ctx.fillRect(x,y+1,size,1)
+  }
+}
 let tracks=[]
 function surf(){
   const canvas=el('sea'),ctx=canvas.getContext('2d')
@@ -157,7 +237,8 @@ function surf(){
     if(w!==canvas.width||h!==canvas.height){canvas.width=w;canvas.height=h}
     ctx.clearRect(0,0,w,h)
     const t=now/1000,under=s.site>=3,level=phase(s.time)
-    const line=x=>h*([.69,1,1.13,.78][level]-x*.79)+Math.sin(t+10*x)*5+Math.cos(t*1.5+36*x)*3
+    const portrait=portraitShore()
+    const line=x=>h*waterline(s.site,level,x,portrait)+swell(x,t)
     if(!under&&level!==0){
       const wash=ctx.createLinearGradient(0,0,w*.54,h*.68)
       wash.addColorStop(0,'#016cba22')
@@ -198,7 +279,14 @@ function surf(){
       ctx.fillStyle='#85522f'
       tracks=tracks.filter(v=>v[2]+4300>now)
       tracks.forEach(([x,y,time,direction])=>{
-        if(y*h/100<line(x/100))return
+        if(y*h/100<line(x/100)){
+          const age=(now-time)/780
+          if(age<1){
+            ctx.globalAlpha=(1-age)*.74;ctx.strokeStyle='#d5fff8'
+            ctx.beginPath();ctx.ellipse(w*x/100,h*y/100,4+13*age,2+5*age,0,0,Math.PI*2);ctx.stroke()
+          }
+          return
+        }
         ctx.save()
         ctx.globalAlpha=Math.max(0,1-(now-time)/4300)*.29
         ctx.translate(w*x/100,h*y/100)
@@ -211,4 +299,83 @@ function surf(){
     ctx.globalAlpha=1
   }
   requestAnimationFrame(frame)
+}
+
+// The walking rig extends 14% outside the normal sprite on all sides.
+// Keep the water surface in the player's local coordinates for both poses.
+function makeWaterMotion(){
+  const player=el('player'),body=el('body'),wake=el('wake')
+  const ctx=wake.getContext('2d'),swim=makeDiver(el('fins'))
+  let kick=0,power=.15,last=0,wet=false
+  function clearWater(){
+    if(!wet)return
+    wet=false
+    player.classList.remove('wading')
+    player.style.removeProperty('--surface')
+    player.style.removeProperty('--rig-surface')
+    ctx.clearRect(0,0,wake.width,wake.height)
+  }
+  function frame(now){
+    const dt=Math.min(.08,(now-last)/1000)
+    last=now
+    const moving=player.classList.contains('walking')
+    const reduce=reducedMotion()
+    if(s.site>=3){
+      clearWater()
+      power+=((moving?1:.15)-power)*Math.min(1,dt*6)
+      if(!reduce)kick+=dt*(1.55+power*5.6)
+      if(swim(reduce?0:kick,reduce?0:power))body.classList.add('finned')
+      return
+    }
+    const x=px/100,t=reduce?0:now/1000
+    const edge=waterline(s.site,phase(s.time),x,portraitShore())+2*swell(x,t)/view.height
+    const amount=immersion(edge,py/100)
+    if(amount<.35){clearWater();return}
+    wet=true
+    player.classList.add('wading')
+    const top=99-amount
+    player.style.setProperty('--surface',top+'%')
+    player.style.setProperty('--rig-surface',(14+top)/1.28+'%')
+    ctx.clearRect(0,0,wake.width,wake.height)
+    ctx.save()
+    ctx.setTransform(2,0,0,2,140,0)
+    // Refracted colour wash across only the portion below the surface.
+    if(player.classList.contains('posed')){
+      ctx.save();ctx.beginPath();ctx.rect(-64,top,128,55);ctx.clip()
+      ctx.globalAlpha=.32
+      ctx.drawImage(el('rig'),-64+Math.sin(t*4)*1.2,-14,128,128)
+      ctx.globalCompositeOperation='source-atop'
+      ctx.globalAlpha=.57;ctx.fillStyle=s.site===2?'#58c5b1':'#31bada'
+      ctx.fillRect(-64,top,128,55);ctx.restore()
+    }
+    ctx.globalAlpha=Math.min(1,amount*.45)
+    const width=14+Math.min(5,amount*.16)
+    function arc(radius,h,start,end,color,weight){
+      ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=weight
+      ctx.ellipse(0,top,radius,h,0,start,end);ctx.stroke()
+    }
+    arc(width+4,3.3,0,Math.PI,'#10587688',2.6)
+    arc(width+4,3.3,.07,3.12,'#dafffc',1.45)
+    arc(width+5,3.3,3.08,3.92,'#bcfff7',1.1)
+    arc(width+5,3.3,5.56,6.25,'#bcfff7',1.1)
+    for(let j=0;j<2;j++){
+      const f=(t*(moving?1.55:.54)+j*.5)%1
+      const alpha=ctx.globalAlpha
+      ctx.globalAlpha=alpha*(1-f)*.84
+      arc(width+7+f*17,4+f*5,.22+j*.28,2.96-j*.46,'#cafff6',1.3)
+      arc(width+7+f*17,4+f*5,3.48,4.24,'#cafff6',1.3)
+      arc(width+7+f*17,4+f*5,5.36,5.98,'#cafff6',1.3)
+      ctx.globalAlpha=alpha
+    }
+    if(moving&&!reduce){
+      ctx.fillStyle='#e3fffb'
+      for(let i=0;i<8;i++){
+        const f=(t*2.7+i*.31)%1
+        const offset=(i%2?1:-1)*(width+f*(10+i))
+        ctx.fillRect(offset,top-Math.sin(f*Math.PI)*(4+i),2,2)
+      }
+    }
+    ctx.restore()
+  }
+  return frame
 }

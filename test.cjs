@@ -236,3 +236,27 @@ for(const [w,h] of [[320,568],[667,320],[1280,800]]){
 }
 console.log('OK: scrolling world, camera bounds and player tracking')
 `,{assert,console})
+
+console.log('OK: release history matches web and Mac v'+require('./release.cjs')(true))
+vm.runInNewContext(['motion','graphics'].map(name=>fs.readFileSync(__dirname+'/'+name+'.js','utf8')).join('\n')+`
+for(const dx of [0,-180,180]){
+  const route=planRoute(dx,200,100)
+  for(let i=0;i<=60;i++){
+    for(const arm of poseAt(route,i*route.count/60).limbs){
+      assert.ok(arm.hand[1]-arm.elbow[1]>4)
+      assert.ok(arm.hand[0]*arm.side>13)
+    }
+  }
+}
+const kick=kickPose(Math.PI/2,1),reverse=kickPose(3*Math.PI/2,1)
+assert.ok(kick[0].ankle[1]<reverse[0].ankle[1]&&kick[1].ankle[1]>reverse[1].ankle[1])
+assert.notEqual(kick[0].flex,reverse[0].flex)
+for(const site of [0,1,2]){
+  const edge=waterline(site,0,.43,true)
+  assert.ok(waterline(site,2,.43,true)>edge)
+  assert.equal(immersion(edge,edge+.01),0)
+  const rise=[0,.02,.08,.18,.45].map(depth=>immersion(edge,edge-depth))
+  assert.ok(rise.every((v,i)=>v<=44&&(!i||v>rise[i-1])))
+}
+console.log('OK: frontal arm projection, alternating kicks, progressive immersion')
+`,{assert,console})

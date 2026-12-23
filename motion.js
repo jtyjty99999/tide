@@ -52,6 +52,19 @@ function poseAt(route,beat){
     const ankle=project(side*6,reach,ankleY)
     // Counter-swing. Upper arm and forearm are linked at the elbow.
     const swing=side*Math.sin(beat*Math.PI)*amount
+    // In front view, keep the hands clear of the bib. Foreshortening is
+    // applied to each segment, never by collapsing the wrist into the elbow.
+    if(z>.54){
+      const bucket=side===1
+      const strideSwing=swing*(bucket?.60:1)
+      const lift=Math.max(0,strideSwing)
+      const root=lean*x
+      const shoulder=[root+side*10.3,54-rise+side*x*1.6]
+      const elbow=[root+side*(14.2+lift)+x*strideSwing*3,63-rise+strideSwing*1.6]
+      const hand=[root+side*(bucket?18.8:20)+x*strideSwing*4,
+        71-rise+(bucket?1:-2)+strideSwing*3.3-lift*1.3]
+      return {side,hip,knee,ankle,tilt,ground,shoulder,elbow,hand,swing:strideSwing}
+    }
     const shoulderAngle=.67*swing-.22
     const elbowAngle=shoulderAngle+.44+amount*.28+Math.max(0,swing)*.21
     const shoulder=project(side*10,lean,54-rise,.25)
@@ -171,11 +184,20 @@ function makeWalker(canvas){
     }
   }
   function arm({shoulder,elbow,hand,side,swing,dig=0},x,z){
-    line(elbow,hand,brown,8.8);line(elbow,hand,skin,6)
-    line(shoulder,elbow,brown,11);line(shoulder,elbow,'#ffefcd',8)
-    line([shoulder[0]-1,shoulder[1]],[elbow[0]-1,elbow[1]-2],'#fffce8',4)
+    const front=z>.54
+    line(elbow,hand,brown,front?8:8.8);line(elbow,hand,skin,front?5.4:6)
+    if(front){
+      const cuff=shoulder.map((v,i)=>v+.73*(elbow[i]-v))
+      line(shoulder,cuff,brown,10.4);line(shoulder,cuff,'#ffedc6',7.4)
+      line([cuff[0]-2.9,cuff[1]+side],[cuff[0]+2.9,cuff[1]-side],'#d99a62',1.5)
+    }else{
+      line(shoulder,elbow,brown,11);line(shoulder,elbow,'#ffefcd',8)
+      line([shoulder[0]-1,shoulder[1]],[elbow[0]-1,elbow[1]-2],'#fffce8',4)
+    }
     const bucket=side===1
-    at(hand,bucket?x*swing*.19:-.4*z+x*(.98+.27*swing+1.17*dig),()=>{
+    const angle=front?(bucket?-.12*swing:-.42+.12*swing):
+      bucket?x*swing*.19:-.4*z+x*(.98+.27*swing+1.17*dig)
+    at(hand,angle,()=>{
       if(bucket){
         for(const edge of [-1,1]){
           line([0,-1],[edge*6,7],brown,2.6)
@@ -204,14 +226,75 @@ function makeWalker(canvas){
     const torso=[lean*x,59-rise]
     if(!back)at([torso[0]-11*x,59-rise],0,pack)
     if(side)arm(far,x,z)
+    if(z>.54)for(const limb of limbs)if(limb.swing<0)arm(limb,x,z)
     const order=limbs.slice().sort((a,b)=>a.ankle[1]-b.ankle[1])
     for(const limb of order)leg(limb,x)
     at(torso,-lean*x*.035,()=>shirt(z))
-    if(!side)arm(far,x,z)
-    arm(near,x,z)
+    if(z>.54){
+      for(const limb of limbs)if(limb.swing>=0)arm(limb,x,z)
+    }else{
+      if(!side)arm(far,x,z)
+      arm(near,x,z)
+    }
     if(back)at([torso[0],60-rise],0,pack)
     at([lean*x*1.25,51-rise],0,()=>head(x,z))
     return true
   }
   return {paint}
+}
+
+// The ankle follows the calf. The flexible blade lags the ankle on each kick.
+function kickPose(phase,power){
+  return [-1,1].map(side=>{
+    const t=phase+(side===1?Math.PI:0)
+    const hip=[46+side*4.3,59]
+    const thigh=.13+side*.1+power*(.22+.115*Math.sin(t))
+    const shin=thigh+.19+power*(.24+.26*Math.sin(t-.86))
+    const flex=shin*.63+.08+power*.28*Math.sin(t-1.4)
+    const extend=([x,y],length,angle)=>[x+length*Math.sin(angle),y+length*Math.cos(angle)]
+    const knee=extend(hip,12.4-2.4*power*(1+Math.sin(t)),thigh)
+    const ankle=extend(knee,10,shin)
+    return {side,hip,knee,ankle,flex}
+  })
+}
+function makeDiver(canvas){
+  const c=canvas.getContext('2d'),torso=new Image()
+  torso.src='assets/diver.png'
+  const ink='#151723'
+  function stroke(a,b,color,width){
+    c.strokeStyle=color;c.lineWidth=width
+    c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke()
+  }
+  function drawLeg({hip,knee,ankle,flex,side}){
+    stroke(hip,knee,ink,10.6);stroke(knee,ankle,ink,8.6)
+    stroke(hip,knee,'#145364',8.7);stroke(knee,ankle,'#106071',6.8)
+    stroke([hip[0]+2*side,hip[1]],[knee[0]+2*side,knee[1]],'#2dc5b1',1.5)
+    stroke([knee[0]+2*side,knee[1]],[ankle[0]+1.5*side,ankle[1]],'#2ab2ab',1.1)
+    stroke(knee,[knee[0],knee[1]+.5],ink,6.7)
+    stroke(knee,[knee[0],knee[1]+.5],'#475568',5.1)
+    c.save();c.translate(...ankle);c.rotate(-flex)
+    c.beginPath()
+    for(const p of [[-3,0],[-5.6,12],[-5.3,15],[-2,16.4],[3,16.3],[5.3,14],[3,0]])c.lineTo(...p)
+    c.closePath();c.fillStyle='#ffcc0e';c.fill();c.lineWidth=1.15;c.strokeStyle=ink;c.stroke()
+    stroke([-2,1],[-4,13],'#ed9421',1.3)
+    stroke([1,4],[2.1,13],'#fff6a2',1.3)
+    stroke([-2.7,0],[2.7,0],ink,3.9);stroke([-2.7,0],[2.7,0],'#fbb62a',2)
+    c.restore()
+  }
+  return function paintDive(phase,power){
+    if(!torso.naturalWidth)return false
+    c.setTransform(2.4,0,0,2.4,7,3)
+    c.clearRect(-3,-2,107,108)
+    c.lineCap='round';c.lineJoin='round'
+    const legs=kickPose(phase,power)
+    drawLeg(legs[0]);drawLeg(legs[1])
+    // Use the existing diver through the belt, including both hands and tank.
+    c.save()
+    c.beginPath()
+    for(const p of [[0,0],[100,0],[100,68],[59,68],[56,60],[52,59],[48,62],[41,62],[37,59],[35,67],[0,67]])c.lineTo(...p)
+    c.closePath();c.clip()
+    c.drawImage(torso,0,0,100,100)
+    c.restore()
+    return true
+  }
 }

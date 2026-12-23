@@ -136,6 +136,7 @@ function tick(now){
   if(dt<32)return
   lastFrame=now
   if(dt>1500)return
+  waterMotion(now)
   elapsed+=dt
   if(elapsed>=minuteMs){
     elapsed-=minuteMs

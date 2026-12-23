@@ -4,6 +4,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { execFileSync } = require('node:child_process')
 const read = name => fs.readFileSync(path.join(__dirname, name), 'utf8')
+const version = require('./release.cjs')()
 const out = path.join(__dirname, '分享')
 fs.mkdirSync(out, { recursive: true })
 const files = ['beach', 'coasts', 'hero', 'angles', 'diver', 'items', 'species', 'habitats', 'coastal', 'tropics', 'terrain']
@@ -50,7 +51,7 @@ if(phone){
   return
 }
 fs.writeFileSync(path.join(out,'Play.html'), result)
-const note = `《潮间日记》  ·  赶海物语
+const note = `《潮间日记》  ·  赶海物语  v${version}
 
 把压缩包解压到自己的电脑，双击 Play.html，用新版 Chrome、Edge 或 Safari 打开。
 如果聊天软件里只有预览，请先保存到本地。游戏本身无需联网，点开图鉴中的外部资料时才需要网络。
@@ -58,7 +59,7 @@ const note = `《潮间日记》  ·  赶海物语
 从月牙湾开始
   选沙铲，点击沙滩上的两个小孔。戴手套靠近沙蟹洞，停下等它探头再点。
   点左下角「自动赶海」也能收集。点右上角的时钟可以等潮、等天黑或等地笼收获。
-  去市场卖货、买鱼叉和潜具，回小屋休息或收藏标本。更多玩法在左上角的问号里。
+  去市场卖货、买鱼叉和潜具，回小屋休息或收藏标本。点问号了解更多玩法，点版本号查看更新记录。
 
 进度保存在你使用的浏览器中。请固定使用同一浏览器和同一文件位置，避免使用隐私窗口。
 浏览器限制本地存储或清理网站数据时，进度可能无法保留。

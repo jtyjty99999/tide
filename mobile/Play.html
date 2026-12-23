@@ -429,6 +429,42 @@ article a{display:block;margin-top:8px;color:#176a73;font-size:13px}
 #land[data-site="4"]{background-size:295% 276%!important;background-position:88% 89%!important}
 .under #land::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,transparent 38%,#00497e61 90%)}
 #chart.free b{white-space:nowrap}
+
+#tideland,#fins,#wake{display:none}
+#scene #land:is([data-site="1"],[data-site="2"]){background-image:none!important}
+#land:is([data-site="1"],[data-site="2"]) #tideland{display:block;width:100%;height:100%;image-rendering:pixelated}
+.under #body.finned{background:none}
+.under .finned #fins{display:block;width:100%;height:100%;image-rendering:pixelated}
+#player.wading:before{opacity:0}
+.wading #body{--cut:var(--surface)}
+.wading #rig{--cut:var(--rig-surface)}
+.wading #body,.wading #rig{
+  -webkit-mask-image:linear-gradient(black calc(var(--cut) - .6%),#0004 var(--cut),transparent calc(var(--cut) + 10%));
+  mask-image:linear-gradient(black calc(var(--cut) - .6%),#0004 var(--cut),transparent calc(var(--cut) + 10%))
+}
+.wading #wake{display:block;position:absolute;top:0;left:-20%;width:140%;height:120%;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.under #body,.under #player.reaching #body{animation:none}}
+
+.utils .version{position:relative;pointer-events:auto;font-size:14px;padding:0 10px 3px;border-width:2px;border-radius:9px;box-shadow:var(--rim),0 3px var(--ink)}
+.version .dot{top:-5px;right:-5px}
+@media (orientation:portrait) and (max-width:1024px){
+  .utils .version{position:absolute;top:calc(100% + 11px);right:0;height:36px;padding-inline:9px;font-size:13px}
+}
+#panel:has(.releases){width:min(100%,530px);max-height:min(82dvh,640px)}
+.releases section{padding:12px 14px;border-radius:10px;background:#fff9e4;border:2px solid #e6bb7b}
+.releases section+section{margin-top:10px}
+.releases section:first-child{border-color:#389883;background:#edf9e7}
+.releases h3{font-size:17px;display:flex;align-items:center;gap:9px}
+.releases h3 b{padding:1px 7px;border-radius:5px;font-size:14px;color:#fff9e4;background:#865134}
+.releases section:first-child b{background:#147460}
+.releases time{display:block;font-size:13px;color:#8a5836;margin:3px 0 8px;font-weight:500}
+.releases ul{margin:0;padding-left:18px;line-height:1.65;font-size:15px;font-weight:500}
+.releases li+li{margin-top:6px}
+.releases li::marker{color:#147460}
+@media (max-width:360px){
+  .releases section{padding:9px}
+  .releases ul{font-size:14px}
+}
 </style>
 <style>/* Touch layout. Keep coordinates in scene space so that switching orientation
    also repositions the character, cage, footprints and harvest targets. */
@@ -633,10 +669,10 @@ noscript{position:fixed;z-index:50;background:#fff4cf;border-radius:12px;padding
 </defs></svg>
 <main id="game" aria-label="潮间日记">
   <div id="scene">
-    <div id="land"></div>
+    <div id="land"><canvas id="tideland"></canvas></div>
     <div id="seabed" aria-hidden="true"></div>
     <canvas id="sea"></canvas><div id="spots"></div>
-    <div id="player"><div id="body"></div><canvas id="rig" width="256" height="256" aria-hidden="true"></canvas></div>
+    <div id="player"><div id="body"><canvas id="fins" width="256" height="256"></canvas></div><canvas id="rig" width="256" height="256" aria-hidden="true"></canvas><canvas id="wake" width="280" height="240" aria-hidden="true"></canvas></div>
     <div id="lighting"></div>
   </div>
   <header id="hud"></header>
@@ -648,6 +684,20 @@ noscript{position:fixed;z-index:50;background:#fff4cf;border-radius:12px;padding
   <div id="messages" role="status" aria-live="polite"></div>
   <div id="cover" hidden><section id="panel" class="panel" role="dialog" aria-modal="true" aria-labelledby="heading"></section></div>
 </main>
+<template id="releaseNotes" data-version="v1.4.0">
+<section><h3><b>v1.4.0</b>踏浪入海</h3><time>2026-12-23</time>
+<ul><li>从岸边往海里走，浪花会先漫过靴子，再没过小腿和腰。潮位越高，越靠岸就能踩到水。</li><li>正面和斜向走路时，拿铲子和提桶的手会自然错开。潜水时双腿交替踢水，停下来后脚蹼轻轻摆动。</li><li>白鹭滩和黑石屿换上了新的潮滩底图。红树根、泥滩和浅水纹理现在更清楚了。</li><li>点主界面的版本号就能查看历次更新。小红点表示有新内容，读过后就会消失。</li></ul></section>
+<section><h3><b>v1.3.0</b>一路沿海走</h3><time>2026-12-23</time>
+<ul><li>五处海域都扩展成了可以滚动探索的大地图。拖动画面查看四周，点小地图回到角色身边。</li><li>每天都会生成新的礁石带、沙痕、藻场和珊瑚群。只有部分藏身处有收获，留意缝里的气泡和触须。</li></ul></section>
+<section><h3><b>v1.2.0</b>守洞与追捕</h3><time>2026-12-23</time>
+<ul><li>五片海域共有 46 种生物。图鉴增加稀有度和 7 种限定生物的出没条件。</li><li>翻石后螃蟹会逃，鱼虾也会被脚步惊动。站在洞口等一会儿，藏起来的沙蟹会再探出头。</li><li>站立和行走时，时间与潮汐都会推进。打开菜单或切到后台可暂停。</li></ul></section>
+<section><h3><b>v1.1.1</b>看清收获</h3><time>2026-12-23</time>
+<ul><li>修复了捕获时飘起来的物件变成小方块的问题。现在能看到刚捉到的生物或拾到的珍藏。</li></ul></section>
+<section><h3><b>v1.1.0</b>装进口袋</h3><time>2026-12-23</time>
+<ul><li>加入手机竖屏地图和触控工具栏，支持横竖屏切换。下载单文件试玩版后，可以离线赶海。</li></ul></section>
+<section><h3><b>v1.0.0</b>第一次出海</h3><time>2026-12-23</time>
+<ul><li>从月牙湾出发，探索沙滩、礁石、红树林、珊瑚礁和深水区。可以手动赶海、自动采集，也可以下地笼。</li><li>去市场卖收获、升级装备，回小屋休息或陈列标本。解锁图鉴、珍藏和成就。</li></ul></section>
+</template>
 <script>
 'use strict'
 // 图鉴的形态与栖息地取自自然资料。价格、体力消耗、难度和出现权重都是游戏数值。
@@ -1168,6 +1218,86 @@ function paintCoast(){
   layer.innerHTML=parts.sort((a,b)=>a[0]-b[0]).map(a=>a[1]).join('')
   layer.dataset.seed=seed
 }
+// The two beach paintings have different shore contours. Profiles include
+// the wet sand at the edge of the foam, sampled every 5% of map width.
+const beachEdges=[
+  [74,68,61,56,51,45,42,38,36,33,28,24,19,16,14,11,8,6,4,2,0],
+  [76,69,61,55,51,48,44,40,36,33,32,28,25,22,21,19,16,14,13,11,9]
+]
+const portraitShore=()=>matchMedia('(orientation:portrait) and (max-width:1024px)').matches
+function waterline(site,level,x,portrait){
+  let edge
+  if(site===0){
+    const samples=beachEdges[portrait?1:0],u=Math.max(0,Math.min(20,x*20))
+    const i=Math.min(19,Math.floor(u))
+    edge=(samples[i]+(samples[i+1]-samples[i])*(u-i))*.01
+  }else{
+    edge=.703-.76*x+.014*Math.sin(26*x)+.009*Math.sin(71*x)
+    edge+=.084*Math.exp(-(((x-.43)/.155)**2))
+    if(site===2)edge+=.032*Math.sin(14*x)+.017*Math.cos(38*x)
+  }
+  return level===0?edge:Math.max(edge,[0,1,1.13,.78][level]-.79*x)
+}
+function swell(x,t){
+  return Math.sin(t+10*x)*5+Math.cos(t*1.5+36*x)*3
+}
+function immersion(edge,y){
+  // Shallow along the swash, knee deep a few strides on, capped below the chin.
+  return 44*(1-Math.exp(-Math.max(0,edge-y)*6.8))
+}
+// Build a continuous, low-resolution tidal flat. Vegetation and boulders
+// are separate world-sized sprites, not enlarged parts of the ground.
+function paintTideland(){
+  const n=s.site
+  if(n!==1&&n!==2)return
+  const cv=el('tideland'),seed=landscapeSeed(s),mud=n===2
+  const w=Math.round(view.width/3),h=Math.round(view.height/3)
+  if(cv.width===w&&cv.height===h&&cv.dataset.seed===String(seed))return
+  cv.width=w;cv.height=h;cv.dataset.seed=seed
+  const ctx=cv.getContext('2d'),rand=randomStream(seed+38)
+  const grid=Float32Array.from({length:65536},rand)
+  function noise(x,y){
+    const i=Math.floor(x),j=Math.floor(y),k=((j&255)<<8)+(i&255)
+    const a=x-i,b=y-j
+    return (grid[k]*(1-a)+grid[(k+1)&65535]*a)*(1-b)+
+      (grid[(k+256)&65535]*(1-a)+grid[(k+257)&65535]*a)*b
+  }
+  const water=mud?['#175967','#176e77','#207f83','#2c9895','#47af9c','#73c7ab','#98d2b4','#b2dabd']:
+    ['#094b75','#05638b','#057fa5','#0698b0','#14afc2','#38c5c4','#63d2cb','#95e5d4']
+  const ground=mud?['#745041','#92634c','#a87859','#bc8961','#c9966c','#d3a67a','#d9b287']:
+    ['#765948','#956e55','#a98261','#b9946e','#cfa378','#dfb688','#e6c496']
+  const pixels=ctx.createImageData(w,h),rgba=pixels.data
+  const colors=water.concat(ground,['#d7f6dc','#fff9df']).map(hex=>parseInt(hex.slice(1),16))
+  for(let x=0;x<w;x++){
+    const edge=waterline(n,0,x/w,false)*h
+    for(let y=0;y<h;y++){
+      const broad=noise(x*.027,y*.042),fine=noise(x*.14,y*.31)
+      const ripple=noise(x*.062,y*.47)
+      const d=(edge-y)+3*(fine-.5)+5*(broad-.5)
+      let index
+      if(d>=0){
+        index=Math.min(7,Math.max(0,Math.floor(6.5-6*Math.min(1,d/(h*.24))+(broad-.5)*3+(ripple-.5)*2+rand()*.42)))
+        if(d<1.3||d<4&&fine>.65||ripple>.9&&d<24)index=fine>.52?16:15
+      }else{
+        const grit=(fine-.5)*1.65+(ripple-.5)*1.15+rand()*.47
+        index=8+Math.min(6,Math.max(0,Math.floor(2.6+broad*2.1-2.3*Math.exp(d/19)+grit)))
+        if(mud&&broad+.10*(fine-.5)<.16&&d>-h*.19)index=5+Math.round(fine*2)
+      }
+      const rgb=colors[index],o=(y*w+x)*4
+      rgba[o]=rgb>>16;rgba[o+1]=(rgb>>8)&255;rgba[o+2]=rgb&255;rgba[o+3]=255
+    }
+  }
+  ctx.putImageData(pixels,0,0)
+  for(let i=0;i<w*h/70;i++){
+    const x=Math.floor(rand()*w),y=Math.floor(rand()*h)
+    const water=y<waterline(n,0,x/w,false)*h
+    const size=water?1+Math.floor(rand()*6):1+Math.floor(rand()*2)
+    ctx.fillStyle=water?'#075b783b':'#653e303b'
+    ctx.fillRect(x,y,size,1)
+    ctx.fillStyle=water?'#d5fff553':'#fff4c153'
+    ctx.fillRect(x,y+1,size,1)
+  }
+}
 let tracks=[]
 function surf(){
   const canvas=el('sea'),ctx=canvas.getContext('2d')
@@ -1181,7 +1311,8 @@ function surf(){
     if(w!==canvas.width||h!==canvas.height){canvas.width=w;canvas.height=h}
     ctx.clearRect(0,0,w,h)
     const t=now/1000,under=s.site>=3,level=phase(s.time)
-    const line=x=>h*([.69,1,1.13,.78][level]-x*.79)+Math.sin(t+10*x)*5+Math.cos(t*1.5+36*x)*3
+    const portrait=portraitShore()
+    const line=x=>h*waterline(s.site,level,x,portrait)+swell(x,t)
     if(!under&&level!==0){
       const wash=ctx.createLinearGradient(0,0,w*.54,h*.68)
       wash.addColorStop(0,'#016cba22')
@@ -1222,7 +1353,14 @@ function surf(){
       ctx.fillStyle='#85522f'
       tracks=tracks.filter(v=>v[2]+4300>now)
       tracks.forEach(([x,y,time,direction])=>{
-        if(y*h/100<line(x/100))return
+        if(y*h/100<line(x/100)){
+          const age=(now-time)/780
+          if(age<1){
+            ctx.globalAlpha=(1-age)*.74;ctx.strokeStyle='#d5fff8'
+            ctx.beginPath();ctx.ellipse(w*x/100,h*y/100,4+13*age,2+5*age,0,0,Math.PI*2);ctx.stroke()
+          }
+          return
+        }
         ctx.save()
         ctx.globalAlpha=Math.max(0,1-(now-time)/4300)*.29
         ctx.translate(w*x/100,h*y/100)
@@ -1235,6 +1373,85 @@ function surf(){
     ctx.globalAlpha=1
   }
   requestAnimationFrame(frame)
+}
+
+// The walking rig extends 14% outside the normal sprite on all sides.
+// Keep the water surface in the player's local coordinates for both poses.
+function makeWaterMotion(){
+  const player=el('player'),body=el('body'),wake=el('wake')
+  const ctx=wake.getContext('2d'),swim=makeDiver(el('fins'))
+  let kick=0,power=.15,last=0,wet=false
+  function clearWater(){
+    if(!wet)return
+    wet=false
+    player.classList.remove('wading')
+    player.style.removeProperty('--surface')
+    player.style.removeProperty('--rig-surface')
+    ctx.clearRect(0,0,wake.width,wake.height)
+  }
+  function frame(now){
+    const dt=Math.min(.08,(now-last)/1000)
+    last=now
+    const moving=player.classList.contains('walking')
+    const reduce=reducedMotion()
+    if(s.site>=3){
+      clearWater()
+      power+=((moving?1:.15)-power)*Math.min(1,dt*6)
+      if(!reduce)kick+=dt*(1.55+power*5.6)
+      if(swim(reduce?0:kick,reduce?0:power))body.classList.add('finned')
+      return
+    }
+    const x=px/100,t=reduce?0:now/1000
+    const edge=waterline(s.site,phase(s.time),x,portraitShore())+2*swell(x,t)/view.height
+    const amount=immersion(edge,py/100)
+    if(amount<.35){clearWater();return}
+    wet=true
+    player.classList.add('wading')
+    const top=99-amount
+    player.style.setProperty('--surface',top+'%')
+    player.style.setProperty('--rig-surface',(14+top)/1.28+'%')
+    ctx.clearRect(0,0,wake.width,wake.height)
+    ctx.save()
+    ctx.setTransform(2,0,0,2,140,0)
+    // Refracted colour wash across only the portion below the surface.
+    if(player.classList.contains('posed')){
+      ctx.save();ctx.beginPath();ctx.rect(-64,top,128,55);ctx.clip()
+      ctx.globalAlpha=.32
+      ctx.drawImage(el('rig'),-64+Math.sin(t*4)*1.2,-14,128,128)
+      ctx.globalCompositeOperation='source-atop'
+      ctx.globalAlpha=.57;ctx.fillStyle=s.site===2?'#58c5b1':'#31bada'
+      ctx.fillRect(-64,top,128,55);ctx.restore()
+    }
+    ctx.globalAlpha=Math.min(1,amount*.45)
+    const width=14+Math.min(5,amount*.16)
+    function arc(radius,h,start,end,color,weight){
+      ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=weight
+      ctx.ellipse(0,top,radius,h,0,start,end);ctx.stroke()
+    }
+    arc(width+4,3.3,0,Math.PI,'#10587688',2.6)
+    arc(width+4,3.3,.07,3.12,'#dafffc',1.45)
+    arc(width+5,3.3,3.08,3.92,'#bcfff7',1.1)
+    arc(width+5,3.3,5.56,6.25,'#bcfff7',1.1)
+    for(let j=0;j<2;j++){
+      const f=(t*(moving?1.55:.54)+j*.5)%1
+      const alpha=ctx.globalAlpha
+      ctx.globalAlpha=alpha*(1-f)*.84
+      arc(width+7+f*17,4+f*5,.22+j*.28,2.96-j*.46,'#cafff6',1.3)
+      arc(width+7+f*17,4+f*5,3.48,4.24,'#cafff6',1.3)
+      arc(width+7+f*17,4+f*5,5.36,5.98,'#cafff6',1.3)
+      ctx.globalAlpha=alpha
+    }
+    if(moving&&!reduce){
+      ctx.fillStyle='#e3fffb'
+      for(let i=0;i<8;i++){
+        const f=(t*2.7+i*.31)%1
+        const offset=(i%2?1:-1)*(width+f*(10+i))
+        ctx.fillRect(offset,top-Math.sin(f*Math.PI)*(4+i),2,2)
+      }
+    }
+    ctx.restore()
+  }
+  return frame
 }
 
 </script>
@@ -1293,6 +1510,19 @@ function poseAt(route,beat){
     const ankle=project(side*6,reach,ankleY)
     // Counter-swing. Upper arm and forearm are linked at the elbow.
     const swing=side*Math.sin(beat*Math.PI)*amount
+    // In front view, keep the hands clear of the bib. Foreshortening is
+    // applied to each segment, never by collapsing the wrist into the elbow.
+    if(z>.54){
+      const bucket=side===1
+      const strideSwing=swing*(bucket?.60:1)
+      const lift=Math.max(0,strideSwing)
+      const root=lean*x
+      const shoulder=[root+side*10.3,54-rise+side*x*1.6]
+      const elbow=[root+side*(14.2+lift)+x*strideSwing*3,63-rise+strideSwing*1.6]
+      const hand=[root+side*(bucket?18.8:20)+x*strideSwing*4,
+        71-rise+(bucket?1:-2)+strideSwing*3.3-lift*1.3]
+      return {side,hip,knee,ankle,tilt,ground,shoulder,elbow,hand,swing:strideSwing}
+    }
     const shoulderAngle=.67*swing-.22
     const elbowAngle=shoulderAngle+.44+amount*.28+Math.max(0,swing)*.21
     const shoulder=project(side*10,lean,54-rise,.25)
@@ -1412,11 +1642,20 @@ function makeWalker(canvas){
     }
   }
   function arm({shoulder,elbow,hand,side,swing,dig=0},x,z){
-    line(elbow,hand,brown,8.8);line(elbow,hand,skin,6)
-    line(shoulder,elbow,brown,11);line(shoulder,elbow,'#ffefcd',8)
-    line([shoulder[0]-1,shoulder[1]],[elbow[0]-1,elbow[1]-2],'#fffce8',4)
+    const front=z>.54
+    line(elbow,hand,brown,front?8:8.8);line(elbow,hand,skin,front?5.4:6)
+    if(front){
+      const cuff=shoulder.map((v,i)=>v+.73*(elbow[i]-v))
+      line(shoulder,cuff,brown,10.4);line(shoulder,cuff,'#ffedc6',7.4)
+      line([cuff[0]-2.9,cuff[1]+side],[cuff[0]+2.9,cuff[1]-side],'#d99a62',1.5)
+    }else{
+      line(shoulder,elbow,brown,11);line(shoulder,elbow,'#ffefcd',8)
+      line([shoulder[0]-1,shoulder[1]],[elbow[0]-1,elbow[1]-2],'#fffce8',4)
+    }
     const bucket=side===1
-    at(hand,bucket?x*swing*.19:-.4*z+x*(.98+.27*swing+1.17*dig),()=>{
+    const angle=front?(bucket?-.12*swing:-.42+.12*swing):
+      bucket?x*swing*.19:-.4*z+x*(.98+.27*swing+1.17*dig)
+    at(hand,angle,()=>{
       if(bucket){
         for(const edge of [-1,1]){
           line([0,-1],[edge*6,7],brown,2.6)
@@ -1445,16 +1684,77 @@ function makeWalker(canvas){
     const torso=[lean*x,59-rise]
     if(!back)at([torso[0]-11*x,59-rise],0,pack)
     if(side)arm(far,x,z)
+    if(z>.54)for(const limb of limbs)if(limb.swing<0)arm(limb,x,z)
     const order=limbs.slice().sort((a,b)=>a.ankle[1]-b.ankle[1])
     for(const limb of order)leg(limb,x)
     at(torso,-lean*x*.035,()=>shirt(z))
-    if(!side)arm(far,x,z)
-    arm(near,x,z)
+    if(z>.54){
+      for(const limb of limbs)if(limb.swing>=0)arm(limb,x,z)
+    }else{
+      if(!side)arm(far,x,z)
+      arm(near,x,z)
+    }
     if(back)at([torso[0],60-rise],0,pack)
     at([lean*x*1.25,51-rise],0,()=>head(x,z))
     return true
   }
   return {paint}
+}
+
+// The ankle follows the calf. The flexible blade lags the ankle on each kick.
+function kickPose(phase,power){
+  return [-1,1].map(side=>{
+    const t=phase+(side===1?Math.PI:0)
+    const hip=[46+side*4.3,59]
+    const thigh=.13+side*.1+power*(.22+.115*Math.sin(t))
+    const shin=thigh+.19+power*(.24+.26*Math.sin(t-.86))
+    const flex=shin*.63+.08+power*.28*Math.sin(t-1.4)
+    const extend=([x,y],length,angle)=>[x+length*Math.sin(angle),y+length*Math.cos(angle)]
+    const knee=extend(hip,12.4-2.4*power*(1+Math.sin(t)),thigh)
+    const ankle=extend(knee,10,shin)
+    return {side,hip,knee,ankle,flex}
+  })
+}
+function makeDiver(canvas){
+  const c=canvas.getContext('2d'),torso=new Image()
+  torso.src=gameImages.diver
+  const ink='#151723'
+  function stroke(a,b,color,width){
+    c.strokeStyle=color;c.lineWidth=width
+    c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke()
+  }
+  function drawLeg({hip,knee,ankle,flex,side}){
+    stroke(hip,knee,ink,10.6);stroke(knee,ankle,ink,8.6)
+    stroke(hip,knee,'#145364',8.7);stroke(knee,ankle,'#106071',6.8)
+    stroke([hip[0]+2*side,hip[1]],[knee[0]+2*side,knee[1]],'#2dc5b1',1.5)
+    stroke([knee[0]+2*side,knee[1]],[ankle[0]+1.5*side,ankle[1]],'#2ab2ab',1.1)
+    stroke(knee,[knee[0],knee[1]+.5],ink,6.7)
+    stroke(knee,[knee[0],knee[1]+.5],'#475568',5.1)
+    c.save();c.translate(...ankle);c.rotate(-flex)
+    c.beginPath()
+    for(const p of [[-3,0],[-5.6,12],[-5.3,15],[-2,16.4],[3,16.3],[5.3,14],[3,0]])c.lineTo(...p)
+    c.closePath();c.fillStyle='#ffcc0e';c.fill();c.lineWidth=1.15;c.strokeStyle=ink;c.stroke()
+    stroke([-2,1],[-4,13],'#ed9421',1.3)
+    stroke([1,4],[2.1,13],'#fff6a2',1.3)
+    stroke([-2.7,0],[2.7,0],ink,3.9);stroke([-2.7,0],[2.7,0],'#fbb62a',2)
+    c.restore()
+  }
+  return function paintDive(phase,power){
+    if(!torso.naturalWidth)return false
+    c.setTransform(2.4,0,0,2.4,7,3)
+    c.clearRect(-3,-2,107,108)
+    c.lineCap='round';c.lineJoin='round'
+    const legs=kickPose(phase,power)
+    drawLeg(legs[0]);drawLeg(legs[1])
+    // Use the existing diver through the belt, including both hands and tank.
+    c.save()
+    c.beginPath()
+    for(const p of [[0,0],[100,0],[100,68],[59,68],[56,60],[52,59],[48,62],[41,62],[37,59],[35,67],[0,67]])c.lineTo(...p)
+    c.closePath();c.clip()
+    c.drawImage(torso,0,0,100,100)
+    c.restore()
+    return true
+  }
 }
 
 </script>
@@ -1597,6 +1897,7 @@ function tick(now){
   if(dt<32)return
   lastFrame=now
   if(dt>1500)return
+  waterMotion(now)
   elapsed+=dt
   if(elapsed>=minuteMs){
     elapsed-=minuteMs
@@ -1675,14 +1976,15 @@ function drawChart(){
     v.follow=true;v.glide=null;v.site=s.site
     el('player').style.left=px+'%';el('player').style.top=py+'%'
   }
-  const key=landscapeSeed(s)+'-'+phase(s.time)
+  const portrait=portraitShore()
+  const key=landscapeSeed(s)+'-'+phase(s.time)+'-'+portrait
   if(canvas.dataset.coast!==key){
     canvas.dataset.coast=key
     ctx.fillStyle=['#efc286','#d5bc90','#ba9567','#31acb5','#276492'][s.site]
     ctx.fillRect(0,0,144,110)
     if(s.site<3){
       for(let x=0;x<144;x+=2){
-        const y=110*([.69,1,1.13,.78][phase(s.time)]-.79*x/144)+Math.sin(x*.28)*2
+        const y=110*waterline(s.site,phase(s.time),x/144,portrait)
         ctx.fillStyle='#c1efe0';ctx.fillRect(x,0,2,Math.max(0,y+3))
         ctx.fillStyle='#32a7b6';ctx.fillRect(x,0,2,Math.max(0,y))
       }
@@ -1704,7 +2006,9 @@ function drawChart(){
 function activateCamera(){
   sizeWorld()
   const scene=el('scene')
-  window.addEventListener('resize',sizeWorld)
+  window.addEventListener('resize',()=>{
+    sizeWorld();paintTideland();drawChart();waterMotion(performance.now())
+  })
   let moved=false
   document.addEventListener('pointerdown',e=>{
     if(e.isPrimary)moved=false
@@ -1753,6 +2057,10 @@ function activateCamera(){
 'use strict'
 let s=fresh(),storageOK=true
 try{const saved=JSON.parse(localStorage.getItem(cacheKey));s=restore(saved)}catch{storageOK=false}
+const notes=el('releaseNotes'),releaseVersion=notes.dataset.version
+const readKey='tidal-journal-last-release'
+let unread=true
+try{unread=localStorage.getItem(readKey)!==releaseVersion}catch{}
 let auto=false,busy=false,timer,menu='',tab='',selected=0,px=s.position?.x??landing(s.site).x,py=s.position?.y??landing(s.site).y,achieved=medals.map(m=>!!m[2](s))
 let audio
 function sound(type='tap'){
@@ -1810,7 +2118,8 @@ function hud(){
         ${btn('market',money(s.gold)+'<b>＋</b>','balance','前往市场')}
       </div>
     </div>
-    <div class="utils">${btn('sound',icon(s.sound?'sound':'mute',22),'mini panel',s.sound?'关闭声音':'开启声音')}${btn('help','?','mini panel','玩法帮助')}</div>
+    <div class="utils">${btn('sound',icon(s.sound?'sound':'mute',22),'mini panel',s.sound?'关闭声音':'开启声音')}${btn('help','?','mini panel','玩法帮助')}
+      ${btn('updates',releaseVersion+(unread?'<i class="dot"></i>':''),'version panel','更新记录 '+releaseVersion+(unread?' · 有新内容':''))}</div>
     ${btn('map',icon('pin',23)+site.name+'<span> · '+site.type+'</span>'+icon('down',13),'location panel','切换赶海地')}
     ${btn('time',`<span class="date">${icon(dark(s.time)?'moon':'sun',27)} 第 ${day(s.time)} 天 <b>${clock(s.time)}</b></span>
       <span class="tide">${icon('wave',22)}${stages[phase(s.time)]}<em>${clock((Math.floor(s.time/180)+1)*180)} ${stages[(phase(s.time)+1)%4]}</em></span><i>${icon('next',19)}</i>`,'time panel','查看潮汐与等待')}
@@ -1829,7 +2138,7 @@ function draw(){
   el('land').style.cssText=background(s.site)
   el('land').dataset.site=s.site
   const first=s.time<540&&!count(s.found)&&s.site===0&&!auto&&px===landing(0).x&&py===landing(0).y
-  paintCoast();drawChart()
+  paintTideland();paintCoast();drawChart();waterMotion(performance.now())
   el('spots').innerHTML=patch(s).map((p,i)=>{
     const live=visible(s,p),empty=!live
     if(empty&&['shine','ripple'].includes(p.bed))return ''
@@ -1854,6 +2163,7 @@ function splash(p,won){
   setTimeout(()=>effect.remove(),850)
 }
 const walker=makeWalker(el('rig'))
+const waterMotion=makeWaterMotion()
 let motionFrame=0
 function cancelWalk(){
   cancelAnimationFrame(motionFrame)
@@ -1901,6 +2211,7 @@ function walk(x,y,then,faceX=x){
     }
     const beat=beatAt(route,t)
     place(dive?smooth(t):beat/route.count)
+    if(dive)player.classList.add('walking')
     if(!dive){
       const pose=poseAt(route,beat)
       if(walker.paint(pose))player.classList.add('walking','posed')
@@ -2049,11 +2360,15 @@ function autoNext(){
   }
   gather(i)
 }
-const headings={map:'出海地图',market:'海港市场',home:'海边小屋',book:'潮间图鉴',medal:'我的成就',bag:'我的背包',trap:'我的地笼',time:'潮汐时钟',help:'潮间日记'}
+const headings={map:'出海地图',market:'海港市场',home:'海边小屋',book:'潮间图鉴',medal:'我的成就',bag:'我的背包',trap:'我的地笼',time:'潮汐时钟',help:'潮间日记',updates:'更新记录'}
 function closeMenu(){
   menu='';el('cover').hidden=true;draw()
 }
 function openMenu(id,section='',index=0,keepScroll=false){
+  if(id==='updates'&&unread){
+    unread=false
+    try{localStorage.setItem(readKey,releaseVersion)}catch{}
+  }
   stop();hud()
   if(menu!==id)el('messages').replaceChildren()
   const old=keepScroll?el('paper')?.scrollTop||0:0
@@ -2146,8 +2461,12 @@ const pages={
       <p>每天两次低潮。涨潮后，靠海的沙孔和礁石会被淹没，退潮时重新露出。每次换潮都会出现新线索。白昼从 06:00 开始，18:00 入夜。</p>
       <div class="summary">${action('wait:60','等 1 小时')}${action('wait:'+(180-s.time%180),'等到'+stages[(phase(s.time)+1)%4])}${action('wait:'+(dark(s.time)?(1800-min)%1440:1080-min),dark(s.time)?'等到白天':'等到夜晚',false,'gold')}</div>`
   },
+  updates(){
+    return '<div class="releases">'+notes.innerHTML+'</div>'
+  },
   help(){
     return `<div class="guide"><h3>海边的一天</h3>
+      <p>点主界面上的版本号查看更新记录。当前版本 ${releaseVersion}。</p>
       <p>拖动画面、滚轮或方向键可查看周围。点击空地走过去，点小地图回到角色。白框表示视野，红点是你，金点是地笼。<br>点击冒泡的双孔挖沙。同一片礁滩里只有少数石头下藏着蟹。留意缝边的细小动静，翻石后赶紧点横跑的蟹。空查用时 2 分钟，不扣体力。走动会惊动附近的鱼虾和沙蟹，站在洞边不动，等它们探头再点。</p><p>点桌珊瑚放下诱饵，点水草拨开叶片，观察藤壶旁的螺尖。图鉴里的「限定」列出 7 种只在特定时段、海域和装备等级下出现的生物。</p>
       <p>按 1–6 或点击底栏选工具。拿错时会自动换上合适的工具。自动赶海会自己找线索和换工具，打开菜单可暂停。</p>
       <p>在海边每 5 秒流逝 1 分钟，打开菜单或切到后台暂停。每次捕捉另用 15 分钟，消耗 ${cost(s)} 点体力。蟹螯和龙虾的棘刺可能伤人。地笼要等 2 小时，右上角可快进。</p>

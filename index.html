@@ -16,10 +16,10 @@
 </defs></svg>
 <main id="game" aria-label="潮间日记">
   <div id="scene">
-    <div id="land"></div>
+    <div id="land"><canvas id="tideland"></canvas></div>
     <div id="seabed" aria-hidden="true"></div>
     <canvas id="sea"></canvas><div id="spots"></div>
-    <div id="player"><div id="body"></div><canvas id="rig" width="256" height="256" aria-hidden="true"></canvas></div>
+    <div id="player"><div id="body"><canvas id="fins" width="256" height="256"></canvas></div><canvas id="rig" width="256" height="256" aria-hidden="true"></canvas><canvas id="wake" width="280" height="240" aria-hidden="true"></canvas></div>
     <div id="lighting"></div>
   </div>
   <header id="hud"></header>
@@ -31,6 +31,20 @@
   <div id="messages" role="status" aria-live="polite"></div>
   <div id="cover" hidden><section id="panel" class="panel" role="dialog" aria-modal="true" aria-labelledby="heading"></section></div>
 </main>
+<template id="releaseNotes" data-version="v1.4.0">
+<section><h3><b>v1.4.0</b>踏浪入海</h3><time>2026-12-23</time>
+<ul><li>从岸边往海里走，浪花会先漫过靴子，再没过小腿和腰。潮位越高，越靠岸就能踩到水。</li><li>正面和斜向走路时，拿铲子和提桶的手会自然错开。潜水时双腿交替踢水，停下来后脚蹼轻轻摆动。</li><li>白鹭滩和黑石屿换上了新的潮滩底图。红树根、泥滩和浅水纹理现在更清楚了。</li><li>点主界面的版本号就能查看历次更新。小红点表示有新内容，读过后就会消失。</li></ul></section>
+<section><h3><b>v1.3.0</b>一路沿海走</h3><time>2026-12-23</time>
+<ul><li>五处海域都扩展成了可以滚动探索的大地图。拖动画面查看四周，点小地图回到角色身边。</li><li>每天都会生成新的礁石带、沙痕、藻场和珊瑚群。只有部分藏身处有收获，留意缝里的气泡和触须。</li></ul></section>
+<section><h3><b>v1.2.0</b>守洞与追捕</h3><time>2026-12-23</time>
+<ul><li>五片海域共有 46 种生物。图鉴增加稀有度和 7 种限定生物的出没条件。</li><li>翻石后螃蟹会逃，鱼虾也会被脚步惊动。站在洞口等一会儿，藏起来的沙蟹会再探出头。</li><li>站立和行走时，时间与潮汐都会推进。打开菜单或切到后台可暂停。</li></ul></section>
+<section><h3><b>v1.1.1</b>看清收获</h3><time>2026-12-23</time>
+<ul><li>修复了捕获时飘起来的物件变成小方块的问题。现在能看到刚捉到的生物或拾到的珍藏。</li></ul></section>
+<section><h3><b>v1.1.0</b>装进口袋</h3><time>2026-12-23</time>
+<ul><li>加入手机竖屏地图和触控工具栏，支持横竖屏切换。下载单文件试玩版后，可以离线赶海。</li></ul></section>
+<section><h3><b>v1.0.0</b>第一次出海</h3><time>2026-12-23</time>
+<ul><li>从月牙湾出发，探索沙滩、礁石、红树林、珊瑚礁和深水区。可以手动赶海、自动采集，也可以下地笼。</li><li>去市场卖收获、升级装备，回小屋休息或陈列标本。解锁图鉴、珍藏和成就。</li></ul></section>
+</template>
 <script src="world.js"></script><script src="graphics.js"></script><script src="motion.js"></script><script src="wildlife.js"></script><script src="camera.js"></script><script src="game.js"></script>
 </body>
 </html>

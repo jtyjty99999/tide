@@ -53,14 +53,15 @@ function drawChart(){
     v.follow=true;v.glide=null;v.site=s.site
     el('player').style.left=px+'%';el('player').style.top=py+'%'
   }
-  const key=landscapeSeed(s)+'-'+phase(s.time)
+  const portrait=portraitShore()
+  const key=landscapeSeed(s)+'-'+phase(s.time)+'-'+portrait
   if(canvas.dataset.coast!==key){
     canvas.dataset.coast=key
     ctx.fillStyle=['#efc286','#d5bc90','#ba9567','#31acb5','#276492'][s.site]
     ctx.fillRect(0,0,144,110)
     if(s.site<3){
       for(let x=0;x<144;x+=2){
-        const y=110*([.69,1,1.13,.78][phase(s.time)]-.79*x/144)+Math.sin(x*.28)*2
+        const y=110*waterline(s.site,phase(s.time),x/144,portrait)
         ctx.fillStyle='#c1efe0';ctx.fillRect(x,0,2,Math.max(0,y+3))
         ctx.fillStyle='#32a7b6';ctx.fillRect(x,0,2,Math.max(0,y))
       }
@@ -82,7 +83,9 @@ function drawChart(){
 function activateCamera(){
   sizeWorld()
   const scene=el('scene')
-  window.addEventListener('resize',sizeWorld)
+  window.addEventListener('resize',()=>{
+    sizeWorld();paintTideland();drawChart();waterMotion(performance.now())
+  })
   let moved=false
   document.addEventListener('pointerdown',e=>{
     if(e.isPrimary)moved=false

@@ -1,6 +1,10 @@
 'use strict'
 let s=fresh(),storageOK=true
 try{const saved=JSON.parse(localStorage.getItem(cacheKey));s=restore(saved)}catch{storageOK=false}
+const notes=el('releaseNotes'),releaseVersion=notes.dataset.version
+const readKey='tidal-journal-last-release'
+let unread=true
+try{unread=localStorage.getItem(readKey)!==releaseVersion}catch{}
 let auto=false,busy=false,timer,menu='',tab='',selected=0,px=s.position?.x??landing(s.site).x,py=s.position?.y??landing(s.site).y,achieved=medals.map(m=>!!m[2](s))
 let audio
 function sound(type='tap'){
@@ -58,7 +62,8 @@ function hud(){
         ${btn('market',money(s.gold)+'<b>＋</b>','balance','前往市场')}
       </div>
     </div>
-    <div class="utils">${btn('sound',icon(s.sound?'sound':'mute',22),'mini panel',s.sound?'关闭声音':'开启声音')}${btn('help','?','mini panel','玩法帮助')}</div>
+    <div class="utils">${btn('sound',icon(s.sound?'sound':'mute',22),'mini panel',s.sound?'关闭声音':'开启声音')}${btn('help','?','mini panel','玩法帮助')}
+      ${btn('updates',releaseVersion+(unread?'<i class="dot"></i>':''),'version panel','更新记录 '+releaseVersion+(unread?' · 有新内容':''))}</div>
     ${btn('map',icon('pin',23)+site.name+'<span> · '+site.type+'</span>'+icon('down',13),'location panel','切换赶海地')}
     ${btn('time',`<span class="date">${icon(dark(s.time)?'moon':'sun',27)} 第 ${day(s.time)} 天 <b>${clock(s.time)}</b></span>
       <span class="tide">${icon('wave',22)}${stages[phase(s.time)]}<em>${clock((Math.floor(s.time/180)+1)*180)} ${stages[(phase(s.time)+1)%4]}</em></span><i>${icon('next',19)}</i>`,'time panel','查看潮汐与等待')}
@@ -77,7 +82,7 @@ function draw(){
   el('land').style.cssText=background(s.site)
   el('land').dataset.site=s.site
   const first=s.time<540&&!count(s.found)&&s.site===0&&!auto&&px===landing(0).x&&py===landing(0).y
-  paintCoast();drawChart()
+  paintTideland();paintCoast();drawChart();waterMotion(performance.now())
   el('spots').innerHTML=patch(s).map((p,i)=>{
     const live=visible(s,p),empty=!live
     if(empty&&['shine','ripple'].includes(p.bed))return ''
@@ -102,6 +107,7 @@ function splash(p,won){
   setTimeout(()=>effect.remove(),850)
 }
 const walker=makeWalker(el('rig'))
+const waterMotion=makeWaterMotion()
 let motionFrame=0
 function cancelWalk(){
   cancelAnimationFrame(motionFrame)
@@ -149,6 +155,7 @@ function walk(x,y,then,faceX=x){
     }
     const beat=beatAt(route,t)
     place(dive?smooth(t):beat/route.count)
+    if(dive)player.classList.add('walking')
     if(!dive){
       const pose=poseAt(route,beat)
       if(walker.paint(pose))player.classList.add('walking','posed')
@@ -297,11 +304,15 @@ function autoNext(){
   }
   gather(i)
 }
-const headings={map:'出海地图',market:'海港市场',home:'海边小屋',book:'潮间图鉴',medal:'我的成就',bag:'我的背包',trap:'我的地笼',time:'潮汐时钟',help:'潮间日记'}
+const headings={map:'出海地图',market:'海港市场',home:'海边小屋',book:'潮间图鉴',medal:'我的成就',bag:'我的背包',trap:'我的地笼',time:'潮汐时钟',help:'潮间日记',updates:'更新记录'}
 function closeMenu(){
   menu='';el('cover').hidden=true;draw()
 }
 function openMenu(id,section='',index=0,keepScroll=false){
+  if(id==='updates'&&unread){
+    unread=false
+    try{localStorage.setItem(readKey,releaseVersion)}catch{}
+  }
   stop();hud()
   if(menu!==id)el('messages').replaceChildren()
   const old=keepScroll?el('paper')?.scrollTop||0:0
@@ -394,8 +405,12 @@ const pages={
       <p>每天两次低潮。涨潮后，靠海的沙孔和礁石会被淹没，退潮时重新露出。每次换潮都会出现新线索。白昼从 06:00 开始，18:00 入夜。</p>
       <div class="summary">${action('wait:60','等 1 小时')}${action('wait:'+(180-s.time%180),'等到'+stages[(phase(s.time)+1)%4])}${action('wait:'+(dark(s.time)?(1800-min)%1440:1080-min),dark(s.time)?'等到白天':'等到夜晚',false,'gold')}</div>`
   },
+  updates(){
+    return '<div class="releases">'+notes.innerHTML+'</div>'
+  },
   help(){
     return `<div class="guide"><h3>海边的一天</h3>
+      <p>点主界面上的版本号查看更新记录。当前版本 ${releaseVersion}。</p>
       <p>拖动画面、滚轮或方向键可查看周围。点击空地走过去，点小地图回到角色。白框表示视野，红点是你，金点是地笼。<br>点击冒泡的双孔挖沙。同一片礁滩里只有少数石头下藏着蟹。留意缝边的细小动静，翻石后赶紧点横跑的蟹。空查用时 2 分钟，不扣体力。走动会惊动附近的鱼虾和沙蟹，站在洞边不动，等它们探头再点。</p><p>点桌珊瑚放下诱饵，点水草拨开叶片，观察藤壶旁的螺尖。图鉴里的「限定」列出 7 种只在特定时段、海域和装备等级下出现的生物。</p>
       <p>按 1–6 或点击底栏选工具。拿错时会自动换上合适的工具。自动赶海会自己找线索和换工具，打开菜单可暂停。</p>
       <p>在海边每 5 秒流逝 1 分钟，打开菜单或切到后台暂停。每次捕捉另用 15 分钟，消耗 ${cost(s)} 点体力。蟹螯和龙虾的棘刺可能伤人。地笼要等 2 小时，右上角可快进。</p>
