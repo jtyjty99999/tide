@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>潮间日记 · 赶海物语</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game" aria-label="潮间日记">
+  <div id="scene">
+    <div id="land"></div>
+    <canvas id="sea"></canvas><div id="spots"></div>
+    <div id="player"><div id="body"></div><canvas id="rig" width="256" height="256" aria-hidden="true"></canvas></div>
+    <div id="lighting"></div>
+  </div>
+  <header id="hud"></header>
+  <div id="messages" role="status" aria-live="polite"></div>
+  <div id="cover" hidden><section id="panel" class="panel" role="dialog" aria-modal="true" aria-labelledby="heading"></section></div>
+</main>
+<script src="world.js"></script><script src="graphics.js"></script><script src="motion.js"></script><script src="game.js"></script>
+</body>
+</html>

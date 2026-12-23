@@ -1,0 +1,20 @@
+#!/bin/zsh
+set -eu
+cd "$(dirname "$0")"
+app="潮间日记.app"
+dest="$app/Contents"
+mkdir -p "$dest/MacOS" "$dest/Resources/assets"
+cp Info.plist "$dest/"
+cp index.html style.css graphics.js motion.js world.js game.js "$dest/Resources/"
+cp assets/*.png "$dest/Resources/assets/"
+tempdir="$(mktemp -d)"
+icons="$tempdir/TideDiary.iconset"
+mkdir -p "$icons"
+for sz in 16 32 128 256 512; do
+    sips -z "$sz" "$sz" assets/hero.png --out "$icons/icon_${sz}x${sz}.png" >/dev/null
+    sips -z "$((2*sz))" "$((2*sz))" assets/hero.png --out "$icons/icon_${sz}x${sz}@2x.png" >/dev/null
+done
+iconutil -c icns "$icons" -o "$dest/Resources/TideDiary.icns"
+swiftc -parse-as-library -module-cache-path "$tempdir/modules" App.swift -o "$dest/MacOS/TideDiary"
+codesign --force --sign - "$app"
+codesign --verify --strict "$app"

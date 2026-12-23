@@ -1,0 +1,61 @@
+// Build one portable, offline copy from an explicit list of game files.
+// No local browser data, application bundle, development notes or OS metadata.
+const fs = require('node:fs')
+const path = require('node:path')
+const { execFileSync } = require('node:child_process')
+const read = name => fs.readFileSync(path.join(__dirname, name), 'utf8')
+const out = path.join(__dirname, '分享')
+fs.mkdirSync(out, { recursive: true })
+const files = ['beach', 'coasts', 'hero', 'angles', 'diver', 'items', 'species']
+const images = Object.fromEntries(files.map(name => [
+  name, fs.readFileSync(path.join(__dirname,'assets', name+'.png')).toString('base64')
+]))
+const embed = `<script>
+const gameImages = {}
+for (const [name, source] of Object.entries(${JSON.stringify(images)})) {
+  const data=atob(source), bytes=new Uint8Array(data.length)
+  for(let i=0;i<data.length;i++)bytes[i]=data.charCodeAt(i)
+  gameImages[name]=URL.createObjectURL(new Blob([bytes],{type:'image/png'}))
+  document.documentElement.style.setProperty('--img-'+name,'url('+gameImages[name]+')')
+}
+</script>`
+function cssAssets(src){
+  return src.replace(/url\(assets\/(\w+)\.png\)/g, (_, name) => {
+    if(!images[name])throw Error('Missing asset '+name)
+    return 'var(--img-'+name+')'
+  })
+}
+const result = read('index.html')
+  .replace('<link rel="stylesheet" href="style.css">', () => embed+'\n<style>'+cssAssets(read('style.css'))+'</style>')
+  .replace(/<script src="(\w+\.js)"><\/script>/g, (_, file) => {
+    if(!['world.js','graphics.js','motion.js','game.js'].includes(file))throw Error(file)
+    const code = cssAssets(read(file)).replace(/'assets\/(\w+)\.png'/g, (_, name) => 'gameImages.'+name)
+    return '<script>\n'+code+'\n</script>\n'
+  })
+if(/assets\/|\/Users\/|\/private\/|<script src=|stylesheet" href=/.test(result))throw Error('Unexpected local dependency')
+fs.writeFileSync(path.join(out,'Play.html'), result)
+const note = `《潮间日记》  ·  赶海物语
+
+把压缩包解压到自己的电脑，双击 Play.html，用新版 Chrome、Edge 或 Safari 打开。
+如果聊天软件里只有预览，请先保存到本地。游戏本身无需联网，点开图鉴中的外部资料时才需要网络。
+
+从月牙湾开始
+  选沙铲，点击沙滩上的两个小孔。戴手套翻开有海藻的石头，再点一下抓螃蟹。
+  点左下角「自动赶海」也能收集。点右上角的时钟可以等潮、等天黑或等地笼收获。
+  去市场卖货、买鱼叉和潜具，回小屋休息或收藏标本。更多玩法在左上角的问号里。
+
+进度保存在你使用的浏览器中。请固定使用同一浏览器和同一文件位置，避免使用隐私窗口。
+浏览器限制本地存储或清理网站数据时，进度可能无法保留。
+
+祝你满载而归！
+`
+const zip = execFileSync('python3',['-c',`
+import sys, zipfile, io
+data = io.BytesIO()
+with zipfile.ZipFile(data, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as z:
+    z.writestr("Play.html", open("Play.html","rb").read())
+    z.writestr("玩法说明.txt", sys.stdin.buffer.read())
+sys.stdout.buffer.write(data.getvalue())
+`],{cwd:out,input:'\ufeff'+note.replaceAll('\n','\r\n'),maxBuffer:50*1024*1024})
+fs.writeFileSync(path.join(out,'潮间日记-离线试玩.zip'),zip)
+console.log('Built Play.html and 潮间日记-离线试玩.zip')
