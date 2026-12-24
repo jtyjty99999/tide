@@ -383,3 +383,22 @@ for(const site of [0,1,2]){
 }
 console.log('OK: frontal arm projection, alternating kicks, progressive immersion')
 `,{assert,console})
+
+// Patches stay inside their feature release, but set the current version
+// and increment the Mac build number even without a new feature group.
+{
+  const {renderHistory}=require('./release.cjs')
+  const feature='## v2.4.0 · 2026-01-01 · 更新\n- 新功能\n'
+  const fix=v=>'### v'+v+' · 2026-01-02 · 修复\n- 修复显示\n'
+  const log=feature+fix('2.4.10')+fix('2.4.9')
+  const {version,build,notes}=renderHistory(log)
+  assert.equal(version,'2.4.10')
+  assert.equal(build,3)
+  assert.equal(notes.length,1)
+  assert.match(notes[0],/<section><h3>.*v2\.4\.0.*<h4>.*v2\.4\.10.*<h4>.*v2\.4\.9.*<\/section>/s)
+  assert.equal(renderHistory(feature.replace('2.4.0','2.5.0')+log).version,'2.5.0')
+  assert.throws(()=>renderHistory(feature+fix('2.3.1')),/不匹配/)
+  assert.throws(()=>renderHistory(feature+fix('2.4.1')+fix('2.4.2')),/从新到旧/)
+  assert.throws(()=>renderHistory(feature+fix('2.4.1').slice(1)),/三级标题/)
+  console.log('OK: grouped patch notes, latest version and build count')
+}

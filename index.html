@@ -86,12 +86,14 @@ boot.progress(2,'正在整理行囊')
 <dialog id="guide" aria-label="第一次赶海">
   <button id="guideTarget" aria-describedby="guideText"></button>
   <div class="panel" id="guideCard" aria-live="polite">
-    <div><small id="guideCount"></small><strong id="guideTitle"></strong></div>
+    <div><small id="guideCount"></small><strong id="guideTitle"></strong><button id="skipGuide">跳过 ›</button></div>
     <p id="guideText"></p>
+    <progress id="guideProgress" aria-label="引导进度"></progress>
   </div>
-  <button id="skipGuide">跳过引导 ›</button>
 </dialog>
-<template id="releaseNotes" data-version="v1.7.0">
+<template id="releaseNotes" data-version="v1.8.0">
+<section><h3><b>v1.8.0</b>海边的一天</h3><time>2026-12-24</time>
+<ul><li>新手引导延长到第二天清晨。挖出蛤仔后，查图鉴、逛市场、搭车去黑石屿，看看涨潮和入夜的变化，再回小屋睡个好觉。</li><li>第一次挖到的蛤仔会留下。后续练习里的买票、卖货、快进和休息不改动正式进度，随时可以跳过。</li><li>在「？ → 重温新手引导」可以重新练习，结束时回到原来的海域和位置。</li></ul></section>
 <section><h3><b>v1.7.0</b>初次下海</h3><time>2026-12-24</time>
 <ul><li>第一次来到月牙湾时，跟着亮框选沙铲、挖出第一只蛤仔，再打开背包看看收获。引导期间潮水暂停，随时可以跳过。</li><li>熔岩角的玄武岩台连成了片，岩脊上长出珊瑚群，浅色沙沟从礁丛之间穿过。试着沿岩台边缘找洞穴和清洁站。</li><li>修复火山礁缸等水族箱在切换「放养」「取回」时跳回沙滩缸的问题。现在可以在同一口缸连续放入、观赏和取回生物。</li></ul></section>
 <section><h3><b>v1.6.0</b>远洋小铺</h3><time>2026-12-24</time>
@@ -104,10 +106,9 @@ boot.progress(2,'正在整理行囊')
 <ul><li>五处海域都扩展成了可以滚动探索的大地图。拖动画面查看四周，点小地图回到角色身边。</li><li>每天都会生成新的礁石带、沙痕、藻场和珊瑚群。只有部分藏身处有收获，留意缝里的气泡和触须。</li></ul></section>
 <section><h3><b>v1.2.0</b>守洞与追捕</h3><time>2026-12-23</time>
 <ul><li>五片海域共有 46 种生物。图鉴增加稀有度和 7 种限定生物的出没条件。</li><li>翻石后螃蟹会逃，鱼虾也会被脚步惊动。站在洞口等一会儿，藏起来的沙蟹会再探出头。</li><li>站立和行走时，时间与潮汐都会推进。打开菜单或切到后台可暂停。</li></ul></section>
-<section><h3><b>v1.1.1</b>看清收获</h3><time>2026-12-23</time>
-<ul><li>修复了捕获时飘起来的物件变成小方块的问题。现在能看到刚捉到的生物或拾到的珍藏。</li></ul></section>
 <section><h3><b>v1.1.0</b>装进口袋</h3><time>2026-12-23</time>
-<ul><li>加入手机竖屏地图和触控工具栏，支持横竖屏切换。下载单文件试玩版后，可以离线赶海。</li></ul></section>
+<ul><li>加入手机竖屏地图和触控工具栏，支持横竖屏切换。下载单文件试玩版后，可以离线赶海。</li></ul><div class="patch"><h4><b>v1.1.1</b>看清收获</h4><time>2026-12-23</time>
+<ul><li>修复了捕获时飘起来的物件变成小方块的问题。现在能看到刚捉到的生物或拾到的珍藏。</li></ul></div></section>
 <section><h3><b>v1.0.0</b>第一次出海</h3><time>2026-12-23</time>
 <ul><li>从月牙湾出发，探索沙滩、礁石、红树林、珊瑚礁和深水区。可以手动赶海、自动采集，也可以下地笼。</li><li>去市场卖收获、升级装备，回小屋休息或陈列标本。解锁图鉴、珍藏和成就。</li></ul></section>
 </template>

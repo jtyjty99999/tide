@@ -10,6 +10,8 @@ const readKey='tidal-journal-last-release'
 let unread=true
 try{unread=localStorage.getItem(readKey)!==releaseVersion}catch{}
 let auto=false,busy=false,timer,menu='',tab='',selected=0,px=s.position?.x??landing(s.site).x,py=s.position?.y??landing(s.site).y,achieved=medals.map(m=>!!m[2](s))
+const guide=el('guide'),guideTarget=el('guideTarget')
+let guideReturn=null
 let audio
 function sound(type='tap'){
   if(!s.sound||!window.AudioContext)return
@@ -37,7 +39,7 @@ function sound(type='tap'){
   }catch{}
 }
 function notify(msg){
-  if(menu==='guide')return
+  if(guide.open)return
   const node=document.createElement('div')
   node.innerHTML=msg
   const list=el('messages')
@@ -46,6 +48,7 @@ function notify(msg){
   setTimeout(()=>node.remove(),2600)
 }
 function save(){
+  if(guideReturn)return
   s.position={x:px,y:py}
   try{localStorage.setItem(cacheKey,JSON.stringify(s));storageOK=true}
   catch{if(storageOK)notify('无法写入存档，请检查本地存储权限');storageOK=false}
@@ -270,7 +273,7 @@ function gather(i,hit=false){
       notify(msg+(result.damage?' · 受伤 −'+result.damage+' 体力':''))
     }
     draw()
-    if(menu==='guide')showGuideStep(2)
+    if(guide.open)showGuideStep(guideStep+1)
     if(auto)timer=setTimeout(autoNext,result.reveal?480:1100)
   }
   if(!auto&&actor){
@@ -399,8 +402,8 @@ const pages={
     <div class="book"><div class="grid">${list.slice(start,start+12).map(a=>btn('select:'+a.id,animal(a.id,45)+a.name+badge(a),(s.found[a.id]?'':'unknown ')+(selected===a.id?'active':''))).join('')}</div>
     <article>${animal(a.id,72)}<h3>${a.name} ${badge(a)}</h3><i>${a.latin||'海岸珍藏'}</i>
     <p>${a.note}</p>
-    <small>出没　${places.map(v=>v.name).join('、')}</small>
-    <small>线索　${a.habit} · ${clues[a.sign]}</small><small>工具　${tools[a.tool].name} ${rank[a.need]} 级${site.dive?' · 潜具 '+rank[site.dive]:''}</small>
+    <div class="fieldSigns"><small>出没　${places.map(v=>v.name).join('、')}</small>
+    <small>线索　${a.habit} · ${clues[a.sign]}</small><small>工具　${tools[a.tool].name} ${rank[a.need]} 级${site.dive?' · 潜具 '+rank[site.dive]:''}</small></div>
     ${limited?'<div class="window">'+windowLabel(selected)+'<br>'+tip+
       (eligible&&s.site===site.id&&!current?action('wait:'+wait,'等到出没'):'')+'</div>':''}
     <small>基础成功率　${chance(s,a)}%　${money(sellPrice(s,a))}</small>
@@ -429,6 +432,7 @@ const pages={
   },
   help(){
     return `<div class="guide"><h3>海边的一天</h3>
+      ${guide.showModal?'<div class="summary">'+action('replayGuide','重温新手引导')+'<small>在练习中体验完整的一天，不影响存档。</small></div>':''}
       <p>点主界面上的版本号查看更新记录。当前版本 ${releaseVersion}。</p>
       <p>拖动画面、滚轮或方向键可查看周围。点击空地走过去，点小地图回到角色。白框表示视野，红点是你，金点是地笼。<br>点击冒泡的双孔挖沙。同一片礁滩里只有少数石头下藏着蟹。留意缝边的细小动静，翻石后赶紧点横跑的蟹。空查用时 2 分钟，不扣体力。走动会惊动附近的鱼虾和沙蟹，站在洞边不动，等它们探头再点。</p><p>点桌珊瑚放下诱饵，点水草拨开叶片，观察藤壶旁的螺尖。图鉴里的「限定」列出 9 种只在特定时段、海域和装备等级下出现的生物。</p>
       <p>按 1–6 或点击底栏选工具。拿错时会自动换上合适的工具。自动赶海会自己找线索和换工具，打开菜单可暂停。</p>
@@ -468,6 +472,7 @@ function command(key,hit=false){
   if(cmd==='tank')return openMenu('tank','',i)
   if(pages[cmd])return openMenu(cmd,arg)
   switch(cmd){
+    case 'replayGuide':return startGuide(true)
     case 'close':return closeMenu()
     case 'observe':return zoomTank(!el('panel').classList.contains('watching'))
     case 'leave':return leaveHouse()
@@ -570,7 +575,7 @@ document.addEventListener('click',e=>{
   }
 })
 document.addEventListener('keydown',e=>{
-  if(menu==='guide'||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return
+  if(guide.open||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return
   if(e.key==='Escape'){if(menu)closeMenu();else if(auto)command('auto');return}
   if(menu)return
   if(/^[1-6]$/.test(e.key))command('tool:'+(+e.key-1))
@@ -584,26 +589,67 @@ document.addEventListener('visibilitychange',()=>{
 })
 activateCamera();draw();surf();requestAnimationFrame(tick)
 
-// The modal pauses the coast like any other menu. Its transparent button
-// forwards each tap to the normal tool, gathering and inventory commands.
-const guide=el('guide'),guideTarget=el('guideTarget')
+// Keep the first catch. Trade, travel and sleep in a disposable copy so a
+// skipped, interrupted or replayed lesson never overwrites the player's save.
 const guideSteps=[
-  ['tool:1','拿起沙铲','点亮框里的沙铲，准备挖贝壳。'],
-  ['spot:4','找找呼吸孔','点一下冒泡的双孔，看看沙下藏着谁。'],
-  ['bag','第一只蛤仔！','点背包查看收获。想换金币，可以去市场卖掉它。']
+  [1,'tool:1','拿起沙铲','点亮框里的沙铲，准备挖贝壳。'],
+  [1,'spot:4','找找呼吸孔','点一下冒泡的双孔，看看沙下藏着谁。'],
+  [1,'bag','第一只蛤仔！','打开背包看看收获。接下来用练习存档逛一圈。'],
+  [2,'detail:0','它叫什么？','点「查看图鉴」，认一认刚挖出的贝壳。'],
+  [2,'close','记住这条线索','图鉴会告诉你去哪里找、用什么工具。点亮框回海边。','.fieldSigns'],
+  [3,'market','去海港市场','点「市场」。这里能升级工具，也能卖掉收获。','#hud nav [data-act="market"]'],
+  [3,'tab:local','逛逛当地小铺','每片海域的特产都不同。点「当地特产」看看。'],
+  [3,'tab:sell','换点路费','料理能补体力，随身道具只能戴一件。现在点「售卖收获」。'],
+  [3,'sell:0','试卖一只','点「卖一个」。练习卖货不会用掉你背包里的收获。'],
+  [3,'close','赚到 '+species[0].price+' 金币','卖掉的生物仍会留在图鉴里。关掉市场，准备出发。'],
+  [4,'map','换一片海岸','打开地图。不同海域有不同的生物，潜水还要备好潜具。','#hud nav [data-act="map"]'],
+  [4,'go:1','坐巴士去黑石屿','点「出发」。车票 '+sites[1].fare+' 金币，练习不会扣掉你的路费。'],
+  [5,'time','黑石屿的低潮','赶海时，每过 5 秒，游戏里就过 1 分钟。站着也一样，点时钟看潮汐。'],
+  [5,null,'等到涨潮','每 3 小时换一次潮。点「等到涨潮」，看看水线的变化。','#paper .summary button:nth-child(2)'],
+  [5,'time','潮水上来了','有些石头被淹没了，得等退潮再找。再点时钟，试试夜探。'],
+  [5,null,'等到夜晚','点「等到夜晚」。晚上 6 点天黑，夜行生物更活跃。','#paper .summary .gold'],
+  [6,'home','天黑了，回小屋','点「小屋」。可以做饭、养鱼、陈列标本，也可以休息。'],
+  [6,'bed','找到床铺','点床上的「休息」。小屋里时间暂停，可以慢慢逛。','#furniture .quilt'],
+  [6,'sleep','睡个好觉','点「休息一晚」，睡到次日早上 7 点，体力回满。'],
+  [6,'leave','新的一天','体力恢复了！点「回海边」结束练习，回到自己的进度。','#homeBar [data-act="leave"]']
 ]
 let guideStep=0
+function enterPractice(replay){
+  guideReturn={state:s,px,py,tracks,follow:view.follow,x:(view.x+view.w/2)/view.width,y:(view.y+view.h/2)/view.height}
+  if(replay){
+    s=fresh()
+    s.sound=guideReturn.state.sound
+    px=landing(0).x;py=landing(0).y
+    tracks=[]
+    view.site=-1
+    closeMenu()
+  }else s=JSON.parse(JSON.stringify(s))
+}
+function startGuide(replay=false){
+  if(replay)enterPractice(true)
+  el('guideProgress').max=guideSteps.length
+  el('messages').replaceChildren()
+  guide.showModal()
+  showGuideStep(0)
+}
+function guideAnchor(){
+  const [,act,,,selector]=guideSteps[guideStep]
+  const root=menu==='guide'?el('game'):menu==='home'?el('house'):el('panel')
+  return root.querySelector(selector||'[data-act="'+act+'"]')
+}
 function positionGuide(){
   if(!guide.open||busy)return
-  const target=document.querySelector('[data-act="'+guideSteps[guideStep][0]+'"]')
-  if(!target)return finishGuide()
+  const target=guideAnchor()
+  if(!target||target.disabled)return finishGuide()
+  if(target.closest('#paper'))target.scrollIntoView({block:'nearest',inline:'nearest'})
+  if(target.closest('#furniture'))centerRoom(100*(target.offsetLeft+target.offsetWidth/2)/el('room').offsetWidth)
   const r=target.getBoundingClientRect(),card=el('guideCard')
   const cx=r.left+r.width/2,cy=r.top+r.height/2
-  const width=Math.max(58,r.width+14),height=Math.max(58,r.height+14)
+  const width=Math.max(48,r.width+12),height=Math.max(48,r.height+12)
   guideTarget.style.cssText=`left:${cx-width/2}px;top:${cy-height/2}px;width:${width}px;height:${height}px`
-  const left=bound(cx-card.offsetWidth/2,12,guide.clientWidth-card.offsetWidth-12)
-  const top=cy-height/2-card.offsetHeight-24,bottom=cy+height/2+24
-  const below=(guideStep===1||top<56)&&bottom+card.offsetHeight+10<=guide.clientHeight
+  const left=bound(cx-card.offsetWidth/2,10,guide.clientWidth-card.offsetWidth-10)
+  const top=cy-height/2-card.offsetHeight-20,bottom=cy+height/2+20
+  const below=(guideSteps[guideStep][1]==='spot:4'||top<10)&&bottom+card.offsetHeight+10<=guide.clientHeight
   card.classList.toggle('below',below)
   card.style.left=left+'px'
   card.style.top=(below?bottom:top)+'px'
@@ -611,37 +657,51 @@ function positionGuide(){
 }
 function showGuideStep(step){
   guideStep=step
-  const [,title,tip]=guideSteps[step]
-  el('guideCount').textContent=(step+1)+' / '+guideSteps.length
+  if(!menu)menu='guide'
+  const [chapter,,title,tip]=guideSteps[step]
+  el('guideCount').textContent=chapter+' · '+['赶海','图鉴','市场','地图','潮汐','小屋'][chapter-1]
   el('guideTitle').textContent=title
   el('guideText').textContent=tip
+  el('guideProgress').value=step+1
+  guide.classList.toggle('showCoast',menu==='guide'&&s.site===1)
   guideTarget.setAttribute('aria-label',title)
   guide.classList.remove('digging')
   guideTarget.disabled=false
   positionGuide()
-  guideTarget.focus({preventScroll:true})
+  if(guide.open)guideTarget.focus({preventScroll:true})
 }
 function finishGuide(){
   guide.close()
-  menu=''
+  if(guideReturn){
+    if(busy)cancelWalk()
+    if(!el('house').hidden)leaveHouse()
+    const back=guideReturn
+    s=back.state;px=back.px;py=back.py;tracks=back.tracks
+    guideReturn=null
+    view.site=-1
+    closeMenu()
+    if(!back.follow){
+      view.follow=false
+      aimCamera(back.x*view.width-view.w/2,back.y*view.height-view.h/2)
+    }
+    notify('已回到'+sites[s.site].name+' · '+clock(s.time)+'，练习不影响存档')
+  }else menu=''
 }
 guide.addEventListener('cancel',e=>{e.preventDefault();finishGuide()})
 guide.addEventListener('click',e=>{
   e.stopPropagation()
   if(e.target===el('skipGuide'))return finishGuide()
   if(e.target!==guideTarget||busy)return
-  const act=guideSteps[guideStep][0]
-  if(guideStep===0){
-    command(act)
-    showGuideStep(1)
-  }else if(guideStep===1){
+  const act=guideSteps[guideStep][1]||guideAnchor().dataset.act
+  if(act==='spot:4'){
     guide.classList.add('digging')
     guideTarget.disabled=true
-    command(act)
-  }else{
-    finishGuide()
-    command(act)
+    return command(act)
   }
+  if(act==='bag'&&!guideReturn)enterPractice(false)
+  if(act==='leave')return finishGuide()
+  command(act)
+  showGuideStep(guideStep+1)
 })
 window.addEventListener('resize',positionGuide)
 
@@ -667,9 +727,7 @@ async function enterCoast(){
   await Promise.race([Promise.all(loading),new Promise(resolve=>setTimeout(resolve,8000))])
   boot.finish()
   if(firstVisit&&guide.showModal&&!menu&&document.querySelector('.intro')){
-    menu='guide'
-    guide.showModal()
-    showGuideStep(0)
+    startGuide()
   }
 }
 enterCoast()
