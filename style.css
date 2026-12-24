@@ -12,7 +12,7 @@ button:disabled{cursor:default;opacity:.58;filter:grayscale(.55)}
 .sprite{background:no-repeat url(assets/items.png);background-size:400% 400%;image-rendering:pixelated}
 .animal{background-image:url(assets/species.png)}
 #game,#scene,#land,#sea,#spots,#hud,#cover,#lighting{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
-#game{isolation:isolate}
+#game{isolation:isolate;overflow:clip;overflow-anchor:none}
 #land,#sea{image-rendering:pixelated}
 #scene{cursor:crosshair;isolation:isolate}
 #lighting{pointer-events:none;background:radial-gradient(ellipse at center,transparent 61%,#1034551c);transition:background-color .4s}
@@ -580,3 +580,56 @@ article a{display:block;margin-top:8px;color:#176a73;font-size:13px}
 .watching .aeration{pointer-events:none}
 .watching .zoomTank{right:calc(var(--sr) + 14px);top:calc(var(--st) + 12px);padding:10px 15px;font-size:15px}
 @media(orientation:portrait){.watching .aquatic{scale:1.18}}
+
+/* Pacific expedition and harbour supplies */
+.sprite.oceanlife{background-image:url(assets/oceanlife.png)}
+#scene #land:is([data-site="5"],[data-site="6"]){background-image:url(assets/pacific.png)!important}
+.habitat5,.habitat6{background-image:url(assets/pacific.png);background-size:202% 202%;background-position:0% 100%}
+.habitat6{background-position:100% 100%}
+#land[data-site="5"]~#spots :is(.canopy,.tangle) .habitat{scale:1.38;rotate:12deg}
+#land[data-site="6"]~#seabed .terrain{filter:brightness(.82) hue-rotate(12deg)}
+.provision{clip-path:inset(4% 2% 2%);background-image:url(assets/provisions.png);background-size:500% 500%;image-rendering:pixelated}
+.face{position:relative}
+.face .provision{position:absolute;right:-5px;bottom:-6px;background-color:#fff1bf;border:2px solid #613820;border-radius:50%}
+.locator{position:absolute;left:54%;top:-7%;animation:glimmer 1.65s ease-in-out infinite;animation-delay:var(--offset);filter:drop-shadow(0 0 3px #ffc922) drop-shadow(0 1px 1px #c87108)}
+@keyframes glimmer{0%,100%{scale:.78;opacity:.65}50%{scale:1.15;translate:0 -6px}}
+.shopSign,.supplyFoot,.dishList,.galley label,#recipe,.souvenir{display:flex;align-items:center;gap:10px}
+.shopSign{margin-bottom:14px;font-size:14px;padding:6px;background:#f7d894;border-radius:10px}
+.shopSign .thumb{width:30%;max-width:142px;height:68px}
+.shopSign h3{color:#754222}
+.supplyFoot,#recipe{justify-content:center;margin:14px 0 5px;flex-wrap:wrap}
+.stockInfo{margin:12px 0;color:#804b32}
+.dishList>div{flex:1;border:2px solid #d19453;background:#fffae5;border-radius:10px;text-align:center;padding:10px 0}
+.dishList :is(b,small){display:block}
+.dishList small{color:#865431;font-weight:500}
+.galley p{margin:14px 0}
+.galley label{margin:8px 0;padding:5px}
+.galley select{font:inherit;min-width:0;flex:1;background:#fffbe5;border:2px solid #c18a50;border-radius:8px;color:var(--ink);padding:9px 5px;touch-action:manipulation;user-select:auto}
+#recipe{font-size:14px;gap:6px}
+#furniture .kitchenette{left:43%;width:14%;top:29%;height:18%}
+.kitchenette .provision{width:13cqw!important;height:13cqw!important;filter:drop-shadow(0 3px 2px #64320666)}
+#room{width:max(960px,calc(150dvh - 1.5 * var(--dockH)))}
+#furniture .kitchenette b{bottom:0}
+.tankLine{gap:1%;left:1.5%;right:1.5%}
+.plinth{font-size:clamp(10px,.91cqw,17px)}
+@container(max-width:1150px){.plinth strong{padding:0 2px}.plinth>span>svg{display:none}}
+@media(max-width:520px){
+  .galley label{font-size:14px;padding:0}
+  .dishList{font-size:14px;gap:5px}
+  .dishList small{font-size:12px}
+  .goods .provision{width:40px!important;height:40px!important}
+  .goods{gap:5px}
+  .goods .action{font-size:13px;padding-inline:6px}
+  #homeBar .houseDock button{font-size:13px}
+  .summary:has([data-act="kitchen"]){flex-wrap:wrap;gap:4px}
+  .summary:has([data-act="kitchen"]) .action{padding-inline:7px}
+}
+@media(max-height:560px) and (orientation:landscape){
+  #room{width:max(100%,740px)}
+  #furniture>button span :is(.sprite,svg){max-height:6.8cqh;max-width:6.8cqh}
+  .kitchenette .provision{max-height:20cqh;max-width:20cqh}
+  .plinth{font-size:10px}
+  .plinth>span>svg{display:none}
+  .plinth strong{padding:0 1px}
+}
+@media(prefers-reduced-motion:reduce){.locator{animation:none}}

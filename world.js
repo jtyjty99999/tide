@@ -49,31 +49,49 @@ const species = [
   ['条斑副绯鲤','Parupeneus barberinus',3,117,'barbel','体侧有长黑带，尾柄有黑点。下颌的一对须能在沙砾中探寻猎物。','沙底',0,'https://fishdb.sinica.edu.tw/taxon/382167-fishdb','鱼类'],
   ['凹吻鲆','Bothus mancus',3,162,'flat','成鱼双眼都在身体左侧。伏在海底时能改变体色，与周围的沙砾融为一体。','沙底',0,'https://fishdb.sinica.edu.tw/taxon/382700-fishdb','鱼类'],
   ['尖吻棘鳞鱼','Sargocentron spiniferum',3,303,'nightwreck','眼睛大，鱼身鲜红，鳃盖前方有长棘。白天躲在礁洞里，夜间外出觅食。','夜间',10,'https://fishdb.sinica.edu.tw/taxon/380937-fishdb','鱼类'],
-  ['痕掌沙蟹','Ocypode stimpsoni',0,38,'ghost','眼睛大，甲壳近方形，幼蟹的浅色外衣很像沙粒。常在高潮线以上掘洞，遇到干扰会快速横跑。','沙洞',3,'https://tidal.phhcc.gov.tw/03species/species01_02.asp?id=115&sid=4','蟹类']
+  ['痕掌沙蟹','Ocypode stimpsoni',0,38,'ghost','眼睛大，甲壳近方形，幼蟹的浅色外衣很像沙粒。常在高潮线以上掘洞，遇到干扰会快速横跑。','沙洞',3,'https://tidal.phhcc.gov.tw/03species/species01_02.asp?id=115&sid=4','蟹类'],
+  ['海带鲈','Paralabrax clathratus',3,118,'canopy','背侧带着浅色方斑，常在巨藻和岩礁之间追逐小鱼。','藻林',0,'https://www.aquariumofpacific.org/reportcard/info/kelp_bass','鱼类'],
+  ['加州羊头鱼','Semicossyphus pulcher',3,245,'reefjaw','成年雄鱼有醒目的黑头、红腰和白下巴，能用强壮的牙齿咬碎硬壳猎物。','白天',0,'https://www.montereybayaquarium.org/animals-the-ocean/animals-a-to-z/california-sheephead','鱼类'],
+  ['海带平鲉','Sebastes atrovirens',3,106,'leaf','斑驳的褐色和巨藻很相近，在藻林中捕食小鱼和甲壳类。','藻林',5,'https://marinespecies.wildlife.ca.gov/kelp-rockfish/false/','鱼类'],
+  ['黑黄平鲉','Sebastes chrysomelas',3,158,'goldrock','深色身体散布黄斑，常藏在近岸岩石的孔洞和缝隙里。','岩缝',6,'https://marinespecies.wildlife.ca.gov/black-and-yellow-rockfish/false/','鱼类'],
+  ['大头杜父鱼','Scorpaenichthys marmoratus',3,174,'camouflage','头宽，体表带大理石般的花斑。常静伏在海底，颜色和周围礁石融在一起。','岩底',0,'https://marinespecies.wildlife.ca.gov/cabezon/false/','鱼类'],
+  ['北方海带蟹','Pugettia producta',0,86,'tangle','甲壳前窄后宽，细长的步足能攀住海藻，常隐在叶片之间。','藻林',4,'https://www.montereybayaquarium.org/globalassets/mba/pdf/education/activities/habitat-posters/aquarium-kelp-forest-habitat-poster-activity.pdf#page=2','蟹类'],
+  ['加州刺龙虾','Panulirus interruptus',2,280,'redspine','红褐色外壳上布满棘刺，没有一对大螯，白天常躲进岩洞。','夜间',12,'https://www.nps.gov/places/california-spiny-lobster.htm','虾类'],
+  ['红鲍','Haliotis rufescens',0,425,'redshell','厚壳外面呈砖红色，沿边有一排小孔。用宽大的腹足紧贴岩面，取食海藻。','岩面',0,'https://www.montereybayaquarium.org/globalassets/mba/pdf/education/activities/critter-cards/aquarium-crittercards-all.pdf#page=15','贝类'],
+  ['黄高鳍刺尾鱼','Zebrasoma flavescens',3,104,'goldfin','通体柠檬黄，侧扁的身体能穿过珊瑚间隙，常在礁面啃食藻类。','白天',0,'https://www.waikikiaquarium.org/experience/animal-guide/fishes/surgeonfishes/yellow-tang/','鱼类'],
+  ['月斑蝴蝶鱼','Chaetodon lunula',3,142,'maskfish','眼周像蒙着黑色面罩，后方有白色条带，常在夜里寻找底栖小动物。','夜间',0,'https://www.waikikiaquarium.org/experience/animal-guide/fishes/butterflyfishes/raccoon-butterflyfish/','鱼类'],
+  ['矩斑锉鳞鲀','Rhinecanthus rectangulus',3,189,'wedge','身侧有醒目的楔形斑，嘴小却有力，常在浅礁搜寻甲壳类。','礁坪',6,'https://www.waikikiaquarium.org/experience/animal-guide/fishes/triggerfishes/reef-riggerfish/','鱼类'],
+  ['夏威夷裂唇鱼','Labroides phthirophagus',3,215,'hula','前黄后紫，身侧有深色纵带。它会在固定的清洁站为其他鱼清除寄生虫。','白天',0,'https://www.waikikiaquarium.org/experience/animal-guide/fishes/wrasses/hawaiian-cleaner-wrasse/','鱼类'],
+  ['长吻镊口鱼','Forcipiger longirostris',3,209,'longnose','吻部特别细长，可以探到狭窄的珊瑚缝里吸取小型猎物。','珊瑚枝间',0,'https://www.waikikiaquarium.org/experience/animal-guide/fishes/butterflyfishes/longnose-butterflyfish/','鱼类'],
+  ['夏威夷刺龙虾','Panulirus marginatus',2,310,'lava','常藏在礁石突沿下或洞里，两根长长的触角会先露出来。','夜间',12,'https://www.waikikiaquarium.org/experience/animal-guide/invertebrates/crustaceans/hawaiian-spiny-lobster/','虾类'],
+  ['油彩蜡膜虾','Hymenocera picta',2,448,'petals','白色身体布满彩色斑块，螯足扁宽如花瓣，专门捕食海星。','礁洞',0,'https://www.waikikiaquarium.org/experience/animal-guide/invertebrates/crustaceans/harlequin-shrimp/','虾类'],
+  ['蛇头宝螺','Monetaria caputserpentis',0,108,'porcelain','深色壳背有细小的浅色斑点，常躲在浪区浅礁的石下和裂缝里。','石下',0,'https://www.waikikiaquarium.org/experience/animal-guide/invertebrates/molluscs/snakehead-cowry/','贝类']
 ].map(([name,latin,tool,price,sign,note,habit,hurt=0,url,group],id)=>({
   id,name,latin,tool,price,sign,note,habit,hurt,url,
   group:group||(!latin?'珍藏':id<3?'贝类':id<8?'蟹类':id<11?'虾类':'鱼类'),
-  need:[23,35,39,44,47].includes(id)?3:[6,10,13,20,25,26,30,33,43,46].includes(id)?2:1,
+  need:[23,35,39,44,47,56,63].includes(id)?3:[6,10,13,20,25,26,30,33,43,46,50,52,53,55,59,60,61,62].includes(id)?2:1,
   rarity:0
 }))
 const rarityNames=['常见','少见','稀有','珍稀','传说']
 const tiers=[
-  [0,2,5,17,18,22,29,31,32,34,40,48],
-  [1,4,7,8,9,12,16,19,21,27,28,36,37,38,41,42,45],
-  [3,6,10,13,14,24,25,26,33,43,46],
-  [11,20,23,30,35,47],
-  [15,39,44]
+  [0,2,5,17,18,22,29,31,32,34,40,48,49,51,54,57,64],
+  [1,4,7,8,9,12,16,19,21,27,28,36,37,38,41,42,45,52,58],
+  [3,6,10,13,14,24,25,26,33,43,46,53,59,60,61],
+  [11,20,23,30,35,47,50,55,62],
+  [15,39,44,56,63]
 ]
 tiers.forEach((ids,tier)=>ids.forEach(id=>species[id].rarity=tier))
 // One guaranteed sighting per matching tide, reserved even before a gear upgrade.
 // These are game windows, not statements about wild population rarity.
-const windows={20:21,23:18,30:15,35:21,39:3,44:0,47:18}
+const windows={20:21,23:18,30:15,35:21,39:3,44:0,47:18,56:9,63:15}
 const sites=[
   ['月牙湾','山东 · 青岛','沙滩','步行',0,0,[0,1,8,16,17,18,19,20,48,3],'挖双孔、循沙痕找螺，浅草里有鱼虾。'],
   ['黑石屿','山东 · 烟台','礁石','沿海巴士',15,0,[2,4,12,21,22,23,24,25,26,11],'看藤壶旁的小螺，沿潮池和海带丛找鱼。'],
   ['白鹭滩','广西 · 北海','红树林','渡船',32,0,[5,6,9,27,28,29,30,31,3,11],'追弹涂鱼，找挥螯的招潮蟹，夜探盘根。'],
   ['星砂礁','海南 · 三亚','珊瑚礁','快艇',55,1,[10,13,32,33,34,35,36,37,38,39,40,41,11,15],'浅潜 8 米，桌珊瑚下有龙虾，海葵里藏着小丑鱼。'],
-  ['蓝鲸湾','南海 · 外海','深水','潜水船',85,2,[7,14,42,43,44,45,46,47,11,15],'深潜 25 米，搜索沉船、鳝洞与沙底伪装。']
+  ['蓝鲸湾','南海 · 外海','深水','潜水船',85,2,[7,14,42,43,44,45,46,47,11,15],'深潜 25 米，搜索沉船、鳝洞与沙底伪装。'],
+  ['巨藻湾','美国 · 加利福尼亚','海带林','远洋科考船',110,1,[49,50,51,52,53,54,55,56,11],'穿过巨藻林，观察岩檐下的触角和叶间的蟹脚。'],
+  ['熔岩角','美国 · 夏威夷','火山礁','海岛航班',145,2,[57,58,59,60,61,62,63,64,15],'沿玄武岩缝找宝螺，留意清洁站和珊瑚深处的斑点。']
 ].map(([name,region,type,boat,fare,dive,ids,hint],id)=>({id,name,region,type,boat,fare,dive,ids,hint}))
 const tools=[
   ['手套',[0,105,235],'采贝捉蟹，Ⅲ 级可发现虎斑宝贝'],
@@ -96,7 +114,7 @@ const free=s=>cap(s)-count(s.bag)
 const cacheKey='tidal-journal-1'
 // One habitat per coastal site. null = not purchased, [] = owned and empty.
 const aquariums=[
-  ['沙滩缸',0],['礁石潮池缸',90],['热带红树林缸',150],['珊瑚礁缸',240],['深海缸',360]
+  ['沙滩缸',0],['礁石潮池缸',90],['热带红树林缸',150],['珊瑚礁缸',240],['深海缸',360],['海带林缸',390],['火山礁缸',450]
 ].map(([name,price],id)=>({name,price,id}))
 const tankLimit=6
 const fitsTank=(tank,id)=>Number.isInteger(id)&&!!species[id]?.latin&&sites[tank].ids.includes(id)
@@ -121,9 +139,63 @@ function retrieveTank(s,tank,id){
   residents.splice(slot,1)
   return true
 }
+// Food is packed separately from catches. Only the worn keepsake applies.
+const meals=[
+  ['花蛤汤面',24,16],['炭烤鱼串',30,20],['鲜虾蒸饺',36,24],['菠萝炒饭',40,26],
+  ['渔家浓汤',48,30],['面包蛤蜊汤',54,34],['蒜香虾饭',60,38],
+  ['香煎海鱼',55],['盐焗鲜虾',50],['海鲜炖锅',100]
+].map(([name,energy,price],id)=>({name,energy,price,id}))
+const souvenirs=['贝壳风铃','灯塔模型','帆船木雕','珊瑚摆件','瓶中船','海獭陶偶','海岛小吉他']
+const charms=[
+  ['寻迹镜',80,'有生物或珍藏的地方会闪金光'],
+  ['贝纹盾',130,'免受生物攻击造成的额外伤害'],
+  ['静步羽',180,'生物不会受惊逃跑，翻石后也会停留'],
+  ['轻羽靴',240,'捕捉和投笼的体力消耗减半'],
+  ['领航罗盘',310,'捕获率提高 15 个百分点，仍需合适工具'],
+  ['潮汐计时器',275,'新投放的地笼只需等 1 小时'],
+  ['流光珠',325,'出售收获的单价提高 20%，向下取整']
+].map(([name,price,note],id)=>({name,price,note,id}))
+const wearing=(s,id)=>s.worn===id&&s.charms[id]
+const souvenirPrice=i=>45+i*15
+function localBuy(s,type,i){
+  if(i!==s.site||!sites[i])return false
+  const price=type==='meal'?meals[i].price:type==='souvenir'?souvenirPrice(i):type==='charm'?charms[i].price:null
+  if(price==null||s.gold<price)return false
+  if(type==='meal')s.food[i]++
+  else{
+    const owned=type==='souvenir'?s.souvenirs:s.charms
+    if(owned[i])return false
+    owned[i]=true
+  }
+  s.gold-=price
+  return true
+}
+function wear(s,i){
+  if(!s.charms[i])return false
+  s.worn=s.worn===i?null:i
+  return true
+}
+function eat(s,i){
+  if(!s.food[i]||!meals[i]||s.energy>=100)return 0
+  const gain=Math.min(100-s.energy,meals[i].energy)
+  s.food[i]--;s.energy+=gain
+  return gain
+}
+function cook(s,fish,shrimp){
+  const hasFish=fish!==null,hasShrimp=shrimp!==null
+  if(!hasFish&&!hasShrimp)return false
+  if(hasFish&&(!s.bag[fish]||species[fish]?.group!=='鱼类'))return false
+  if(hasShrimp&&(!s.bag[shrimp]||species[shrimp]?.group!=='虾类'))return false
+  const dish=hasFish?(hasShrimp?9:7):8
+  if(hasFish)s.bag[fish]--
+  if(hasShrimp)s.bag[shrimp]--
+  s.food[dish]++
+  return dish
+}
 function fresh(){
   const zero=()=>Array(species.length).fill(0)
-  return {version:4,tanks:aquariums.map(a=>a.price?null:[]),seed:Math.floor(Math.random()*4294967296),time:420,energy:100,gold:120,lv:[1,1,1,0,1,0,1],bag:zero(),found:zero(),show:zero(),site:0,tool:1,
+  return {version:5,food:meals.map(()=>0),souvenirs:sites.map(()=>false),charms:sites.map(()=>false),worn:null,
+    tanks:aquariums.map(a=>a.price?null:[]),seed:Math.floor(Math.random()*4294967296),time:420,energy:100,gold:120,lv:[1,1,1,0,1,0,1],bag:zero(),found:zero(),show:zero(),site:0,tool:1,
     visits:[0],patches:{},trap:null,night:0,sales:0,caged:0,sound:true}
 }
 function restore(data){
@@ -133,6 +205,9 @@ function restore(data){
   for(const field of ['bag','show','found']){
     saved[field]=state[field].map((_,i)=>data[field]?.[i]||0)
   }
+  for(const key of ['souvenirs','charms'])saved[key]=sites.map((_,i)=>data[key]?.[i]===true)
+  saved.food=meals.map((_,i)=>Number.isSafeInteger(data.food?.[i])&&data.food[i]>0?data.food[i]:0)
+  if(!Number.isInteger(saved.worn)||!saved.charms[saved.worn])saved.worn=null
   saved.tanks=state.tanks.map((initial,tank)=>{
     const list=data.tanks?.[tank]
     return Array.isArray(list)?list.filter(id=>fitsTank(tank,id)).slice(0,tankLimit):initial
@@ -148,15 +223,18 @@ const medals=[
   ['初次赶海','收获第一件物品',s=>count(s.found)],
   ['潮汐猎手','从地笼收获虾蟹',s=>s.caged],
   ['星光下的海','在夜里收获 5 件物品',s=>s.night>=5],
-  ['四海为家','走遍全部 5 处海域',s=>s.visits.length===5],
+  ['四海为家','到访 5 处海域',s=>s.visits.length>=5],
   ['小小博物馆','陈列 5 种不同的标本或珍藏',s=>s.show.filter(Boolean).length>=5],
   ['渔市常客','累计卖出 1,000 金币',s=>s.sales>=1000],
   ['寻宝专家','找到 3 种珍藏',s=>[3,11,15].every(id=>s.found[id])],
   ['珊瑚花园','找到星砂礁的全部 12 种生物',s=>sites[3].ids.every(i=>!species[i].latin||s.found[i])],
   ['追潮人','收获一种限定时段的生物',s=>Object.keys(windows).some(i=>s.found[i])],
   ['暗夜双星','记录虎斑宝贝和豆点裸胸鳝',s=>s.found[39]&&s.found[44]],
-  ['海洋博物学家','记录全部 46 种生物',s=>species.every(a=>!a.latin||s.found[a.id])],
-  ['海边饲养员','在五种水族箱里各放养至少一只生物',s=>s.tanks.every(t=>t?.length)]
+  ['海洋博物学家','记录 46 种生物',s=>species.filter(a=>a.latin&&s.found[a.id]).length>=46],
+  ['海边饲养员','在五种水族箱里各放养至少一只生物',s=>s.tanks.filter(t=>t?.length).length>=5],
+  ['七海足迹','到访全部 7 处海域',s=>s.visits.length===sites.length],
+  ['环球收藏家','集齐 7 件地方纪念品',s=>s.souvenirs.every(Boolean)],
+  ['远洋图鉴','记录全部 62 种生物',s=>species.every(a=>!a.latin||s.found[a.id])]
 ]
 function inWindow(s,id){
   return windows[id]==null||Math.floor(s.time%1440/180)*3===windows[id]
@@ -202,6 +280,7 @@ function landscapeSeed(s){
 // Substrates are ordered from open water towards the back of the beach.
 // Multiple species can use a bed, and most beds don't have a resident.
 const substrates={
+  canopy:[49,51],tangle:[54,51],boulder:[50,53,56],crevice:[52,55],basalt:[59,62,64],bloom:[57,58,61],haven:[60,63],
   ripple:[18,8,12],grass:[19,20],hole:[0],slit:[1],trail:[16],shell:[17],ghost:[48],
   kelp:[25,23],pool:[24],rock:[4,26],ledge:[22],mussel:[2],whelk:[21],
   roots:[6,9],log:[27],pencil:[28,30,29],crab:[5],oyster:[31],
@@ -213,7 +292,9 @@ const shores=[
   ['ripple pool kelp pool','rock rock rock ledge rock mussel whelk rock rock kelp ledge rock rock whelk mussel rock rock shine'],
   ['roots roots log roots','pencil pencil crab oyster roots pencil crab log oyster pencil roots pencil crab shine'],
   ['', 'table table anemone branch branch fan fan grotto grotto clean clean conch conch anemone table branch grotto fan anemone shine'],
-  ['', 'wreck grotto fan barbel flat grotto flat fan wreck barbel grotto flat fan flat barbel grotto flat shine']
+  ['', 'wreck grotto fan barbel flat grotto flat fan wreck barbel grotto flat fan flat barbel grotto flat shine'],
+  ['', 'canopy tangle canopy boulder crevice tangle canopy crevice boulder canopy tangle boulder tangle crevice boulder canopy crevice tangle shine'],
+  ['', 'basalt bloom bloom haven basalt bloom haven basalt basalt haven bloom basalt haven bloom basalt bloom haven basalt shine']
 ]
 const landing=site=>site===0?{x:43,y:44}:{x:49,y:55}
 const dailyLayouts=new Map()
@@ -304,7 +385,7 @@ function populate(s){
       occupy(shuffle(dry.length?dry:options)[0],id)
     }
     if(!zone&&s.site===0&&s.time<540)occupy(rows[4],0)
-    const anchors=[[8,48,1,16,17],[4,22,21,2,12],[9,29,31,night?6:5],[10,32,34,41,36],[7,42,45]][s.site]
+    const anchors=[[8,48,1,16,17],[4,22,21,2,12],[9,29,31,night?6:5],[10,32,34,41,36],[7,42,45],[49,54,51,52],[58,59,64,night?62:57]][s.site]
     for(const i of anchors)if(!zone||Math.random()<.78)settle(i)
     const options=site.ids.filter(i=>species[i].latin&&windows[i]==null&&weight(i,night)&&!rows.some(p=>p.id===i))
     for(const id of shuffle(options)){
@@ -349,7 +430,7 @@ function travel(s,i){
   if(s.site===i||s.gold<a.fare||s.lv[5]<a.dive)return false
   s.gold-=a.fare;s.site=i
   if(!s.visits.includes(i))s.visits.push(i)
-  advance(s,[10,20,30,40,50][i])
+  advance(s,[10,20,30,40,50,100,150][i])
   return true
 }
 function keep(s,id){
@@ -357,17 +438,21 @@ function keep(s,id){
   s.bag[id]++;s.found[id]++;if(dark(s.time))s.night++
   return true
 }
+const sellPrice=(s,a)=>wearing(s,6)?Math.floor(a.price*1.2):a.price
 function sell(s,id,qty){
   if(!Number.isInteger(qty)||qty<=0||qty>s.bag[id])return
   s.bag[id]-=qty
-  const gold=qty*species[id].price
+  const gold=qty*sellPrice(s,species[id])
   s.gold+=gold;s.sales+=gold
 }
-function cost(s){return 4+Math.max(0,sites[s.site].dive*2-(s.lv[5]===3?2:0))}
+const effort=s=>wearing(s,3)?.5:1
+const trapCost=s=>3*effort(s)
+const trapMinutes=s=>wearing(s,5)?60:120
+function cost(s){return effort(s)*(4+Math.max(0,sites[s.site].dive*2-(s.lv[5]===3?2:0)))}
 function chance(s,a){
   if(s.lv[a.tool]<a.need)return 0
   if(!a.latin||!s.found[0]&&a.id===0)return 100
-  return Math.min(98,Math.round(91-Math.min(66,a.price*.30)+(s.lv[a.tool]-1)*13+(dark(s.time)&&a.habit==='夜间'?6:0)))
+  return Math.min(wearing(s,4)?100:98,Math.round(91+(wearing(s,4)?15:0)-Math.min(66,a.price*.30)+(s.lv[a.tool]-1)*13+(dark(s.time)&&a.habit==='夜间'?6:0)))
 }
 function attempt(s,p,skill=0){
   if(p.id==null)return
@@ -378,7 +463,7 @@ function attempt(s,p,skill=0){
     return {reveal:true}
   }
   const won=Math.random()*100<Math.min(100,odds+skill)
-  const damage=a.hurt&&Math.random()<(won?.16:.6)?Math.ceil(a.hurt/s.lv[0]):0
+  const damage=!wearing(s,1)&&a.hurt&&Math.random()<(won?.16:.6)?Math.ceil(a.hurt/s.lv[0]):0
   p.gone=true
   s.energy=Math.max(0,s.energy-cost(s)-damage)
   if(won)keep(s,p.id)
@@ -386,11 +471,11 @@ function attempt(s,p,skill=0){
   return {won,damage}
 }
 function drop(s,x=49,y=55){
-  if(s.trap||s.energy<3)return false
+  if(s.trap||s.energy<trapCost(s))return false
   const pool=sites[s.site].ids.filter(i=>['虾类','蟹类'].includes(species[i].group)&&![5,28,36,48].includes(i)&&windows[i]==null&&species[i].need<=s.lv[4])
   if(!pool.length)return false
-  s.trap={site:s.site,x,y,ready:s.time+120,loot:Array.from({length:s.lv[4]+1},()=>roll(pool,dark(s.time+60)))}
-  s.energy-=3;advance(s,10);return true
+  s.trap={site:s.site,x,y,ready:s.time+trapMinutes(s),loot:Array.from({length:s.lv[4]+1},()=>roll(pool,dark(s.time+trapMinutes(s)/2)))}
+  s.energy-=trapCost(s);advance(s,10);return true
 }
 function haul(s){
   const t=s.trap, caught=[]

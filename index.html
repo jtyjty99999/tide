@@ -10,7 +10,52 @@
 <link rel="stylesheet" href="mobile/mobile.css">
 </head>
 <body>
-<noscript>请用支持 JavaScript 的浏览器打开《潮间日记》。聊天软件的文件预览可能无法运行游戏。</noscript>
+<noscript><style>#launch{display:none}</style>请用支持 JavaScript 的浏览器打开《潮间日记》。聊天软件的文件预览可能无法运行游戏。</noscript>
+<style>
+#launch{position:fixed;inset:0;z-index:1000;--boat:min(74vw,350px,65vh);--horizon:calc(50% + var(--boat)*.125 + clamp(27px,6vmin,46px)*.75 - 24px);background:linear-gradient(#78d6ed,#fff4c4 var(--horizon),#287e99 var(--horizon),#61d6d3 calc(var(--horizon) + 10px),#127698);display:grid;place-content:center;text-align:center;color:#143d56;font-family:"PingFang SC",sans-serif;transition:opacity .25s}
+#launch .introArt{display:block;width:var(--boat);margin:auto;overflow:visible}
+#launch .skiff{animation:sail 2.6s ease-in-out infinite;transform-origin:124px 86px}
+@keyframes sail{50%{transform:translate(1px,-3px) rotate(2deg)}}
+#launch h1{margin:0 0 12px;font-size:clamp(27px,6vmin,46px);letter-spacing:.15em;color:#17455d;text-shadow:0 3px #fff9d8}
+#launch .gauge{margin-top:15px;background:#196787;border-radius:15px;overflow:hidden;border:3px solid #18435a;box-shadow:0 3px #062e5044}
+#launch i{display:block;width:0;height:12px;background:#ffcc62;box-shadow:inset 0 3px #ffefab;transition:width .18s}
+#launch small{margin:10px auto;color:white;font-size:14px;font-weight:bold;letter-spacing:.06em;text-shadow:0 1px 3px #17435e,0 1px 1px #17435e}
+</style>
+<div id="launch" role="status" aria-live="polite">
+<h1>潮间日记</h1>
+<svg class="introArt" viewBox="0 0 240 112" shape-rendering="crispEdges" aria-hidden="true">
+<path fill="#ffce71" d="M153 33h10v-7h23v7h9v10h6v23h-6v8h-40v-8h-7V43h5z"/>
+<path fill="#fffdf0" d="M2 24h10v-7h12V8h24v7h12v9h12v6H2zm177 13h10v-7h12v-8h16v10h13v11h-51z"/>
+<path fill="#78a89d" d="M0 82h13V70h14v-6h21v7h24v10h11v8H0zm156-2h18v-7h23V63h23v7h20v18h-84z"/>
+<path fill="#287e99" d="M0 86h240v22H0z"/>
+<path fill="#61d6d3" d="M0 92h240v20H0z"/>
+<g class="skiff" stroke="#243b46" stroke-width="2" stroke-linejoin="round">
+<path fill="#743d28" d="M119 12h3v67h-3z"/>
+<path fill="#f05e44" d="M119 13v11l-25-5z"/>
+<path fill="#fff8d7" d="M116 30v39H79zM126 23v47h35z"/>
+<path fill="#fa6641" d="M71 76h99l-13 15H83z"/>
+<path fill="#f9b840" d="M71 76h99v5H71z"/>
+</g><path stroke="#fff5ca" stroke-width="3" d="M10 99h20m14 7h23m103-8h29m14 8h14M84 94h70M68 90h12m76 2h14"/>
+</svg>
+<div class="gauge"><i id="loadFill"></i></div><small id="loadLine">正在准备出海…</small>
+</div>
+<script>
+const boot={
+  progress(n,label){
+    if(!document.getElementById('launch'))return
+    document.getElementById('loadFill').style.width=n+'%'
+    document.getElementById('loadLine').textContent=label+'　'+n+'%'
+  },
+  finish(){
+    const cover=document.getElementById('launch')
+    cover.style.opacity='0'
+    cover.style.pointerEvents='none'
+    setTimeout(()=>cover.remove(),300)
+  }
+}
+boot.progress(2,'正在整理行囊')
+</script>
+<!-- portable-images -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <filter id="terrain-alpha"><feComponentTransfer><feFuncA type="linear" slope="15" intercept="-12.55"/></feComponentTransfer></filter>
 </defs></svg>
@@ -38,7 +83,9 @@
   <div id="messages" role="status" aria-live="polite"></div>
   <div id="cover" hidden><section id="panel" class="panel" role="dialog" aria-modal="true" aria-labelledby="heading"></section></div>
 </main>
-<template id="releaseNotes" data-version="v1.5.0">
+<template id="releaseNotes" data-version="v1.6.0">
+<section><h3><b>v1.6.0</b>远洋小铺</h3><time>2026-12-24</time>
+<ul><li>新增加州巨藻湾和夏威夷熔岩角，带来 16 种生物和两种水族箱。上午在藻林找红鲍，下午到火山礁找油彩蜡膜虾。</li><li>七处海域都有当地小铺。进「市场 → 当地特产」买特色料理、纪念品和随身道具。纪念品会自动送进家里的展柜。</li><li>点头像或「背包 → 随身道具」佩戴一件道具。寻迹镜能照亮有收获的地方，静步羽能让动物不受惊，贝纹盾能防伤，轻羽靴能省一半体力。</li><li>在小屋厨房选一条鱼、一只虾，或各选一只做海鲜炖锅。买来和做好的料理都在「背包 → 料理」里，随时能吃。</li><li>出海前能看到资源加载进度。修正手机切换场景时画面偶尔偏出屏幕的问题。</li></ul></section>
 <section><h3><b>v1.5.0</b>海边有个家</h3><time>2026-12-23</time>
 <ul><li>小屋变成了能走动的海景木屋。点地板走动，手机上左右滑动看房间。点门就能回到刚才赶海的地方。</li><li>标本和珍藏会摆进展柜，工具挂上墙。点工具架换装备，点床休息到第二天。</li><li>入住就送沙滩缸，还能购买礁石潮池缸、热带红树林缸、珊瑚礁缸和深海缸。每缸可放养对应海域的 6 只生物，随时可取回背包。</li><li>点缸看特写，切到全屏观赏可以点生物认名字。五个缸都有住客时，解锁「海边饲养员」成就。</li></ul></section>
 <section><h3><b>v1.4.0</b>踏浪入海</h3><time>2026-12-23</time>
@@ -54,6 +101,6 @@
 <section><h3><b>v1.0.0</b>第一次出海</h3><time>2026-12-23</time>
 <ul><li>从月牙湾出发，探索沙滩、礁石、红树林、珊瑚礁和深水区。可以手动赶海、自动采集，也可以下地笼。</li><li>去市场卖收获、升级装备，回小屋休息或陈列标本。解锁图鉴、珍藏和成就。</li></ul></section>
 </template>
-<script src="world.js"></script><script src="graphics.js"></script><script src="motion.js"></script><script src="wildlife.js"></script><script src="camera.js"></script><script src="house.js"></script><script src="game.js"></script>
+<script src="world.js"></script><script src="graphics.js"></script><script src="motion.js"></script><script src="wildlife.js"></script><script src="camera.js"></script><script src="house.js"></script><script src="supplies.js"></script><script src="game.js"></script>
 </body>
 </html>

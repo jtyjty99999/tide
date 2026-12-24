@@ -1,7 +1,7 @@
 'use strict'
 // The cottage has its own camera and floor coordinates. The beach stays paused.
 const roomState={x:50,y:64,walk:0,rig:null}
-const tankOrder=[2,1,0,3,4]
+const tankOrder=[5,2,1,0,3,4,6]
 function centerRoom(x){
   const box=el('interior')
   box.scrollLeft=el('room').offsetWidth*x/100-box.clientWidth/2
@@ -37,8 +37,8 @@ function aquariumArt(tank){
   const list=s.tanks[tank]||[]
   const kinds=list.map(id=>{
     if([27,30].includes(id))return 'skipper'
-    if([10,44,46].includes(id))return 'crawler'
-    if([16,21,22,29,39,41].includes(id))return 'snail'
+    if([10,44,46,53,55,62].includes(id))return 'crawler'
+    if([16,21,22,29,39,41,56,64].includes(id))return 'snail'
     return {鱼类:'swimmer',蟹类:'crawler',虾类:'prawn',贝类:'bivalve'}[species[id].group]
   })
   const floor=k=>!['swimmer','prawn'].includes(k)
@@ -59,9 +59,11 @@ function aquariumArt(tank){
 
 function paintRoom(){
   const specimens=species.filter(a=>s.show[a.id])
+  const mementos=s.souvenirs.flatMap((yes,id)=>yes?[provision(10+id,50)]:[])
   const gear=tools.filter(t=>s.lv[t.id])
   const furniture=btn('leave','<b>出门</b>','door')+
-    btn('cabinet','<span>'+specimens.slice(0,8).map(a=>animal(a.id,56)).join('')+'</span><b>标本柜 · '+specimens.length+'</b>','cupboard')+
+    btn('cabinet','<span>'+mementos.concat(specimens.map(a=>animal(a.id,56))).slice(0,8).join('')+'</span><b>标本柜 · '+(specimens.length+mementos.length)+'</b>','cupboard')+
+    btn('kitchen',provision(24,90)+'<b>厨房</b>','kitchenette')+
     btn('rack','<span>'+gear.map(a=>sprite(a.id,48)).join('')+'</span><b>工具架</b>','pegboard')+
     btn('bed','<b>休息</b>','quilt')
   const tanks=tankOrder.map(i=>{
@@ -75,7 +77,7 @@ function paintRoom(){
   el('homeBar').innerHTML=btn('leave','‹ 回海边','action')+
     '<span class="houseTitle panel">海边小屋 <small>第 '+day(s.time)+' 天</small></span>'+
     '<span class="houseStats panel">'+icon('heart',18)+s.energy+money(s.gold)+'</span>'+
-    '<div class="houseDock">'+[['cabinet','标本柜'],['tank:0','水族箱'],['rack','工具架'],['bed','休息']].map(([act,name])=>btn(act,name,'panel')).join('')+'</div>'
+    '<div class="houseDock">'+[['cabinet','标本柜'],['tank:0','水族箱'],['kitchen','厨房'],['rack','工具架'],['bed','休息']].map(([act,name])=>btn(act,name,'panel')).join('')+'</div>'
 }
 function showHouse(){
   const first=el('house').hidden
@@ -105,7 +107,7 @@ function tankView(){
   const i=selected,a=aquariums[i],list=s.tanks[i]
   const ready=owned().filter(v=>fitsTank(i,v.id))
   const pos=tankOrder.indexOf(i)
-  const swap=(delta,arrow,title)=>btn('tank:'+tankOrder[(pos+delta+5)%5],arrow,'mini',title)
+  const swap=(delta,arrow,title)=>btn('tank:'+tankOrder[(pos+delta+tankOrder.length)%tankOrder.length],arrow,'mini',title)
   const status=list?list.length+' / '+tankLimit:'待解锁'
   let html=`<div class="tankView"><div class="tankNav">${swap(-1,'‹','上一缸')}<h3>${a.name}<small>${sites[i].name} · ${status}</small></h3>${swap(1,'›','下一缸')}</div>
     <div class="closeup">${aquariumArt(i)}${list?btn('observe','全屏观赏','zoomTank'):''}</div>`

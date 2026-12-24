@@ -85,14 +85,15 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/world.js','utf8')+`
     advance(s,1440-s.time%1440+420);s.energy=100
   }
   assert.ok(buy(s,5)&&buy(s,5)&&buy(s,3)&&buy(s,3)&&buy(s,2)&&buy(s,0))
-  assert.equal(species.length,49)
+  assert.equal(species.length,65)
   assert.equal(new Set(tiers.flat()).size,species.length)
   const all=sites.flatMap(site=>site.ids.filter(i=>species[i].latin))
-  assert.equal(new Set(all).size,46)
-  assert.equal(all.length,46)
+  assert.equal(new Set(all).size,62)
+  assert.equal(all.length,62)
   s.lv.fill(3)
+  s.gold+=500
   const seen=new Set()
-  for(let site=0;site<5;site++){
+  for(let site=0;site<sites.length;site++){
     if(site)assert.ok(travel(s,site))
     for(let k=0;k<40;k++){
       for(const p of patch(s)){
@@ -111,7 +112,7 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/world.js','utf8')+`
       advance(s,180)
     }
   }
-  assert.equal(seen.size,49)
+  assert.equal(seen.size,65)
   for(const [id,start] of Object.entries(windows)){
     s=fresh();s.site=sites.find(v=>v.ids.includes(+id)).id;s.time=start*60
     s.lv.fill(3)
@@ -151,7 +152,7 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/world.js','utf8')+`
   old.bag=old.bag.slice(0,16);old.bag[5]=2;old.show[9]=1;old.patches={0:[{}]}
   const restored=restore(old)
   assert.equal(restored.bag[5],2);assert.equal(restored.show[9],1)
-  assert.equal(restored.bag.length,49);assert.equal(patch(restored)[4].id,0)
+  assert.equal(restored.bag.length,65);assert.equal(patch(restored)[4].id,0)
   // Existing scrolling saves acquire a free beach tank without regenerating the coast.
   const legacy=fresh()
   legacy.version=3
@@ -161,7 +162,7 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/world.js','utf8')+`
   const home=restore(JSON.parse(JSON.stringify(legacy)))
   assert.ok(patch(home)[4].gone)
   assert.equal(home.trap.x,63)
-  assert.deepEqual(home.tanks,[[],null,null,null,null])
+  assert.deepEqual(home.tanks,[[],null,null,null,null,null,null])
   assert.equal(buyTank(home,0),false)
   assert.equal(buyTank(home,4),false)
   assert.equal(home.gold,120)
@@ -169,7 +170,7 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/world.js','utf8')+`
   home.bag[3]=1;home.bag[4]=1
   for(const [tank,id] of [[0,3],[1,4],[0,4]])assert.equal(stockTank(home,tank,id),false)
   assert.equal(count(home.bag),2)
-  home.gold=1600
+  home.gold=2600
   for(const a of aquariums.slice(1)){
     const gold=home.gold
     assert.ok(buyTank(home,a.id))
@@ -196,8 +197,69 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/world.js','utf8')+`
   const loaded=restore(JSON.parse(JSON.stringify(home)))
   assert.deepEqual(loaded.tanks,home.tanks)
   assert.equal(loaded.gold,home.gold)
-  console.log('OK: five tank habitats, all species, prices, storage limits and v3 migration')
-  console.log('OK: manual catch, reveal, energy, sale, gear, diving, traps, capacity, tide, night, progression, all 49 records, limited species and migration')
+  const shop=fresh()
+  shop.gold=10000
+  assert.equal(localBuy(shop,'meal',1),false)
+  assert.equal(wear(shop,0),false)
+  for(const {id} of sites){
+    shop.site=id
+    assert.ok(localBuy(shop,'meal',id))
+    for(const type of ['charm','souvenir']){
+      assert.ok(localBuy(shop,type,id))
+      const balance=shop.gold
+      assert.equal(localBuy(shop,type,id),false)
+      assert.equal(shop.gold,balance)
+    }
+    assert.ok(wear(shop,id))
+    assert.equal(charms.filter(a=>wearing(shop,a.id)).length,1)
+  }
+  assert.equal(eat(shop,0),0)
+  shop.energy=91;assert.equal(eat(shop,0),9)
+  assert.equal(shop.food[0],0)
+  shop.bag[8]=2;shop.bag[12]=2
+  assert.equal(cook(shop,8,null),false)
+  assert.equal(cook(shop,12,9),false)
+  assert.equal(cook(shop,12,null),7)
+  assert.equal(cook(shop,null,8),8)
+  assert.equal(cook(shop,12,8),9)
+  assert.equal(count(shop.bag),0)
+  assert.equal(cook(shop,12,8),false)
+  assert.equal(sellPrice(shop,species[0]),21)
+  shop.site=0
+  wear(shop,3);assert.equal(cost(shop),2);assert.equal(trapCost(shop),1.5)
+  wear(shop,4);assert.equal(cost(shop),4);assert.equal(sellPrice(shop,species[0]),18)
+  assert.equal(chance(shop,species[1]),chance(fresh(),species[1])+15)
+  wear(shop,5)
+  const start=shop.time
+  assert.ok(drop(shop));assert.equal(shop.trap.ready,start+60)
+  const again=restore(JSON.parse(JSON.stringify(shop)))
+  assert.deepEqual(again.food,shop.food)
+  assert.deepEqual(again.souvenirs,shop.souvenirs)
+  assert.ok(wearing(again,5))
+  shop.gold=0;assert.equal(localBuy(shop,'meal',0),false)
+  const protectedTrip=fresh()
+  protectedTrip.site=1;protectedTrip.tool=0
+  const rock=patch(protectedTrip).find(p=>p.id===4)
+  protectedTrip.charms[1]=true
+  const random=Math.random
+  try{
+    Math.random=()=>0
+    rock.opened=true;wear(protectedTrip,1)
+    assert.equal(attempt(protectedTrip,rock).damage,0)
+    rock.gone=false;wear(protectedTrip,1)
+    assert.ok(attempt(protectedTrip,rock).damage>0)
+  }finally{Math.random=random}
+  const oldHouse=JSON.parse(JSON.stringify(home))
+  oldHouse.version=4;oldHouse.tanks.length=5;oldHouse.show[3]=1
+  for(const field of ['food','charms','souvenirs','worn'])delete oldHouse[field]
+  const migrated=restore(oldHouse)
+  assert.equal(migrated.show[3],1)
+  assert.equal(migrated.tanks.length,7)
+  assert.equal(migrated.tanks[0].length,6)
+  assert.equal(count(migrated.food),0);assert.equal(migrated.worn,null)
+  console.log('OK: seven local shops, food and cooking, exclusivity, sale, costs and trap clock')
+  console.log('OK: seven tank habitats, all species, prices, storage limits and v3 migration')
+  console.log('OK: manual catch, reveal, energy, sale, gear, diving, traps, capacity, tide, night, progression, all 65 records, limited species and migration')
 }
 `,{assert,console})
 
@@ -259,6 +321,12 @@ vm.runInNewContext(['world','graphics','wildlife'].map(name=>fs.readFileSync(__d
     assert.equal(a.mode,'peek')
     assert.ok(!a.runner.hidden)
   }
+  s.charms[2]=true;wear(s,2)
+  const calm=actor(4);calm.p.opened=true;busy=true
+  flee(calm);updateAnimal(calm,6000)
+  assert.equal(calm.mode,'peek')
+  assert.ok(calm.p.opened)
+  const swimmer=actor(18);updateAnimal(swimmer,50);assert.equal(swimmer.mode,'roam')
   console.log('OK: rock crab escape, proximity, hiding, return after standing still')
 `,{assert,console,matchMedia:()=>({matches:false}),document:{getElementById:()=>({clientWidth:400,clientHeight:600,offsetWidth:80})}})
 

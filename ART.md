@@ -105,3 +105,28 @@ BOTTOM LEFT: tropical coral reef turquoise open blue water, elaborate pink orang
 BOTTOM CENTER: mysterious deep navy blue open water with subtle shafts of blue light, midnight blue boulders, a sunken broken ship on the far right, a few glowing sea fans, indigo sand.
 BOTTOM RIGHT: deep blue underwater cavern with a rocky arch.
 NO animals of any kind. Make sure grid is perfectly regular.
+
+## assets/pacific.png
+
+Pixel art atlas, square canvas made of exactly FOUR separate square environment paintings in a precise 2x2 grid with no borders, no spaces or lettering. Original premium cozy 16-bit Japanese RPG pixel art with luminous colors and crisp visible square pixel clusters, dark outlines, bright soft dappling underwater caustics. No animals, people, type, UI or logos. TOP row is two empty playable seabed terrains for a top-down RPG, viewing steeply DOWN at the ground, no horizon or water surface. Open gentle textures in middle 80 percent, small features only at edges, no gigantic items.
+TOP LEFT: A fully underwater cool forest-green California kelp forest, dappled jade green and teal light shimmering in wavy bands on pale green sandy floor, a few tiny smooth boulders with floating golden brown giant kelp fronds and little air bladders at outer edges, clear empty center.
+TOP RIGHT: A brilliant Hawaiian underwater turquoise-blue lagoon, with sparkling shafts and caustics on lavender-blue volcanic sand, sculptural charcoal-black basalt lava rocks with little yellow and magenta cauliflower corals around the far outer edges only. Broad open center.
+BOTTOM ROW instead contains TWO square FRONT views into beautiful natural aquariums, no glass, no frame, no creatures; open luminous water 80% in middle, low flat sand substrate along bottom, gentle sunlight entering from the very top edge. BOTTOM LEFT: California green kelp aquarium, kelp leaves rising on both edges, small smooth blue grey rocks at bottom corners. BOTTOM RIGHT: Tropical Hawaiian lava aquarium, clear sky blue water above sand, black lava cave in lower right, a couple of beautiful golden corals in left corner. No empty gutter. Grid boundaries exactly at center of entire image.
+
+## assets/oceanlife.png
+
+A SQUARE 4-column by 4-row professional transparent sprite atlas of EXACTLY 16 separate sea animals for a cozy pixel-art RPG field guide. Each of the 16 identical square cells contains one complete isolated animal centered, occupying 75 percent of the cell, abundant padding. Entirely TRANSPARENT background. No labels, dividers, shadows, tiles or water. True 32-bit pixel art sprites with crisp chunky stair step dark brown outlines, vibrant bright colors, natural field-guide anatomy. All fish facing LEFT in side view. Respect exact order:
+Row 1: olive California kelp bass with large cream checkerboard patches; a male California sheephead fish with black head and tail red middle and white chin; kelp rockfish mottled reddish brown with spiny dorsal fin; black and yellow rockfish black with bright golden blotches.
+Row 2: cabezon mottled olive sculpin with big broad head and frilly fins; top view of a kelp crab with shield-shaped dark olive shell, long thin legs; top view of California spiny lobster brick red with long antennae without claws; single oval brick red abalone shell with line of holes.
+Row 3: bright solid lemon yellow tang; yellow raccoon butterflyfish with black bandit eye mask and white head stripe; beige reef triggerfish with bold black diagonal marking blue lips and yellow wedge near tail; thin Hawaiian cleaner wrasse with black longitudinal stripe, yellow front, purple tail.
+Row 4: longnose butterflyfish yellow body with a very long white beak and black forehead; top view of a dark brown Hawaiian spiny lobster with speckled cream shell and two long antennae, no claws; white harlequin shrimp with purple-pink spots and large flattened petal claws; single glossy dark brown snakehead cowry shell with tiny ivory dots and pale ends. Four in each row, no additional objects.
+
+## assets/provisions.png
+
+Square game inventory sprite atlas, exactly FIVE columns and FIVE rows, 25 independent isolated icons on TRANSPARENT background. Cozy 16-bit pixel art with clean chunky square pixels, dark brown outlines, jewel colors, bright highlights, consistent scale. Each item centered in its own equal square grid cell occupying only 72% leaving ample blank margin. No labels, no lines, NO shadows or UI cards. FOLLOW THIS ORDER:
+Row 1, five regional meals: steaming white bowl of clam noodles; wooden skewer of grilled fish; bamboo steamer of pink shrimp dumplings; yellow pineapple boat full of fried rice; navy ceramic bowl of seafood soup.
+Row 2, five dishes: clam chowder inside a round loaf of bread; garlic shrimp over rice with lemon; grilled whole fish on green plate; bright red cooked prawns on white plate; orange pot of seafood stew with fish and prawns.
+Row 3: a delicate shell wind chime; a miniature red and white lighthouse; a miniature wooden sailboat; branching pink coral sculpture on base; little glass bottle holding a ship.
+Row 4: playful brown sea otter figurine; small dark wooden ukulele; magical gold magnifying glass with star on lens; dark steel shield with blue enamel seashell on it; green feather pendant.
+Row 5: pair of winged yellow boots; fishing compass in a gold case; round orange timer; glowing pink pearl in open shell; a charming little miniature kitchen range with steaming soup pot, wooden cutting board, and spoons like a little furniture sprite.
+Precise alignment on 5 by 5 square grid, no objects touching, 25 items total.

@@ -56,7 +56,7 @@ function hud(){
   const nav=[['map','地图',7],['market','市场',9],['home','小屋',8],['book','图鉴',10],['medal','成就',11]]
   el('hud').innerHTML=`
     <div class="stats panel">
-      <div class="face"></div>
+      ${btn('bag:charms',s.worn===null?'':provision(17+s.worn,27),'face','随身道具')}
       <div class="readout">
         <div class="health">${icon('heart',24)}<div class="meter"><i style="width:${s.energy}%"></i><strong>${s.energy} / 100</strong></div></div>
         ${btn('market',money(s.gold)+'<b>＋</b>','balance','前往市场')}
@@ -92,7 +92,7 @@ function draw(){
     const v=p.variant
     const pos=`left:${p.x}%;top:${p.y}%;--offset:-${i*.47}s;--tilt:${v%23-11}deg;--flip:${v%5<2?-1:1};--width:${.83+(v%17)/50};--light:${.83+(v%19)/60}`
     if(wet(s,p))return `<span class="${cls} submerged" style="${pos}">${bedArt(p)}</span>`
-    const cue=live&&windows[p.id]!=null?'<i class="rare-cue"></i>':''
+    const cue=live&&wearing(s,0)?'<span class="locator">'+icon('star',28)+'</span>':live&&windows[p.id]!=null?'<i class="rare-cue"></i>':''
     return `<button aria-label="${text}" data-act="spot:${i}" class="${cls}" style="${pos}">
     ${live?roamingArt(p):bedArt(p)}${cue}<span class="tip">${hint?'点击挖沙':text}</span></button>`
   }).join('')+(s.trap?.site===s.site?btn('trap',sprite(4,65)+'<b class="bubbles"></b>','spot cage','查看地笼').replace('<button',`<button style="left:${s.trap.x}%;top:${s.trap.y}%"`):'')
@@ -177,7 +177,7 @@ function stop(){
 }
 function blocked(){
   if(!free(s))return '背包已满，去市场售卖或回小屋制作标本'
-  if(s.energy<cost(s))return '体力不足，回小屋休息一下吧'
+  if(s.energy<cost(s))return '体力不足，打开背包吃料理或回小屋休息'
 }
 // Stand on the near side, reach toward the substrate, then settle back.
 function examine(marker,done){
@@ -256,12 +256,12 @@ function gather(i,hit=false){
     if(!result)return
     if(result.reveal){
       sound('dig')
-      if(!auto){flee(actor);notify('快点一下正在横跑的'+a.name+'！')}
+      if(!auto){flee(actor);notify(wearing(s,2)?'它没有逃跑，点一下'+a.name:'快点一下正在横跑的'+a.name+'！')}
     }else{
       sound(result.won?'get':'fail')
       const scale=marker.getBoundingClientRect().width/marker.offsetWidth
       splash({id:p.id,x:x+(actor?.x||0)*scale*100/scene.clientWidth,y:y+(actor?.y||0)*scale*100/scene.clientHeight},result.won)
-      const msg=result.won?animal(p.id,36)+' '+a.name+badge(a)+(s.found[p.id]===1?' · 新图鉴':''):a.name+' 逃走了'
+      const msg=result.won?animal(p.id,36)+' '+a.name+badge(a)+(s.found[p.id]===1?' · 新图鉴':''):a.name+(wearing(s,2)?' 捕捉失败':' 逃走了')
       notify(msg+(result.damage?' · 受伤 −'+result.damage+' 体力':''))
     }
     draw()
@@ -304,7 +304,7 @@ function autoNext(){
   }
   gather(i)
 }
-const headings={map:'出海地图',market:'海港市场',cabinet:'标本与珍藏',bed:'休息',rack:'工具架',tank:'水族箱',book:'潮间图鉴',medal:'我的成就',bag:'我的背包',trap:'我的地笼',time:'潮汐时钟',help:'潮间日记',updates:'更新记录'}
+const headings={kitchen:'小屋厨房',map:'出海地图',market:'海港市场',cabinet:'标本与珍藏',bed:'休息',rack:'工具架',tank:'水族箱',book:'潮间图鉴',medal:'我的成就',bag:'我的背包',trap:'我的地笼',time:'潮汐时钟',help:'潮间日记',updates:'更新记录'}
 function closeMenu(){
   if(el('panel').classList.contains('watching'))return zoomTank(false)
   if(!el('house').hidden)return menu==='home'?leaveHouse():showHouse()
@@ -334,8 +334,8 @@ const sumSell=()=>owned().reduce((v,a)=>v+(a.latin?s.bag[a.id]*a.price:0),0)
 function inventory(mode){
   return (owned().length?owned().map(a=>{
     const i=a.id
-    return `<div class="row">${animal(i,54)}<div><b>${a.name} × ${s.bag[i]}</b><small>${badge(a)} ${a.group} · 单价 ${a.price} 金币</small></div>
-      ${mode==='home'?action('mount:'+i,s.show[i]?'已陈列':a.latin?'制成标本':'放入展柜',s.show[i]>0):mode==='sell'?action('sell:'+i,'卖一个')+action('all:'+i,'全卖 '+money(a.price*s.bag[i]),false,'gold'):action('detail:'+i,'查看图鉴')}</div>`
+    return `<div class="row">${animal(i,54)}<div><b>${a.name} × ${s.bag[i]}</b><small>${badge(a)} ${a.group} · 单价 ${sellPrice(s,a)} 金币</small></div>
+      ${mode==='home'?action('mount:'+i,s.show[i]?'已陈列':a.latin?'制成标本':'放入展柜',s.show[i]>0):mode==='sell'?action('sell:'+i,'卖一个')+action('all:'+i,'全卖 '+money(sellPrice(s,a)*s.bag[i]),false,'gold'):action('detail:'+i,'查看图鉴')}</div>`
   }).join(''):'<div class="empty">'+sprite(15,72)+'背包还是空的，去海边看看吧。</div>')
 }
 const pages={
@@ -348,14 +348,19 @@ const pages={
   },
   market(){
     if(!tab)tab='gear'
-    return tabs([['gear','装备商店'],['sell','售卖收获']])+(tab==='gear'?tools.map(a=>{
+    return tabs([['gear','装备商店'],['local','当地特产'],['sell','售卖收获']])+(tab==='local'?localShop():tab==='gear'?tools.map(a=>{
       const i=a.id,lv=s.lv[i],gold=price(s,i)
       return `<div id="gear${i}" class="row ${i===selected?'focus':''}">${sprite(i,48)}<div><b>${a.name}　${rank[lv]}</b><small>${a.desc}</small></div>
       ${action('buy:'+i,lv===3?'已满级':(lv?'升级 ':'购买 ')+money(gold),lv===3||s.gold<gold,'gold')}</div>`
     }).join(''):`<div class="summary">一键售卖会保留珍藏 ${action('sellBio','卖出全部生物 '+money(sumSell()),!sumSell())}</div>`+inventory('sell'))
   },
+  kitchen:kitchenView,
   bag(){
-    return `<div class="summary">已用 ${count(s.bag)} / ${cap(s)} 格 ${action('market:sell','去售卖')}${action('cabinet:make','做标本',false,'gold')}</div>`+inventory('bag')
+    if(!tab)tab='catch'
+    const strip=tabs([['catch','收获'],['food','料理 · '+count(s.food)],['charms','随身道具']])
+    if(tab==='food')return strip+foodView()
+    if(tab==='charms')return strip+charmView()
+    return strip+`<div class="summary">已用 ${count(s.bag)} / ${cap(s)} 格 ${action('market:sell','去售卖')}${action('cabinet:make','做标本',false,'gold')}</div>`+inventory('bag')
   },
   tank:tankView,
   rack:rackView,
@@ -364,9 +369,9 @@ const pages={
   },
   cabinet(){
     if(!tab)tab='shelf'
-    return tabs([['shelf','标本与珍藏 · '+count(s.show)],['make','制作与陈列']])+
+    return tabs([['shelf','标本与珍藏 · '+(count(s.show)+count(s.souvenirs))],['make','制作与陈列']])+
       (tab==='make'?'<p>每种可陈列一件，将消耗背包中的一件收获。</p>'+inventory('home'):
-      `<div class="shelf">${species.filter(a=>s.show[a.id]).map(a=>btn('detail:'+a.id,animal(a.id,70)+a.name,'display')).join('')}${btn('tab:make','＋<small>添加展品</small>','display new')}</div>`)
+      `<div class="shelf">${souvenirs.map((name,id)=>s.souvenirs[id]?'<div class="display souvenir">'+provision(10+id,60)+name+'<small>'+sites[id].name+'</small></div>':'').join('')}${species.filter(a=>s.show[a.id]).map(a=>btn('detail:'+a.id,animal(a.id,70)+a.name,'display')).join('')}${btn('tab:make','＋<small>添加展品</small>','display new')}</div>`)
   },
   book(){
     if(!tab)tab='全部'
@@ -392,7 +397,7 @@ const pages={
     <small>线索　${a.habit} · ${clues[a.sign]}</small><small>工具　${tools[a.tool].name} ${rank[a.need]} 级${site.dive?' · 潜具 '+rank[site.dive]:''}</small>
     ${limited?'<div class="window">'+windowLabel(selected)+'<br>'+tip+
       (eligible&&s.site===site.id&&!current?action('wait:'+wait,'等到出没'):'')+'</div>':''}
-    <small>基础成功率　${chance(s,a)}%　${money(a.price)}</small>
+    <small>基础成功率　${chance(s,a)}%　${money(sellPrice(s,a))}</small>
     <small>${seen?'累计收获 '+seen+' 件':'尚未收获'} ${a.hurt?' · 当心受伤':''}</small>${a.url?'<a href="'+a.url+'" target="_blank" rel="noopener noreferrer">查阅物种资料 ↗</a>':''}</article></div>`
   },
   medal(){
@@ -402,8 +407,8 @@ const pages={
   trap(){
     const t=s.trap
     return `<div class="empty">${sprite(4,90)}地笼 ${rank[s.lv[4]]} · ${sites[t?t.site:s.site].name}
-    <p>${t?(t.ready<=s.time?'可以收笼了，笼内还有 '+t.loot.length+' 件收获。':'还需等待 '+(t.ready-s.time)+' 分钟，可继续赶海或点时钟等待。'):'投放消耗 3 体力，2 小时后回到这里收笼。<br>本次可容纳 '+(s.lv[4]+1)+' 只虾蟹，种类由地点、时段和笼级决定。'}</p>
-    ${!t?action('drop',s.energy<3?'体力不足':'投放地笼',s.energy<3):t.site!==s.site?action('map','前往'+sites[t.site].name):t.ready>s.time?action('wait:'+(t.ready-s.time),'等到收笼'):action('haul',free(s)?'收取虾蟹':'背包已满',!free(s))}
+    <p>${t?(t.ready<=s.time?'可以收笼了，笼内还有 '+t.loot.length+' 件收获。':'还需等待 '+(t.ready-s.time)+' 分钟，可继续赶海或点时钟等待。'):'投放消耗 '+trapCost(s)+' 体力，'+trapMinutes(s)/60+' 小时后回到这里收笼。<br>本次可容纳 '+(s.lv[4]+1)+' 只虾蟹，种类由地点、时段和笼级决定。'}</p>
+    ${!t?action('drop',s.energy<trapCost(s)?'体力不足':'投放地笼',s.energy<trapCost(s)):t.site!==s.site?action('map','前往'+sites[t.site].name):t.ready>s.time?action('wait:'+(t.ready-s.time),'等到收笼'):action('haul',free(s)?'收取虾蟹':'背包已满',!free(s))}
     ${action('gear:4','查看地笼升级',false,'gold')}</div>`
   },
   time(){
@@ -419,9 +424,10 @@ const pages={
   help(){
     return `<div class="guide"><h3>海边的一天</h3>
       <p>点主界面上的版本号查看更新记录。当前版本 ${releaseVersion}。</p>
-      <p>拖动画面、滚轮或方向键可查看周围。点击空地走过去，点小地图回到角色。白框表示视野，红点是你，金点是地笼。<br>点击冒泡的双孔挖沙。同一片礁滩里只有少数石头下藏着蟹。留意缝边的细小动静，翻石后赶紧点横跑的蟹。空查用时 2 分钟，不扣体力。走动会惊动附近的鱼虾和沙蟹，站在洞边不动，等它们探头再点。</p><p>点桌珊瑚放下诱饵，点水草拨开叶片，观察藤壶旁的螺尖。图鉴里的「限定」列出 7 种只在特定时段、海域和装备等级下出现的生物。</p>
+      <p>拖动画面、滚轮或方向键可查看周围。点击空地走过去，点小地图回到角色。白框表示视野，红点是你，金点是地笼。<br>点击冒泡的双孔挖沙。同一片礁滩里只有少数石头下藏着蟹。留意缝边的细小动静，翻石后赶紧点横跑的蟹。空查用时 2 分钟，不扣体力。走动会惊动附近的鱼虾和沙蟹，站在洞边不动，等它们探头再点。</p><p>点桌珊瑚放下诱饵，点水草拨开叶片，观察藤壶旁的螺尖。图鉴里的「限定」列出 9 种只在特定时段、海域和装备等级下出现的生物。</p>
       <p>按 1–6 或点击底栏选工具。拿错时会自动换上合适的工具。自动赶海会自己找线索和换工具，打开菜单可暂停。</p>
-      <p>在海边每 5 秒流逝 1 分钟，打开菜单或切到后台暂停。每次捕捉另用 15 分钟，消耗 ${cost(s)} 点体力。蟹螯和龙虾的棘刺可能伤人。地笼要等 2 小时，右上角可快进。</p>
+      <p>在海边每 5 秒流逝 1 分钟，打开菜单或切到后台暂停。每次捕捉另用 15 分钟，消耗 ${cost(s)} 点体力。蟹螯和龙虾的棘刺可能伤人。地笼要等 ${trapMinutes(s)/60} 小时，右上角可快进。</p>
+      <p>点市场的「当地特产」买料理、纪念品和随身道具。点头像或背包更换道具，同时只能佩戴一件。点背包的「料理」恢复体力，厨房可以用鱼虾做饭。</p>
       <p>进小屋后，点地板走动，左右滑动查看家具。点缸放养对应海域的生物，点标本柜制作标本，点工具架换装备，点床休息。</p>
       <p>背包装满就去市场售卖，或回家制成标本。买鱼叉能捕鱼，买潜具后从地图潜入珊瑚礁，升级可去深水区。回小屋睡一晚可恢复体力。</p>
       <small>${storageOK?'进度自动保存在此设备。':'当前存储不可用，退出后进度可能丢失。'} 海域、潮时、稀有度、价格与成功率均为游戏设定。图鉴附有物种参考资料。</small></div>`
@@ -450,6 +456,8 @@ function command(key,hit=false){
     auto=true;draw();autoNext();return
   }
   if(auto){stop();draw()}
+  if(['meal','souvenir','charm','wear','eat','cook'].includes(cmd))return supplyCommand(cmd,i)
+  if(cmd==='kitchen'&&el('house').hidden)showHouse()
   if(cmd==='home')return showHouse()
   if(cmd==='tank')return openMenu('tank','',i)
   if(pages[cmd])return openMenu(cmd,arg)
@@ -488,7 +496,9 @@ function command(key,hit=false){
       cancelWalk()
       px=landing(i).x;py=landing(i).y;tracks=[]
       el('player').style.left=px+'%';el('player').style.top=py+'%'
-      notify(sites[i].name+' · '+sites[i].hint);return closeMenu()
+      if(!el('house').hidden)leaveHouse()
+      else closeMenu()
+      return notify(sites[i].name+' · '+sites[i].hint)
     case 'buy':
       if(!buy(s,i))return
       selected=i;sound('sell');notify(sprite(i,32)+' 已获得 '+tools[i].name+' '+rank[s.lv[i]]+' 级')
@@ -539,7 +549,7 @@ document.addEventListener('click',e=>{
     let closest,dist=Math.min(76,Math.max(30,Math.min(view.w,view.h)*.091))
     for(const node of el('spots').querySelectorAll('button.spot:not(.cage)')){
       const p=patch(s)[Number(node.dataset.act.split(':')[1])]
-      if(!['rock','ledge','mussel','roots','log','grotto','table','anemone','branch','fan','clean','wreck','whelk'].includes(p.bed))continue
+      if(!['rock','ledge','mussel','roots','log','grotto','table','anemone','branch','fan','clean','wreck','whelk','canopy','tangle','boulder','crevice','basalt','bloom','haven'].includes(p.bed))continue
       const d=Math.hypot(x-node.offsetLeft,(y-node.offsetTop)*1.2)
       if(d<dist){dist=d;closest=node}
     }
@@ -567,3 +577,27 @@ document.addEventListener('visibilitychange',()=>{
   else if(s.sound)audio?.resume()
 })
 activateCamera();draw();surf();requestAnimationFrame(tick)
+
+// Load the first scene only. Other locations and the cottage load on demand.
+async function enterCoast(){
+  const portable=typeof gameImages!=='undefined'
+  const start=portable?75:5
+  boot.progress(start,'正在铺设潮滩')
+  const urls=new Set()
+  for(const node of document.querySelectorAll('#land,#body,#hud .sprite,#spots .sprite,#seabed .sprite')){
+    const url=getComputedStyle(node).backgroundImage.match(/^url\(["']?(.*?)["']?\)$/)?.[1]
+    if(url)urls.add(url)
+  }
+  let ready=0
+  const loading=Array.from(urls,src=>new Promise(resolve=>{
+    const img=new Image()
+    img.onload=img.onerror=()=>{
+      boot.progress(Math.round(start+(100-start)*++ready/urls.size),'正在准备海岸')
+      resolve()
+    }
+    img.src=src
+  }))
+  await Promise.race([Promise.all(loading),new Promise(resolve=>setTimeout(resolve,8000))])
+  boot.finish()
+}
+enterCoast()

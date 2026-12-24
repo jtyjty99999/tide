@@ -26,7 +26,7 @@ function bindAnimals(){
   patch(s).forEach((p,i)=>{
     const kind=behaviour(p)
     if(!kind||!visible(s,p))return
-    if(kind==='rock'&&p.opened&&!auto&&animals.get(p)?.mode!=='dash')p.opened=false
+    if(kind==='rock'&&p.opened&&!auto&&!['peek','dash'].includes(animals.get(p)?.mode))p.opened=false
     const node=el('spots').querySelector('.n'+i)
     if(!node)return
     let a=animals.get(p)
@@ -36,6 +36,7 @@ function bindAnimals(){
       a={p,kind,mode:sleeping?'rest':'roam',x:0,y:0,age:0,duration:0,side:i%2?1:-1}
       animals.set(p,a)
     }
+    if(wearing(s,2)&&['dash','hide'].includes(a.mode))moveAnimal(a,'peek',0,0,380)
     a.node=node;a.runner=node.querySelector('.runner')
     actors.push(a)
     paintAnimal(a)
@@ -61,6 +62,11 @@ function distanceTo(a){
 }
 const reach=()=>Math.min(126,Math.max(78,el('player').offsetWidth*.93))
 function flee(a){
+  if(wearing(s,2)){
+    moveAnimal(a,'peek',a.side*22,0,380)
+    paintAnimal(a)
+    return
+  }
   const rock=a.kind==='rock',burrow=a.kind==='burrow'
   const away=a.node.offsetLeft>el('scene').clientWidth*px/100?1:-1
   const dir=a.node.offsetLeft>el('scene').clientWidth*.73?-1:a.node.offsetLeft<el('scene').clientWidth*.22?1:away
@@ -72,11 +78,12 @@ function flee(a){
 }
 function coax(a){
   const {mode,kind}=a
+  if(wearing(s,2)&&mode!=='rest'){notify('它没有受惊，点它就能尝试捕捉');return}
   if(mode==='hide'){notify('它躲起来了，站着别动，等它探头');return}
   if(mode==='rest'){
     moveAnimal(a,'peek',a.side*35,kind==='bait'?23:-15,3100)
     const msg={bait:'放下诱饵，等它探出来就点它',brush:'拨开遮挡，快点露出的身影',find:'发现了，点它捕捉'}
-    sound('dig');notify(msg[kind]);paintAnimal(a)
+    sound('dig');notify(wearing(s,2)?'它探出头了，点它尝试捕捉':msg[kind]);paintAnimal(a)
     return
   }
   if(mode==='roam')flee(a)
@@ -100,7 +107,7 @@ function updateAnimal(a,dt){
     }
     if(kind==='track')a.y-=Math.abs(Math.sin(Math.PI*t*2))*13
   }
-  if((a.mode==='roam'||a.mode==='peek')&&busy&&distanceTo(a)<reach()){flee(a);return}
+  if(!wearing(s,2)&&(a.mode==='roam'||a.mode==='peek')&&busy&&distanceTo(a)<reach()){flee(a);return}
   if(t===1)switch(a.mode){
     case 'roam':{
       const crab=kind==='burrow',dir=Math.random()<.65?-a.side:a.side
@@ -122,6 +129,8 @@ function updateAnimal(a,dt){
       else moveAnimal(a,'peek',a.side*22,kind==='burrow'?5:-12,2200)
       break
     case 'peek':
+      if(wearing(s,2))break
+      if(kind==='rock'){p.opened=false;moveAnimal(a,'rest',0,0,0);break}
       if(['bait','brush','find'].includes(kind)){a.x=a.y=0;moveAnimal(a,'rest',0,0,0)}
       else moveAnimal(a,'roam',a.x,a.y,100)
       break

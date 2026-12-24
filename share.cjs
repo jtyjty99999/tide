@@ -7,7 +7,7 @@ const read = name => fs.readFileSync(path.join(__dirname, name), 'utf8')
 const version = require('./release.cjs')()
 const out = path.join(__dirname, '分享')
 fs.mkdirSync(out, { recursive: true })
-const files = ['beach', 'coasts', 'hero', 'angles', 'diver', 'items', 'species', 'habitats', 'coastal', 'tropics', 'terrain','cottage','aquariums']
+const files = ['beach', 'coasts', 'hero', 'angles', 'diver', 'items', 'species', 'habitats', 'coastal', 'tropics', 'terrain','cottage','aquariums','pacific','oceanlife','provisions']
 const phone = process.argv.includes('--mobile')
 const source = Object.fromEntries(files.map(name => [name, 'assets/'+name+'.png']))
 Object.assign(source,{shore:'mobile/assets/shore.png',seas:'mobile/assets/seas.png'})
@@ -19,15 +19,20 @@ for(const [name,file] of Object.entries(source)){
   const bytes=phone?await codec(buf).webp({quality:90,alphaQuality:100,effort:5}).toBuffer():buf
   images[name]=bytes.toString('base64')
 }
+// Put the first paint before the image data. Decode in separate parser
+// chunks so a slow connection can show progress between sprite sheets.
 const embed = `<script>
 const gameImages = {}
-for (const [name, source] of Object.entries(${JSON.stringify(images)})) {
+function unpackImage(name,source,progress){
   const data=atob(source), bytes=new Uint8Array(data.length)
   for(let i=0;i<data.length;i++)bytes[i]=data.charCodeAt(i)
   gameImages[name]=URL.createObjectURL(new Blob([bytes],{type:'image/${phone?'webp':'png'}'}))
   document.documentElement.style.setProperty('--img-'+name,'url('+gameImages[name]+')')
+  boot.progress(progress,'正在装载海图和图鉴')
 }
-</script>`
+</script>`+Object.entries(images).map(([name,data],i)=>
+  `<script>unpackImage('${name}','${data}',${Math.round(2+73*(i+1)/Object.keys(images).length)})</script>`
+).join('\n')
 function cssAssets(src){
   return src.replace(/url\(assets\/(\w+)\.png\)/g, (_, name) => {
     if(!images[name])throw Error('Missing asset '+name)
@@ -35,14 +40,16 @@ function cssAssets(src){
   })
 }
 const result = read('index.html')
-  .replace('<link rel="stylesheet" href="style.css">', () => embed+'\n<style>'+cssAssets(read('style.css'))+'</style>')
+  .replace('<!-- portable-images -->',()=>embed)
+  .replace('<link rel="stylesheet" href="style.css">', () => '<style>'+cssAssets(read('style.css'))+'</style>')
   .replace('<link rel="stylesheet" href="mobile/mobile.css">', () => '<style>'+cssAssets(read('mobile/mobile.css'))+'</style>')
   .replace(/<script src="(\w+\.js)"><\/script>/g, (_, file) => {
-    if(!['world.js','graphics.js','motion.js','wildlife.js','camera.js','house.js','game.js'].includes(file))throw Error(file)
+    if(!['world.js','graphics.js','motion.js','wildlife.js','camera.js','house.js','supplies.js','game.js'].includes(file))throw Error(file)
     const code = cssAssets(read(file)).replace(/'assets\/(\w+)\.png'/g, (_, name) => 'gameImages.'+name)
     return '<script>\n'+code+'\n</script>\n'
   })
-if(/assets\/|\/Users\/|\/private\/|<script src=|stylesheet" href=/.test(result))throw Error('Unexpected local dependency')
+// Only external field-guide links may contain asset paths (e.g. /globalassets/).
+if(/\bassets\/|\/Users\/|\/private\/|<script src=|stylesheet" href=/.test(result))throw Error('Unexpected local dependency')
 if(phone){
   const file='潮间日记-手机试玩.html'
   fs.writeFileSync(path.join(out,file),result)

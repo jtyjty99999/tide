@@ -57,7 +57,7 @@ function drawChart(){
   const key=landscapeSeed(s)+'-'+phase(s.time)+'-'+portrait
   if(canvas.dataset.coast!==key){
     canvas.dataset.coast=key
-    ctx.fillStyle=['#efc286','#d5bc90','#ba9567','#31acb5','#276492'][s.site]
+    ctx.fillStyle=['#efc286','#d5bc90','#ba9567','#31acb5','#276492','#168a74','#4e8dd9'][s.site]
     ctx.fillRect(0,0,144,110)
     if(s.site<3){
       for(let x=0;x<144;x+=2){
@@ -69,9 +69,9 @@ function drawChart(){
     for(const p of patch(s)){
       if(['ripple','shine','slit','hole','barbel','flat'].includes(p.bed))continue
       const x=p.x*1.44,y=p.y*1.1
-      ctx.fillStyle=['#ae894a','#556174','#446f3d','#146576','#0e435f'][s.site]
+      ctx.fillStyle=['#ae894a','#556174','#446f3d','#146576','#0e435f','#475734','#252947'][s.site]
       ctx.beginPath();ctx.ellipse(x,y,s.site?5:2,s.site?3.6:1.5,0,0,Math.PI*2);ctx.fill()
-      ctx.fillStyle=['#fff0bd','#98918b','#84ae51','#ffad84','#6093b0'][s.site]
+      ctx.fillStyle=['#fff0bd','#98918b','#84ae51','#ffad84','#6093b0','#aec863','#e9b44c'][s.site]
       ctx.fillRect(x-2,y-2,3,2)
     }
   }

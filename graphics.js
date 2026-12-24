@@ -11,7 +11,7 @@ function sandCrab(size){
   const palette={K:'#1e2031',w:'#fff6dc',y:'#f2c67a',o:'#bc713e','#':'#673c29'}
   return '<svg class="animal ghostArt" aria-hidden="true" viewBox="0 0 19 19" width="'+size+'" height="'+size+'" shape-rendering="crispEdges">'+grid.map((row,y)=>[...row].map((ch,x)=>ch==='.'?'':'<rect x="'+x+'" y="'+(y+3)+'" width="1" height="1" fill="'+palette[ch]+'"/>').join('')).join('')+'</svg>'
 }
-const animal=(id,size=48)=>id===48?sandCrab(size):sprite(id%16,size,'animal'+(id>=32?' tropics':id>=16?' coastal':''))
+const animal=(id,size=48)=>id>=49?sprite(id-49,size,'animal oceanlife'):id===48?sandCrab(size):sprite(id%16,size,'animal'+(id>=32?' tropics':id>=16?' coastal':''))
 const pixel={
 heart:['..###...###..','. #rrr#.#rrr#.','#rwwrr#rrrrr#','#rwrrrrrrrrr#','#rrrrrrrrrrr#','#rrrrrrrrrrd#','.#rrrrrrrrd#.','..#rrrrrrd#..','...#rrrrd#...','....#rrd#....','.....#d#.....','......#......'],
 coin:['...######...','..#yyyyyo#..','.#ywyyyoyo#.','#ywyoooyyyo#','#yyyowoyyyo#','#yyyoyoyyyo#','#yyyoyoyyyo#','#oyyoyoyyyo#','#oyyoooyyyo#','.#oyyyyyyo#.','..#oooooo#..','...######...'],
@@ -37,10 +37,18 @@ function icon(name,size=20){
 }
 const money=n=>'<span class="money">'+icon('coin',19)+n.toLocaleString()+'</span>'
 function background(n){
+  if(n>=5)return 'background-image:url(assets/pacific.png);background-size:202% 202%;background-position:'+(n===5?0:100)+'% 0%'
   return n?'background-image:url(assets/coasts.png);background-size:201% 201%;background-position:'+((n-1)%2*100)+'% '+(n>2?100:0)+'%':'background-image:url(assets/beach.png);background-size:100% 100%'
 }
 // Sprite index, field clue and the gesture used in the close-up.
 const habitats={
+  canopy:[4,'巨藻间的白斑','brush'],tangle:[4,'藻茎上的细足','find'],boulder:[5,'火山岩面','find'],
+  crevice:[7,'岩隙中的黑影','bait'],basalt:[7,'熔岩石缝','bait'],bloom:[2,'珊瑚间的亮色','aim'],haven:[14,'清洁站','aim'],
+  reefjaw:[5,'白色的下巴','aim'],leaf:[4,'藻叶里的褐斑','brush'],goldrock:[7,'岩洞中的黄斑','bait'],
+  camouflage:[5,'岩面上的宽头','find'],redspine:[7,'岩檐下的红须','bait'],redshell:[5,'砖红色孔列','find'],
+  goldfin:[2,'柠檬黄的背鳍','aim'],maskfish:[2,'游过的黑眼罩','aim'],wedge:[7,'岩旁的楔形斑','aim'],
+  hula:[14,'清洁站的紫尾','aim'],longnose:[2,'枝间的长吻','aim'],lava:[7,'石缝里的触角','bait'],
+  petals:[14,'花瓣状斑点','find'],porcelain:[7,'石下的白色细点','find'],
   table:[0,'桌珊瑚下的触角','bait'],anemone:[1,'海葵间的鱼影','aim'],
   tentacles:[1,'触手下的白带','find'],roost:[2,'枝间的蓝光','find'],
   branch:[2,'珊瑚枝间的小螯','find'],school:[2,'枝头的鱼群','aim'],
@@ -67,6 +75,7 @@ const clues={ghost:'沙蟹洞口',hole:'双呼吸孔',slit:'细长沙缝',rock:'
 for(const [key,[,label]] of Object.entries(habitats))clues[key]=label
 const badge=a=>'<span class="rarity r'+a.rarity+'">'+rarityNames[a.rarity]+'</span>'
 const bedNames={
+  canopy:'分开巨藻',tangle:'检查藻茎',boulder:'查看岩面',crevice:'探查岩檐',basalt:'查看熔岩缝',bloom:'观察珊瑚丛',haven:'观察清洁站',
   rock:'翻动石块',ledge:'查看岩面',mussel:'检查礁缝',whelk:'查看蚝床',kelp:'拨开海带',pool:'观察潮池',
   hole:'挖沙孔',slit:'沿沙缝挖',shell:'查看碎贝',ghost:'观察洞口',trail:'循着沙痕',grass:'拨开水草',
   roots:'探查根部',pencil:'查看呼吸根',crab:'观察泥洞',log:'检查朽木',oyster:'查看蚝丛',
@@ -110,7 +119,7 @@ function paintCoast(){
     const transform='scaleX('+(rand()<.5?-1:1)+') rotate('+(rand()*26-13)+'deg)'
     parts.push([y,`<i class="deposit" style="left:${x}%;top:${y}%;--size:${size};opacity:${alpha};transform:${transform}">${terrain(id,60)}</i>`])
   }
-  const palette=n===1?[4,5,6,7]:n===3?[8,9,10,11]:n===4?[12,12,4,5]:n===2?[13,14,15]:[15,15,15]
+  const palette=n===5?[4,5,15,15,15]:n===6?[0,1,2,3,8,9]:n===1?[4,5,6,7]:n===3?[8,9,10,11]:n===4?[12,12,4,5]:n===2?[13,14,15]:[15,15,15]
   const pick=()=>palette[Math.floor(rand()*palette.length)]
   const solid=rows.filter(p=>!['ripple','shine','hole','slit','shell','trail','ghost','crab','flat','barbel'].includes(p.bed))
   for(const p of rows){
@@ -125,7 +134,7 @@ function paintCoast(){
         const t=.37+rand()*.28
         add(x+(q.x-x)*t,y+(q.y-y)*t-1,1.02+rand()*.64,pick(),.91)
       }
-      if(n===1||n===3||n===4)add(x+rand()*3-1.5,y-.7-rand()*1.2,.87+rand()*.71,pick(),.9)
+      if(n===1||n>=3)add(x+rand()*3-1.5,y-.7-rand()*1.2,.87+rand()*.71,pick(),.9)
       if(n===2&&p.bed==='roots')add(x-2,y-1.7,1.7,13)
     }
     for(let j=0;j<(hard?6:3);j++){
