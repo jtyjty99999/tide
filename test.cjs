@@ -328,6 +328,16 @@ vm.runInNewContext(['world','graphics','wildlife'].map(name=>fs.readFileSync(__d
   assert.ok(calm.p.opened)
   const swimmer=actor(18);updateAnimal(swimmer,50);assert.equal(swimmer.mode,'roam')
   console.log('OK: rock crab escape, proximity, hiding, return after standing still')
+  s.site=6;s.seed=333
+  const rows=patch(s),seed=landscapeSeed(s),ridges=lavaRidges(rows,seed)
+  for(const p of rows.filter(p=>p.bed!=='shine')){
+    assert.ok(ridges.some(r=>r.x===p.x&&r.y===p.y))
+    assert.ok(ridges.some(r=>Math.hypot(r.x-p.x,r.y-p.y)<4&&r.x!==p.x))
+  }
+  const cleared=rows.map(p=>({...p,id:null,checked:true,gone:true}))
+  assert.deepEqual(lavaRidges(cleared,seed),ridges)
+  assert.notDeepEqual(lavaRidges(rows,seed+1),ridges)
+  console.log('OK: volcanic ridges anchor to beds, independent of residents and harvesting')
 `,{assert,console,matchMedia:()=>({matches:false}),document:{getElementById:()=>({clientWidth:400,clientHeight:600,offsetWidth:80})}})
 
 // Pan and resize a fake viewport without moving the player in world space.

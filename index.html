@@ -83,7 +83,17 @@ boot.progress(2,'正在整理行囊')
   <div id="messages" role="status" aria-live="polite"></div>
   <div id="cover" hidden><section id="panel" class="panel" role="dialog" aria-modal="true" aria-labelledby="heading"></section></div>
 </main>
-<template id="releaseNotes" data-version="v1.6.0">
+<dialog id="guide" aria-label="第一次赶海">
+  <button id="guideTarget" aria-describedby="guideText"></button>
+  <div class="panel" id="guideCard" aria-live="polite">
+    <div><small id="guideCount"></small><strong id="guideTitle"></strong></div>
+    <p id="guideText"></p>
+  </div>
+  <button id="skipGuide">跳过引导 ›</button>
+</dialog>
+<template id="releaseNotes" data-version="v1.7.0">
+<section><h3><b>v1.7.0</b>初次下海</h3><time>2026-12-24</time>
+<ul><li>第一次来到月牙湾时，跟着亮框选沙铲、挖出第一只蛤仔，再打开背包看看收获。引导期间潮水暂停，随时可以跳过。</li><li>熔岩角的玄武岩台连成了片，岩脊上长出珊瑚群，浅色沙沟从礁丛之间穿过。试着沿岩台边缘找洞穴和清洁站。</li><li>修复火山礁缸等水族箱在切换「放养」「取回」时跳回沙滩缸的问题。现在可以在同一口缸连续放入、观赏和取回生物。</li></ul></section>
 <section><h3><b>v1.6.0</b>远洋小铺</h3><time>2026-12-24</time>
 <ul><li>新增加州巨藻湾和夏威夷熔岩角，带来 16 种生物和两种水族箱。上午在藻林找红鲍，下午到火山礁找油彩蜡膜虾。</li><li>七处海域都有当地小铺。进「市场 → 当地特产」买特色料理、纪念品和随身道具。纪念品会自动送进家里的展柜。</li><li>点头像或「背包 → 随身道具」佩戴一件道具。寻迹镜能照亮有收获的地方，静步羽能让动物不受惊，贝纹盾能防伤，轻羽靴能省一半体力。</li><li>在小屋厨房选一条鱼、一只虾，或各选一只做海鲜炖锅。买来和做好的料理都在「背包 → 料理」里，随时能吃。</li><li>出海前能看到资源加载进度。修正手机切换场景时画面偶尔偏出屏幕的问题。</li></ul></section>
 <section><h3><b>v1.5.0</b>海边有个家</h3><time>2026-12-23</time>

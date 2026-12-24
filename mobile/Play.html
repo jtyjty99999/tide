@@ -423,7 +423,7 @@ article a{display:block;margin-top:8px;color:#176a73;font-size:13px}
 
 #tideland,#fins,#wake{display:none}
 #scene #land:is([data-site="1"],[data-site="2"]){background-image:none!important}
-#land:is([data-site="1"],[data-site="2"]) #tideland{display:block;width:100%;height:100%;image-rendering:pixelated}
+#land:is([data-site="1"],[data-site="2"],[data-site="6"]) #tideland{display:block;width:100%;height:100%;image-rendering:pixelated}
 .under #body.finned{background:none}
 .under .finned #fins{display:block;width:100%;height:100%;image-rendering:pixelated}
 #player.wading:before{opacity:0}
@@ -595,7 +595,7 @@ article a{display:block;margin-top:8px;color:#176a73;font-size:13px}
 .habitat5,.habitat6{background-image:var(--img-pacific);background-size:202% 202%;background-position:0% 100%}
 .habitat6{background-position:100% 100%}
 #land[data-site="5"]~#spots :is(.canopy,.tangle) .habitat{scale:1.38;rotate:12deg}
-#land[data-site="6"]~#seabed .terrain{filter:brightness(.82) hue-rotate(12deg)}
+#land[data-site="6"]~#spots .substrate{scale:1.22}
 .provision{clip-path:inset(4% 2% 2%);background-image:var(--img-provisions);background-size:500% 500%;image-rendering:pixelated}
 .face{position:relative}
 .face .provision{position:absolute;right:-5px;bottom:-6px;background-color:#fff1bf;border:2px solid #613820;border-radius:50%}
@@ -641,6 +641,25 @@ article a{display:block;margin-top:8px;color:#176a73;font-size:13px}
   .plinth strong{padding:0 1px}
 }
 @media(prefers-reduced-motion:reduce){.locator{animation:none}}
+
+/* A clear window onto the real button or sand holes, including on rotation. */
+#guide{position:fixed;inset:0;margin:0;padding:0;border:0;background:transparent;max-width:none;max-height:none;width:100%;height:100%;overflow:hidden;color:var(--ink);touch-action:none}
+#guide::backdrop{background:transparent}
+#guideTarget{position:absolute;border:3px solid #fffbd0;border-radius:15px;box-shadow:0 0 0 3px #ffb735,0 0 18px 3px #ffca56,0 0 0 200vmax #0b2637aa}
+#guideTarget:is(:hover,:active,:focus){filter:none;translate:none;outline:none}
+#guideCard{position:absolute;width:min(304px,92vw);padding:14px 18px 16px;pointer-events:none}
+#guideCard div{display:flex;align-items:center;gap:10px;font-size:19px}
+#guideCard small{background:#196e69;border-radius:6px;color:#fff9df;font:bold 14px monospace;padding:4px 7px}
+#guideCard p{margin:6px 0 0;font-size:15px;text-align:left;line-height:1.55}
+#guideCard::after{content:'';position:absolute;left:var(--arrow);bottom:-11px;width:15px;height:15px;translate:-50% 0;rotate:45deg;background:#e7ad63;border:solid var(--ink);border-width:0 3px 3px 0}
+#guideCard.below::after{top:-11px;rotate:225deg;background:#fffbe0}
+#skipGuide{position:absolute;right:calc(14px + var(--sr));top:calc(14px + var(--st));border-radius:20px;background:#113146e6;color:#fff9df;padding:8px 16px;border:2px solid #fff1c699;font-size:15px}
+#guide.digging :is(#guideCard,#guideTarget),body:has(#guide[open]) .intro .tip{display:none}
+@media(max-height:480px){
+  #guideCard{padding:8px 14px 10px}
+  #guideCard div{font-size:16px}
+  #guideCard p{font-size:14px;margin:3px 0 0}
+}
 </style>
 <style>/* Touch layout. Keep coordinates in scene space so that switching orientation
    also repositions the character, cage, footprints and harvest targets. */
@@ -938,7 +957,17 @@ function unpackImage(name,source,progress){
   <div id="messages" role="status" aria-live="polite"></div>
   <div id="cover" hidden><section id="panel" class="panel" role="dialog" aria-modal="true" aria-labelledby="heading"></section></div>
 </main>
-<template id="releaseNotes" data-version="v1.6.0">
+<dialog id="guide" aria-label="第一次赶海">
+  <button id="guideTarget" aria-describedby="guideText"></button>
+  <div class="panel" id="guideCard" aria-live="polite">
+    <div><small id="guideCount"></small><strong id="guideTitle"></strong></div>
+    <p id="guideText"></p>
+  </div>
+  <button id="skipGuide">跳过引导 ›</button>
+</dialog>
+<template id="releaseNotes" data-version="v1.7.0">
+<section><h3><b>v1.7.0</b>初次下海</h3><time>2026-12-24</time>
+<ul><li>第一次来到月牙湾时，跟着亮框选沙铲、挖出第一只蛤仔，再打开背包看看收获。引导期间潮水暂停，随时可以跳过。</li><li>熔岩角的玄武岩台连成了片，岩脊上长出珊瑚群，浅色沙沟从礁丛之间穿过。试着沿岩台边缘找洞穴和清洁站。</li><li>修复火山礁缸等水族箱在切换「放养」「取回」时跳回沙滩缸的问题。现在可以在同一口缸连续放入、观赏和取回生物。</li></ul></section>
 <section><h3><b>v1.6.0</b>远洋小铺</h3><time>2026-12-24</time>
 <ul><li>新增加州巨藻湾和夏威夷熔岩角，带来 16 种生物和两种水族箱。上午在藻林找红鲍，下午到火山礁找油彩蜡膜虾。</li><li>七处海域都有当地小铺。进「市场 → 当地特产」买特色料理、纪念品和随身道具。纪念品会自动送进家里的展柜。</li><li>点头像或「背包 → 随身道具」佩戴一件道具。寻迹镜能照亮有收获的地方，静步羽能让动物不受惊，贝纹盾能防伤，轻羽靴能省一半体力。</li><li>在小屋厨房选一条鱼、一只虾，或各选一只做海鲜炖锅。买来和做好的料理都在「背包 → 料理」里，随时能吃。</li><li>出海前能看到资源加载进度。修正手机切换场景时画面偶尔偏出屏幕的问题。</li></ul></section>
 <section><h3><b>v1.5.0</b>海边有个家</h3><time>2026-12-23</time>
@@ -1546,6 +1575,9 @@ function bedArt(p){
     case 'hole':case 'slit':art='<span class="mound"><b></b><b></b></span>';break
     case 'shell':art=animal(17,26);break
     case 'flat':case 'barbel':art='<span class="silt"></span>';break
+    case 'basalt':art=sprite(v%3===0?5:7,72,'habitat');break
+    case 'bloom':art=sprite([0,2,3,2][v%4],72,'habitat');break
+    case 'haven':art=sprite(v%3===0?1:14,72,'habitat');break
     case 'shine':case 'ripple':return ''
     default:art=sprite(habitats[k][0],k==='trail'?67:72,'habitat')
   }
@@ -1564,12 +1596,18 @@ function paintCoast(){
   const layer=el('seabed'),seed=landscapeSeed(s)
   if(layer.dataset.seed===String(seed))return
   const rand=randomStream(seed+8147),rows=patch(s),n=s.site
+  if(n===6){
+    // The volcanic shelves and their colonies share one cached canvas.
+    layer.replaceChildren()
+    layer.dataset.seed=seed
+    return
+  }
   const parts=[]
   function add(x,y,size,id,alpha=1){
     const transform='scaleX('+(rand()<.5?-1:1)+') rotate('+(rand()*26-13)+'deg)'
     parts.push([y,`<i class="deposit" style="left:${x}%;top:${y}%;--size:${size};opacity:${alpha};transform:${transform}">${terrain(id,60)}</i>`])
   }
-  const palette=n===5?[4,5,15,15,15]:n===6?[0,1,2,3,8,9]:n===1?[4,5,6,7]:n===3?[8,9,10,11]:n===4?[12,12,4,5]:n===2?[13,14,15]:[15,15,15]
+  const palette=n===5?[4,5,15,15,15]:n===1?[4,5,6,7]:n===3?[8,9,10,11]:n===4?[12,12,4,5]:n===2?[13,14,15]:[15,15,15]
   const pick=()=>palette[Math.floor(rand()*palette.length)]
   const solid=rows.filter(p=>!['ripple','shine','hole','slit','shell','trail','ghost','crab','flat','barbel'].includes(p.bed))
   for(const p of rows){
@@ -1603,6 +1641,108 @@ function paintCoast(){
   layer.innerHTML=parts.sort((a,b)=>a[0]-b[0]).map(a=>a[1]).join('')
   layer.dataset.seed=seed
 }
+// Join neighbouring outcrops, leaving gaps between the banks. Use the bed
+// positions only, so finding a lobster never changes the rock beneath it.
+function lavaRidges(rows,seed){
+  const rand=randomStream(seed+253),ridges=[]
+  const beds=rows.filter(p=>p.bed!=='shine')
+  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+  const joined=new Set()
+  for(const [i,p] of beds.entries()){
+    ridges.push({x:p.x,y:p.y,r:4+rand()*2,coral:p.bed!=='basalt'})
+    const near=beds.filter(q=>q!==p&&distance(p,q)<11).sort((a,b)=>distance(p,a)-distance(p,b))
+    for(const q of near.slice(0,2)){
+      const j=beds.indexOf(q),key=Math.min(i,j)+'-'+Math.max(i,j)
+      if(joined.has(key))continue
+      joined.add(key)
+      const bend=rand()*.42-.21,dx=q.x-p.x,dy=q.y-p.y
+      const steps=Math.ceil(distance(p,q)/2.4)
+      for(let k=1;k<steps;k++){
+        const t=k/steps,offset=Math.sin(t*Math.PI)*bend
+        ridges.push({x:p.x+dx*t-dy*offset,y:p.y+dy*t+dx*offset,
+          r:2.4+rand()*2,coral:rand()<(p.bed==='basalt'?.24:.68)})
+      }
+    }
+  }
+  // Broad shelves at the map edges taper into rock fingers facing the lagoon.
+  for(const side of [0,1,2,3]){
+    for(let j=0;j<4;j++){
+      const centre=(j+rand())*25,length=6+rand()*10
+      for(let k=0;k<length;k++){
+        const u=centre+k*.97,v=k*.83+Math.sin(k*.73)*1.5
+        ridges.push({x:[u,100-v,100-u,v][side],y:[v,u,100-v,100-u][side],
+          r:(1-k/length)*6+1.6,coral:rand()<.4})
+      }
+    }
+  }
+  return ridges
+}
+let reefSheet
+function paintLavaReef(ctx,rows,seed){
+  if(!reefSheet){
+    reefSheet=new Image()
+    reefSheet.src=gameImages.terrain
+  }
+  const {width:w,height:h}=ctx.canvas
+  const ridges=lavaRidges(rows,seed),rand=randomStream(seed+591)
+  // A blue drop-off at the edge of each shelf gives way to pale sand.
+  const shade=ctx.createLinearGradient(0,0,w*.52,h)
+  shade.addColorStop(0,'#072856a8')
+  shade.addColorStop(.42,'#00a8a965')
+  shade.addColorStop(.62,'#28d9ad35')
+  shade.addColorStop(1,'#12266d8f')
+  ctx.fillStyle=shade;ctx.fillRect(0,0,w,h)
+  const stone=[],garden=[]
+  const unit=Math.sqrt(w*h)/100
+  for(const {x,y,r,coral} of ridges){
+    const X=x*w/100,Y=y*h/100,R=r*unit
+    const shadow=ctx.createRadialGradient(X,Y,0,X,Y,R*1.7)
+    shadow.addColorStop(0,'#071939ef')
+    shadow.addColorStop(.42,'#0a3760a1')
+    shadow.addColorStop(.8,'#006c902b')
+    shadow.addColorStop(1,'#06889200')
+    ctx.fillStyle=shadow;ctx.fillRect(X-2*R,Y-2*R,R*4,R*4)
+    // Broken basalt ledges share a dark foot, then smaller debris and fans.
+    const add=(layer,id,x,y,size)=>layer.push({id,x,y,size,flip:rand()<.5?-1:1,angle:(rand()-.5)*.45})
+    add(stone,4+Math.floor(rand()*4),X,Y+R*.22,R*(1.62+rand()*.55))
+    for(let i=0;i<4;i++){
+      const a=rand()*Math.PI*2,d=R*(.5+rand()*.7)
+      add(stone,Math.floor(rand()*4),X+d*Math.cos(a),Y+d*Math.sin(a)*.78,R*(.15+rand()*.56))
+    }
+    if(coral){
+      const id=8+Math.floor(rand()*4)
+      add(garden,id,X-R*.17,Y-R*.21,R*(1.28+rand()*.56))
+      add(garden,8+(id+1)%4,X+R*.37,Y+R*.08,R*(.55+rand()*.58))
+    }else if(rand()<.65)add(garden,12,X,Y-R*.12,R*(.65+rand()*.49))
+  }
+  function drawShelves(){
+    if(ctx.canvas.dataset.seed!==String(seed)||ctx.canvas.width!==w||ctx.canvas.height!==h)return
+    const tw=reefSheet.naturalWidth/4,th=reefSheet.naturalHeight/4
+    ctx.save()
+    ctx.imageSmoothingEnabled=false
+    for(const layer of [stone,garden]){
+      for(const {id,x,y,size,flip,angle} of layer.sort((a,b)=>a.y-b.y)){
+        ctx.setTransform(flip,0,0,1,x,y)
+        ctx.rotate(angle)
+        ctx.drawImage(reefSheet,id%4*tw,Math.floor(id/4)*th,tw,th,-size/2,-size/2,size,size)
+      }
+      ctx.resetTransform()
+      ctx.globalCompositeOperation='source-atop'
+      ctx.fillStyle=layer===stone?'#08194655':'#007daa25'
+      ctx.fillRect(0,0,w,h)
+      ctx.globalCompositeOperation='source-over'
+    }
+    // Sunlit bands break up the darker rock faces and the sand between them.
+    ctx.globalCompositeOperation='screen'
+    const light=ctx.createLinearGradient(0,0,w,w*.38)
+    for(let i=0;i<=40;i++)light.addColorStop(i/40,i%8===4?'#8cfff434':i%8===5?'#94faff1a':'#38d8f300')
+    ctx.fillStyle=light;ctx.fillRect(0,0,w,h)
+    ctx.restore()
+  }
+  if(reefSheet.naturalWidth)drawShelves()
+  else reefSheet.onload=drawShelves
+}
+
 // The two beach paintings have different shore contours. Profiles include
 // the wet sand at the edge of the foam, sampled every 5% of map width.
 const beachEdges=[
@@ -1634,12 +1774,14 @@ function immersion(edge,y){
 // are separate world-sized sprites, not enlarged parts of the ground.
 function paintTideland(){
   const n=s.site
-  if(n!==1&&n!==2)return
+  if(n!==1&&n!==2&&n!==6)return
   const cv=el('tideland'),seed=landscapeSeed(s),mud=n===2
-  const w=Math.round(view.width/3),h=Math.round(view.height/3)
+  const scale=n===6?Math.max(1.5,view.width/1800,view.height/1800):3
+  const w=Math.round(view.width/scale),h=Math.round(view.height/scale)
   if(cv.width===w&&cv.height===h&&cv.dataset.seed===String(seed))return
   cv.width=w;cv.height=h;cv.dataset.seed=seed
   const ctx=cv.getContext('2d'),rand=randomStream(seed+38)
+  if(n===6)return paintLavaReef(ctx,patch(s),seed)
   const grid=Float32Array.from({length:65536},rand)
   function noise(x,y){
     const i=Math.floor(x),j=Math.floor(y),k=((j&255)<<8)+(i&255)
@@ -2383,6 +2525,12 @@ function drawChart(){
         ctx.fillStyle='#32a7b6';ctx.fillRect(x,0,2,Math.max(0,y))
       }
     }
+    if(s.site===6){
+      ctx.fillStyle='#243c57'
+      for(const {x,y,r} of lavaRidges(patch(s),landscapeSeed(s))){
+        ctx.beginPath();ctx.ellipse(x*1.44,y*1.1,r*1.35,r*.85,0,0,Math.PI*2);ctx.fill()
+      }
+    }
     for(const p of patch(s)){
       if(['ripple','shine','slit','hole','barbel','flat'].includes(p.bed))continue
       const x=p.x*1.44,y=p.y*1.1
@@ -2688,8 +2836,12 @@ function supplyCommand(cmd,i){
 </script>
 <script>
 'use strict'
-let s=fresh(),storageOK=true
-try{const saved=JSON.parse(localStorage.getItem(cacheKey));s=restore(saved)}catch{storageOK=false}
+let s=fresh(),storageOK=true,firstVisit=true
+try{
+  const saved=JSON.parse(localStorage.getItem(cacheKey))
+  firstVisit=!Array.isArray(saved?.bag)
+  s=restore(saved)
+}catch{storageOK=false}
 const notes=el('releaseNotes'),releaseVersion=notes.dataset.version
 const readKey='tidal-journal-last-release'
 let unread=true
@@ -2722,6 +2874,7 @@ function sound(type='tap'){
   }catch{}
 }
 function notify(msg){
+  if(menu==='guide')return
   const node=document.createElement('div')
   node.innerHTML=msg
   const list=el('messages')
@@ -2954,6 +3107,7 @@ function gather(i,hit=false){
       notify(msg+(result.damage?' · 受伤 −'+result.damage+' 体力':''))
     }
     draw()
+    if(menu==='guide')showGuideStep(2)
     if(auto)timer=setTimeout(autoNext,result.reveal?480:1100)
   }
   if(!auto&&actor){
@@ -3172,7 +3326,7 @@ function command(key,hit=false){
       s.tool=i;notify('已带上'+tools[i].name);return refresh()
     case 'gear':return openMenu('market','gear',i)
     case 'detail':return openMenu('book','全部',i)
-    case 'tab':return openMenu(menu,arg)
+    case 'tab':return openMenu(menu,arg,menu==='tank'?selected:0)
     case 'page':return openMenu('book',tab,i)
     case 'select':
       openMenu('book',tab,i,true)
@@ -3253,7 +3407,7 @@ document.addEventListener('click',e=>{
   }
 })
 document.addEventListener('keydown',e=>{
-  if(e.repeat||e.metaKey||e.ctrlKey||e.altKey)return
+  if(menu==='guide'||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return
   if(e.key==='Escape'){if(menu)closeMenu();else if(auto)command('auto');return}
   if(menu)return
   if(/^[1-6]$/.test(e.key))command('tool:'+(+e.key-1))
@@ -3266,6 +3420,67 @@ document.addEventListener('visibilitychange',()=>{
   else if(s.sound)audio?.resume()
 })
 activateCamera();draw();surf();requestAnimationFrame(tick)
+
+// The modal pauses the coast like any other menu. Its transparent button
+// forwards each tap to the normal tool, gathering and inventory commands.
+const guide=el('guide'),guideTarget=el('guideTarget')
+const guideSteps=[
+  ['tool:1','拿起沙铲','点亮框里的沙铲，准备挖贝壳。'],
+  ['spot:4','找找呼吸孔','点一下冒泡的双孔，看看沙下藏着谁。'],
+  ['bag','第一只蛤仔！','点背包查看收获。想换金币，可以去市场卖掉它。']
+]
+let guideStep=0
+function positionGuide(){
+  if(!guide.open||busy)return
+  const target=document.querySelector('[data-act="'+guideSteps[guideStep][0]+'"]')
+  if(!target)return finishGuide()
+  const r=target.getBoundingClientRect(),card=el('guideCard')
+  const cx=r.left+r.width/2,cy=r.top+r.height/2
+  const width=Math.max(58,r.width+14),height=Math.max(58,r.height+14)
+  guideTarget.style.cssText=`left:${cx-width/2}px;top:${cy-height/2}px;width:${width}px;height:${height}px`
+  const left=bound(cx-card.offsetWidth/2,12,guide.clientWidth-card.offsetWidth-12)
+  const top=cy-height/2-card.offsetHeight-24,bottom=cy+height/2+24
+  const below=(guideStep===1||top<56)&&bottom+card.offsetHeight+10<=guide.clientHeight
+  card.classList.toggle('below',below)
+  card.style.left=left+'px'
+  card.style.top=(below?bottom:top)+'px'
+  card.style.setProperty('--arrow',bound(cx-left,21,card.offsetWidth-21)+'px')
+}
+function showGuideStep(step){
+  guideStep=step
+  const [,title,tip]=guideSteps[step]
+  el('guideCount').textContent=(step+1)+' / '+guideSteps.length
+  el('guideTitle').textContent=title
+  el('guideText').textContent=tip
+  guideTarget.setAttribute('aria-label',title)
+  guide.classList.remove('digging')
+  guideTarget.disabled=false
+  positionGuide()
+  guideTarget.focus({preventScroll:true})
+}
+function finishGuide(){
+  guide.close()
+  menu=''
+}
+guide.addEventListener('cancel',e=>{e.preventDefault();finishGuide()})
+guide.addEventListener('click',e=>{
+  e.stopPropagation()
+  if(e.target===el('skipGuide'))return finishGuide()
+  if(e.target!==guideTarget||busy)return
+  const act=guideSteps[guideStep][0]
+  if(guideStep===0){
+    command(act)
+    showGuideStep(1)
+  }else if(guideStep===1){
+    guide.classList.add('digging')
+    guideTarget.disabled=true
+    command(act)
+  }else{
+    finishGuide()
+    command(act)
+  }
+})
+window.addEventListener('resize',positionGuide)
 
 // Load the first scene only. Other locations and the cottage load on demand.
 async function enterCoast(){
@@ -3288,6 +3503,11 @@ async function enterCoast(){
   }))
   await Promise.race([Promise.all(loading),new Promise(resolve=>setTimeout(resolve,8000))])
   boot.finish()
+  if(firstVisit&&guide.showModal&&!menu&&document.querySelector('.intro')){
+    menu='guide'
+    guide.showModal()
+    showGuideStep(0)
+  }
 }
 enterCoast()
 

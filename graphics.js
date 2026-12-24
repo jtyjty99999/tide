@@ -96,6 +96,9 @@ function bedArt(p){
     case 'hole':case 'slit':art='<span class="mound"><b></b><b></b></span>';break
     case 'shell':art=animal(17,26);break
     case 'flat':case 'barbel':art='<span class="silt"></span>';break
+    case 'basalt':art=sprite(v%3===0?5:7,72,'habitat');break
+    case 'bloom':art=sprite([0,2,3,2][v%4],72,'habitat');break
+    case 'haven':art=sprite(v%3===0?1:14,72,'habitat');break
     case 'shine':case 'ripple':return ''
     default:art=sprite(habitats[k][0],k==='trail'?67:72,'habitat')
   }
@@ -114,12 +117,18 @@ function paintCoast(){
   const layer=el('seabed'),seed=landscapeSeed(s)
   if(layer.dataset.seed===String(seed))return
   const rand=randomStream(seed+8147),rows=patch(s),n=s.site
+  if(n===6){
+    // The volcanic shelves and their colonies share one cached canvas.
+    layer.replaceChildren()
+    layer.dataset.seed=seed
+    return
+  }
   const parts=[]
   function add(x,y,size,id,alpha=1){
     const transform='scaleX('+(rand()<.5?-1:1)+') rotate('+(rand()*26-13)+'deg)'
     parts.push([y,`<i class="deposit" style="left:${x}%;top:${y}%;--size:${size};opacity:${alpha};transform:${transform}">${terrain(id,60)}</i>`])
   }
-  const palette=n===5?[4,5,15,15,15]:n===6?[0,1,2,3,8,9]:n===1?[4,5,6,7]:n===3?[8,9,10,11]:n===4?[12,12,4,5]:n===2?[13,14,15]:[15,15,15]
+  const palette=n===5?[4,5,15,15,15]:n===1?[4,5,6,7]:n===3?[8,9,10,11]:n===4?[12,12,4,5]:n===2?[13,14,15]:[15,15,15]
   const pick=()=>palette[Math.floor(rand()*palette.length)]
   const solid=rows.filter(p=>!['ripple','shine','hole','slit','shell','trail','ghost','crab','flat','barbel'].includes(p.bed))
   for(const p of rows){
@@ -153,6 +162,108 @@ function paintCoast(){
   layer.innerHTML=parts.sort((a,b)=>a[0]-b[0]).map(a=>a[1]).join('')
   layer.dataset.seed=seed
 }
+// Join neighbouring outcrops, leaving gaps between the banks. Use the bed
+// positions only, so finding a lobster never changes the rock beneath it.
+function lavaRidges(rows,seed){
+  const rand=randomStream(seed+253),ridges=[]
+  const beds=rows.filter(p=>p.bed!=='shine')
+  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+  const joined=new Set()
+  for(const [i,p] of beds.entries()){
+    ridges.push({x:p.x,y:p.y,r:4+rand()*2,coral:p.bed!=='basalt'})
+    const near=beds.filter(q=>q!==p&&distance(p,q)<11).sort((a,b)=>distance(p,a)-distance(p,b))
+    for(const q of near.slice(0,2)){
+      const j=beds.indexOf(q),key=Math.min(i,j)+'-'+Math.max(i,j)
+      if(joined.has(key))continue
+      joined.add(key)
+      const bend=rand()*.42-.21,dx=q.x-p.x,dy=q.y-p.y
+      const steps=Math.ceil(distance(p,q)/2.4)
+      for(let k=1;k<steps;k++){
+        const t=k/steps,offset=Math.sin(t*Math.PI)*bend
+        ridges.push({x:p.x+dx*t-dy*offset,y:p.y+dy*t+dx*offset,
+          r:2.4+rand()*2,coral:rand()<(p.bed==='basalt'?.24:.68)})
+      }
+    }
+  }
+  // Broad shelves at the map edges taper into rock fingers facing the lagoon.
+  for(const side of [0,1,2,3]){
+    for(let j=0;j<4;j++){
+      const centre=(j+rand())*25,length=6+rand()*10
+      for(let k=0;k<length;k++){
+        const u=centre+k*.97,v=k*.83+Math.sin(k*.73)*1.5
+        ridges.push({x:[u,100-v,100-u,v][side],y:[v,u,100-v,100-u][side],
+          r:(1-k/length)*6+1.6,coral:rand()<.4})
+      }
+    }
+  }
+  return ridges
+}
+let reefSheet
+function paintLavaReef(ctx,rows,seed){
+  if(!reefSheet){
+    reefSheet=new Image()
+    reefSheet.src='assets/terrain.png'
+  }
+  const {width:w,height:h}=ctx.canvas
+  const ridges=lavaRidges(rows,seed),rand=randomStream(seed+591)
+  // A blue drop-off at the edge of each shelf gives way to pale sand.
+  const shade=ctx.createLinearGradient(0,0,w*.52,h)
+  shade.addColorStop(0,'#072856a8')
+  shade.addColorStop(.42,'#00a8a965')
+  shade.addColorStop(.62,'#28d9ad35')
+  shade.addColorStop(1,'#12266d8f')
+  ctx.fillStyle=shade;ctx.fillRect(0,0,w,h)
+  const stone=[],garden=[]
+  const unit=Math.sqrt(w*h)/100
+  for(const {x,y,r,coral} of ridges){
+    const X=x*w/100,Y=y*h/100,R=r*unit
+    const shadow=ctx.createRadialGradient(X,Y,0,X,Y,R*1.7)
+    shadow.addColorStop(0,'#071939ef')
+    shadow.addColorStop(.42,'#0a3760a1')
+    shadow.addColorStop(.8,'#006c902b')
+    shadow.addColorStop(1,'#06889200')
+    ctx.fillStyle=shadow;ctx.fillRect(X-2*R,Y-2*R,R*4,R*4)
+    // Broken basalt ledges share a dark foot, then smaller debris and fans.
+    const add=(layer,id,x,y,size)=>layer.push({id,x,y,size,flip:rand()<.5?-1:1,angle:(rand()-.5)*.45})
+    add(stone,4+Math.floor(rand()*4),X,Y+R*.22,R*(1.62+rand()*.55))
+    for(let i=0;i<4;i++){
+      const a=rand()*Math.PI*2,d=R*(.5+rand()*.7)
+      add(stone,Math.floor(rand()*4),X+d*Math.cos(a),Y+d*Math.sin(a)*.78,R*(.15+rand()*.56))
+    }
+    if(coral){
+      const id=8+Math.floor(rand()*4)
+      add(garden,id,X-R*.17,Y-R*.21,R*(1.28+rand()*.56))
+      add(garden,8+(id+1)%4,X+R*.37,Y+R*.08,R*(.55+rand()*.58))
+    }else if(rand()<.65)add(garden,12,X,Y-R*.12,R*(.65+rand()*.49))
+  }
+  function drawShelves(){
+    if(ctx.canvas.dataset.seed!==String(seed)||ctx.canvas.width!==w||ctx.canvas.height!==h)return
+    const tw=reefSheet.naturalWidth/4,th=reefSheet.naturalHeight/4
+    ctx.save()
+    ctx.imageSmoothingEnabled=false
+    for(const layer of [stone,garden]){
+      for(const {id,x,y,size,flip,angle} of layer.sort((a,b)=>a.y-b.y)){
+        ctx.setTransform(flip,0,0,1,x,y)
+        ctx.rotate(angle)
+        ctx.drawImage(reefSheet,id%4*tw,Math.floor(id/4)*th,tw,th,-size/2,-size/2,size,size)
+      }
+      ctx.resetTransform()
+      ctx.globalCompositeOperation='source-atop'
+      ctx.fillStyle=layer===stone?'#08194655':'#007daa25'
+      ctx.fillRect(0,0,w,h)
+      ctx.globalCompositeOperation='source-over'
+    }
+    // Sunlit bands break up the darker rock faces and the sand between them.
+    ctx.globalCompositeOperation='screen'
+    const light=ctx.createLinearGradient(0,0,w,w*.38)
+    for(let i=0;i<=40;i++)light.addColorStop(i/40,i%8===4?'#8cfff434':i%8===5?'#94faff1a':'#38d8f300')
+    ctx.fillStyle=light;ctx.fillRect(0,0,w,h)
+    ctx.restore()
+  }
+  if(reefSheet.naturalWidth)drawShelves()
+  else reefSheet.onload=drawShelves
+}
+
 // The two beach paintings have different shore contours. Profiles include
 // the wet sand at the edge of the foam, sampled every 5% of map width.
 const beachEdges=[
@@ -184,12 +295,14 @@ function immersion(edge,y){
 // are separate world-sized sprites, not enlarged parts of the ground.
 function paintTideland(){
   const n=s.site
-  if(n!==1&&n!==2)return
+  if(n!==1&&n!==2&&n!==6)return
   const cv=el('tideland'),seed=landscapeSeed(s),mud=n===2
-  const w=Math.round(view.width/3),h=Math.round(view.height/3)
+  const scale=n===6?Math.max(1.5,view.width/1800,view.height/1800):3
+  const w=Math.round(view.width/scale),h=Math.round(view.height/scale)
   if(cv.width===w&&cv.height===h&&cv.dataset.seed===String(seed))return
   cv.width=w;cv.height=h;cv.dataset.seed=seed
   const ctx=cv.getContext('2d'),rand=randomStream(seed+38)
+  if(n===6)return paintLavaReef(ctx,patch(s),seed)
   const grid=Float32Array.from({length:65536},rand)
   function noise(x,y){
     const i=Math.floor(x),j=Math.floor(y),k=((j&255)<<8)+(i&255)

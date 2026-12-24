@@ -52,6 +52,7 @@ final class TideApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUI
             (() => {
               const check = localStorage.getItem('tidal-journal-1')
               if (!check || !document.querySelector('.intro')) throw Error('initialization')
+              if (document.querySelector('#guide').open) document.querySelector('#skipGuide').click()
               document.querySelector('[data-act=market]').click()
               if (!document.querySelector('#gear5')) throw Error('market')
               return 'WebKit OK · ' + document.title + ' · ' + document.querySelectorAll('.spot').length + ' spots'

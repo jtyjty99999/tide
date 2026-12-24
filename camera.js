@@ -66,6 +66,12 @@ function drawChart(){
         ctx.fillStyle='#32a7b6';ctx.fillRect(x,0,2,Math.max(0,y))
       }
     }
+    if(s.site===6){
+      ctx.fillStyle='#243c57'
+      for(const {x,y,r} of lavaRidges(patch(s),landscapeSeed(s))){
+        ctx.beginPath();ctx.ellipse(x*1.44,y*1.1,r*1.35,r*.85,0,0,Math.PI*2);ctx.fill()
+      }
+    }
     for(const p of patch(s)){
       if(['ripple','shine','slit','hole','barbel','flat'].includes(p.bed))continue
       const x=p.x*1.44,y=p.y*1.1

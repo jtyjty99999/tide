@@ -1,6 +1,10 @@
 'use strict'
-let s=fresh(),storageOK=true
-try{const saved=JSON.parse(localStorage.getItem(cacheKey));s=restore(saved)}catch{storageOK=false}
+let s=fresh(),storageOK=true,firstVisit=true
+try{
+  const saved=JSON.parse(localStorage.getItem(cacheKey))
+  firstVisit=!Array.isArray(saved?.bag)
+  s=restore(saved)
+}catch{storageOK=false}
 const notes=el('releaseNotes'),releaseVersion=notes.dataset.version
 const readKey='tidal-journal-last-release'
 let unread=true
@@ -33,6 +37,7 @@ function sound(type='tap'){
   }catch{}
 }
 function notify(msg){
+  if(menu==='guide')return
   const node=document.createElement('div')
   node.innerHTML=msg
   const list=el('messages')
@@ -265,6 +270,7 @@ function gather(i,hit=false){
       notify(msg+(result.damage?' · 受伤 −'+result.damage+' 体力':''))
     }
     draw()
+    if(menu==='guide')showGuideStep(2)
     if(auto)timer=setTimeout(autoNext,result.reveal?480:1100)
   }
   if(!auto&&actor){
@@ -483,7 +489,7 @@ function command(key,hit=false){
       s.tool=i;notify('已带上'+tools[i].name);return refresh()
     case 'gear':return openMenu('market','gear',i)
     case 'detail':return openMenu('book','全部',i)
-    case 'tab':return openMenu(menu,arg)
+    case 'tab':return openMenu(menu,arg,menu==='tank'?selected:0)
     case 'page':return openMenu('book',tab,i)
     case 'select':
       openMenu('book',tab,i,true)
@@ -564,7 +570,7 @@ document.addEventListener('click',e=>{
   }
 })
 document.addEventListener('keydown',e=>{
-  if(e.repeat||e.metaKey||e.ctrlKey||e.altKey)return
+  if(menu==='guide'||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return
   if(e.key==='Escape'){if(menu)closeMenu();else if(auto)command('auto');return}
   if(menu)return
   if(/^[1-6]$/.test(e.key))command('tool:'+(+e.key-1))
@@ -577,6 +583,67 @@ document.addEventListener('visibilitychange',()=>{
   else if(s.sound)audio?.resume()
 })
 activateCamera();draw();surf();requestAnimationFrame(tick)
+
+// The modal pauses the coast like any other menu. Its transparent button
+// forwards each tap to the normal tool, gathering and inventory commands.
+const guide=el('guide'),guideTarget=el('guideTarget')
+const guideSteps=[
+  ['tool:1','拿起沙铲','点亮框里的沙铲，准备挖贝壳。'],
+  ['spot:4','找找呼吸孔','点一下冒泡的双孔，看看沙下藏着谁。'],
+  ['bag','第一只蛤仔！','点背包查看收获。想换金币，可以去市场卖掉它。']
+]
+let guideStep=0
+function positionGuide(){
+  if(!guide.open||busy)return
+  const target=document.querySelector('[data-act="'+guideSteps[guideStep][0]+'"]')
+  if(!target)return finishGuide()
+  const r=target.getBoundingClientRect(),card=el('guideCard')
+  const cx=r.left+r.width/2,cy=r.top+r.height/2
+  const width=Math.max(58,r.width+14),height=Math.max(58,r.height+14)
+  guideTarget.style.cssText=`left:${cx-width/2}px;top:${cy-height/2}px;width:${width}px;height:${height}px`
+  const left=bound(cx-card.offsetWidth/2,12,guide.clientWidth-card.offsetWidth-12)
+  const top=cy-height/2-card.offsetHeight-24,bottom=cy+height/2+24
+  const below=(guideStep===1||top<56)&&bottom+card.offsetHeight+10<=guide.clientHeight
+  card.classList.toggle('below',below)
+  card.style.left=left+'px'
+  card.style.top=(below?bottom:top)+'px'
+  card.style.setProperty('--arrow',bound(cx-left,21,card.offsetWidth-21)+'px')
+}
+function showGuideStep(step){
+  guideStep=step
+  const [,title,tip]=guideSteps[step]
+  el('guideCount').textContent=(step+1)+' / '+guideSteps.length
+  el('guideTitle').textContent=title
+  el('guideText').textContent=tip
+  guideTarget.setAttribute('aria-label',title)
+  guide.classList.remove('digging')
+  guideTarget.disabled=false
+  positionGuide()
+  guideTarget.focus({preventScroll:true})
+}
+function finishGuide(){
+  guide.close()
+  menu=''
+}
+guide.addEventListener('cancel',e=>{e.preventDefault();finishGuide()})
+guide.addEventListener('click',e=>{
+  e.stopPropagation()
+  if(e.target===el('skipGuide'))return finishGuide()
+  if(e.target!==guideTarget||busy)return
+  const act=guideSteps[guideStep][0]
+  if(guideStep===0){
+    command(act)
+    showGuideStep(1)
+  }else if(guideStep===1){
+    guide.classList.add('digging')
+    guideTarget.disabled=true
+    command(act)
+  }else{
+    finishGuide()
+    command(act)
+  }
+})
+window.addEventListener('resize',positionGuide)
 
 // Load the first scene only. Other locations and the cottage load on demand.
 async function enterCoast(){
@@ -599,5 +666,10 @@ async function enterCoast(){
   }))
   await Promise.race([Promise.all(loading),new Promise(resolve=>setTimeout(resolve,8000))])
   boot.finish()
+  if(firstVisit&&guide.showModal&&!menu&&document.querySelector('.intro')){
+    menu='guide'
+    guide.showModal()
+    showGuideStep(0)
+  }
 }
 enterCoast()

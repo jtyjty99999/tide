@@ -415,7 +415,7 @@ article a{display:block;margin-top:8px;color:#176a73;font-size:13px}
 
 #tideland,#fins,#wake{display:none}
 #scene #land:is([data-site="1"],[data-site="2"]){background-image:none!important}
-#land:is([data-site="1"],[data-site="2"]) #tideland{display:block;width:100%;height:100%;image-rendering:pixelated}
+#land:is([data-site="1"],[data-site="2"],[data-site="6"]) #tideland{display:block;width:100%;height:100%;image-rendering:pixelated}
 .under #body.finned{background:none}
 .under .finned #fins{display:block;width:100%;height:100%;image-rendering:pixelated}
 #player.wading:before{opacity:0}
@@ -587,7 +587,7 @@ article a{display:block;margin-top:8px;color:#176a73;font-size:13px}
 .habitat5,.habitat6{background-image:url(assets/pacific.png);background-size:202% 202%;background-position:0% 100%}
 .habitat6{background-position:100% 100%}
 #land[data-site="5"]~#spots :is(.canopy,.tangle) .habitat{scale:1.38;rotate:12deg}
-#land[data-site="6"]~#seabed .terrain{filter:brightness(.82) hue-rotate(12deg)}
+#land[data-site="6"]~#spots .substrate{scale:1.22}
 .provision{clip-path:inset(4% 2% 2%);background-image:url(assets/provisions.png);background-size:500% 500%;image-rendering:pixelated}
 .face{position:relative}
 .face .provision{position:absolute;right:-5px;bottom:-6px;background-color:#fff1bf;border:2px solid #613820;border-radius:50%}
@@ -633,3 +633,22 @@ article a{display:block;margin-top:8px;color:#176a73;font-size:13px}
   .plinth strong{padding:0 1px}
 }
 @media(prefers-reduced-motion:reduce){.locator{animation:none}}
+
+/* A clear window onto the real button or sand holes, including on rotation. */
+#guide{position:fixed;inset:0;margin:0;padding:0;border:0;background:transparent;max-width:none;max-height:none;width:100%;height:100%;overflow:hidden;color:var(--ink);touch-action:none}
+#guide::backdrop{background:transparent}
+#guideTarget{position:absolute;border:3px solid #fffbd0;border-radius:15px;box-shadow:0 0 0 3px #ffb735,0 0 18px 3px #ffca56,0 0 0 200vmax #0b2637aa}
+#guideTarget:is(:hover,:active,:focus){filter:none;translate:none;outline:none}
+#guideCard{position:absolute;width:min(304px,92vw);padding:14px 18px 16px;pointer-events:none}
+#guideCard div{display:flex;align-items:center;gap:10px;font-size:19px}
+#guideCard small{background:#196e69;border-radius:6px;color:#fff9df;font:bold 14px monospace;padding:4px 7px}
+#guideCard p{margin:6px 0 0;font-size:15px;text-align:left;line-height:1.55}
+#guideCard::after{content:'';position:absolute;left:var(--arrow);bottom:-11px;width:15px;height:15px;translate:-50% 0;rotate:45deg;background:#e7ad63;border:solid var(--ink);border-width:0 3px 3px 0}
+#guideCard.below::after{top:-11px;rotate:225deg;background:#fffbe0}
+#skipGuide{position:absolute;right:calc(14px + var(--sr));top:calc(14px + var(--st));border-radius:20px;background:#113146e6;color:#fff9df;padding:8px 16px;border:2px solid #fff1c699;font-size:15px}
+#guide.digging :is(#guideCard,#guideTarget),body:has(#guide[open]) .intro .tip{display:none}
+@media(max-height:480px){
+  #guideCard{padding:8px 14px 10px}
+  #guideCard div{font-size:16px}
+  #guideCard p{font-size:14px;margin:3px 0 0}
+}
