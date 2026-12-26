@@ -671,6 +671,106 @@ body:has(#guide[open]) #panel{animation:none}
   #guideCard p{font-size:14px;margin:0 0 5px;line-height:1.35}
   #skipGuide{min-height:32px;padding:4px}
 }
+
+/* Move the furniture independently of the cottage walls. */
+.timber:before,.timber:after{
+  content:"";position:absolute;top:13.5%;height:31.5%;left:17.2%;width:20.6%;
+  background:linear-gradient(#6b320938,transparent 20%,#ffd98220 60%,#7c360c38 90%,#5d2a13 91%,#c17a37 92% 94%,#713416 95% 97%,#b1622e 98%),
+  repeating-linear-gradient(90deg,#8f421a 0 .13cqw,#ffc671 .14cqw .3cqw,#db893a .32cqw,#efa455 1.6cqw,#d7873b 2.1cqw)
+}
+.timber:after{left:63.5%;width:36.5%;clip-path:polygon(0 0,55% 0,55% 36%,83% 36%,83% 56%,92% 56%,92% 36%,100% 36%,100% 100%,0 100%)}
+.timber{position:absolute;inset:0}
+.timber{background:linear-gradient(#a45824,#d87e37 25%,#f9ad59 49%,#c16c30 52%,#b96732 56%,#ee9c4a 59%,#ed9f49) right 46.875% / 16.6% 4% no-repeat}
+#furniture :is(.cupboard,.pegboard,.quilt):before{content:"";position:absolute;inset:0;background:var(--img-cottage) var(--cut) no-repeat}
+#furniture .quilt:before{clip-path:polygon(0 0,9% 0,10% 12%,33% 3%,52% 3%,72% 10%,77% 2%,87% 0,88% 36%,100% 69%,100% 100%,18% 100%,0 70%)}
+#furniture .cupboard:before{clip-path:polygon(0 5%,13% 5%,18% 0,83% 0,88% 5%,100% 5%,100% 100%,0 100%)}
+#furniture .pegboard:before{clip-path:polygon(4% 0,93% 0,93% 57%,100% 57%,100% 100%,0 100%,0 57%,4% 57%)}
+#furniture>.fishcase span .animal{width:100%!important;height:100%!important}
+#furniture>.fishcase .plinth svg{width:1em!important;height:1em!important}
+#room.editing #resident{opacity:.22}
+#room.editing #furniture{background:linear-gradient(90deg,#ffffdf24 1px,transparent 1px),linear-gradient(#ffffdf24 1px,transparent 1px);background-size:5% 7.5%}
+#room.editing #furniture>button:not(.door){touch-action:none;cursor:grab;outline:2px dashed #fff6c5b0}
+#room.editing #furniture>button.picked{outline:3px solid #fff187;z-index:2;filter:drop-shadow(0 0 7px #ffb727)}
+#homeBar .houseTitle{display:flex;gap:6px}
+#homeBar .arrangeBar{margin:auto;pointer-events:auto;padding:5px}
+#homeBar .arrangeBar button{padding:5px 9px}
+.arrangeBar select,.filters>*{min-width:0;background:#fffbec;border:2px solid #d69d5e;border-radius:7px;padding:6px;color:var(--ink);font:inherit;font-size:14px}
+@media(max-width:670px){
+  #homeBar .houseStats{display:none}
+  #homeBar .houseTitle{position:static;translate:none}
+  #homeBar .arrangeBar{max-width:100%;font-size:13px}
+  #homeBar .arrangeBar button{padding:5px}
+  .arrangeBar select{width:35vw}
+}
+@media(orientation:portrait){#homeBar .houseTitle [data-act=bed]{display:none}}
+
+/* Exhibits */
+.museumLink{display:flex;width:100%;padding:7px 10px;background:#1f776f;color:#fff3bd;border-radius:8px;margin-bottom:10px;font-size:14px}
+#panel:has(.museum){width:min(960px,96vw);max-height:94dvh}
+.museum .hallBar,.hallTitle,.hallTabs,.filters{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.hallBar>b{color:#20655b}
+.hallTabs{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.hallTabs button,.pending,.seal{background:#f6d89b;border-radius:7px;font-size:14px;padding:6px}
+.seal,.hallTabs .current{color:#fff4d2;background:#286d69}
+article>.seal,article>.action,article>.pending{display:flex;margin:8px auto}
+.hallTitle span{font-size:13px}
+.panorama{overflow:auto;border:4px solid #593623;border-radius:13px;background:#0e3d55}
+.gallery{height:clamp(285px,49dvh,525px);min-width:540px}
+.gallery.habitat3{height:clamp(435px,65dvh,640px)}
+.gallery .aquatic{max-width:86px}
+.gallery .swimmer .animal{animation:none}
+.gallery :is(.swimmer,.prawn){animation-name:cruise}
+@keyframes cruise{0%,100%{transform:translateX(var(--span))}48%{transform:translateX(calc(-1 * var(--span)))}50%{transform:translateX(calc(-1 * var(--span))) scaleX(-1)}98%{transform:translateX(var(--span)) scaleX(-1)}}
+
+.gallery .aquatic.featured{z-index:3;animation-play-state:paused;filter:drop-shadow(0 0 6px #ffdd4b) drop-shadow(0 0 2px white)}
+.gallery .aquatic:hover{animation-play-state:paused}
+.gallery .onBed:before{content:"";position:absolute;left:13%;right:13%;bottom:3%;height:16%;border-radius:50%;background:radial-gradient(ellipse,#1b142a65,transparent 70%);pointer-events:none}
+.plants>span{position:absolute;translate:-50% -50%;width:22%}
+.plants .sprite{background-image:var(--img-habitats);width:100%!important;height:auto!important;aspect-ratio:1;filter:url(#terrain-alpha) drop-shadow(0 3px 4px #12285366)}
+.gallery .invite{position:absolute;top:45%;left:50%;translate:-50% -50%;background:#0f3947cf;padding:10px 18px;border:2px solid #b5fff3;border-radius:20px;color:white}
+.gallery .aeration{pointer-events:none}
+#placard{margin:8px 0;font-size:14px}
+.filters{flex-wrap:wrap;position:sticky;top:0;background:var(--butter);padding:5px 0;z-index:1}
+.filters>*{flex:1}
+.filters input{flex:2;font-size:16px}
+#directoryRows>.row{justify-content:space-between}
+#directoryRows>small{display:block;margin:8px 0}
+.identity{white-space:normal;text-align:left}
+.identity span small{font-size:12px}
+@media(max-width:660px){
+  .hallTabs{grid-template-columns:repeat(4,1fr)}
+  .filters input{flex-basis:100%}
+  #directoryRows .row{padding:5px;gap:4px}
+  #directoryRows button{font-size:13px;padding-inline:4px}
+  .identity{font-size:13px}
+  .hallTitle h3{font-size:16px}
+  .hallTitle span{font-size:11px}
+  .gallery{min-width:460px}
+  .gallery:has(.invite){min-width:0}
+}
+.oxygen{top:calc(var(--gap) + 102px);left:50%;translate:-50% 0;width:174px;height:28px;border-radius:16px;background:#183751;border:2px solid #173452;box-shadow:0 0 0 2px #d1faf1;overflow:hidden}
+.oxygen span{position:absolute;inset:0;background:linear-gradient(#50dede,#1283a6)}
+.oxygen.reserve span{background:#d55037}
+.oxygen b{position:relative;color:white;text-shadow:1px 1px 2px #112d46;font-size:14px}
+@media(orientation:portrait){
+  .oxygen{top:calc(var(--gap) + 135px);width:154px}
+}
+@media(max-height:560px){
+  .oxygen{top:62px;height:24px;width:142px}
+  .oxygen b{font-size:12px}
+}
+#voyage{width:min(620px,94vw,108dvh);border:4px solid var(--ink);background:#fff0c2;padding:8px;border-radius:15px;color:var(--ink);overflow:hidden;text-align:center;box-shadow:var(--shadow)}
+#voyage::backdrop{background:#072739bb;backdrop-filter:blur(4px)}
+#voyage canvas{display:block;width:100%;border-radius:8px;image-rendering:pixelated;margin-bottom:9px}
+#voyage button{position:absolute;top:16px;right:16px;font-size:14px}
+#voyage progress{width:90%;accent-color:#137d7a;height:10px}
+#voyage p{margin:0;font-size:14px}
+
+
+.fins{display:block;image-rendering:pixelated;pointer-events:none;background:none}
+.aquatic:has(.fins),.spot[data-state] .runner:has(.fins),.spot[data-state] .runner .fins,.aquatic .fins{animation:none!important}
+.gallery .aquatic.featured{outline:2px solid #fff1a1;border-radius:50%}
+@media(prefers-reduced-motion:reduce){.gallery .aquatic{animation:none!important}}
 </style>
 <style>/* Touch layout. Keep coordinates in scene space so that switching orientation
    also repositions the character, cage, footprints and harvest targets. */
@@ -968,6 +1068,7 @@ function unpackImage(name,source,progress){
   <div id="messages" role="status" aria-live="polite"></div>
   <div id="cover" hidden><section id="panel" class="panel" role="dialog" aria-modal="true" aria-labelledby="heading"></section></div>
 </main>
+<dialog id="voyage" aria-label="旅途"><canvas width="480" height="246"></canvas><h2></h2><p></p><progress max="1"></progress><button class="action">跳过 ›</button></dialog>
 <dialog id="guide" aria-label="第一次赶海">
   <button id="guideTarget" aria-describedby="guideText"></button>
   <div class="panel" id="guideCard" aria-live="polite">
@@ -976,7 +1077,10 @@ function unpackImage(name,source,progress){
     <progress id="guideProgress" aria-label="引导进度"></progress>
   </div>
 </dialog>
-<template id="releaseNotes" data-version="v1.8.0">
+<template id="releaseNotes" data-version="v1.9.1">
+<section><h3><b>v1.9.0</b>七海博物馆</h3><time>2026-12-26</time>
+<ul><li>海洋博物馆开馆了！从地图、小屋或图鉴进入。每个品种都能在馆里找到自己的展厅。名录可按名称、海域、类别和捐赠状态检索。</li><li>七个展厅等你布置。游览红树林巨缸和垂直珊瑚礁，点水中的生物了解习性。新添 124 种生物，图鉴共 186 种生物、3 件珍藏，新增 7 种潮时限定生物和 3 枚博物馆成就。</li><li>鱼会摆尾划弧，虾探须后弹，螃蟹交替迈步、走走停停。在岸边、水族箱和博物馆都能看到。</li><li>小屋新增「布置」。拖动家具，或选中后点空地摆放。水族箱和标本柜收起后仍保留藏品，床要摆出来才能休息。</li><li>出海时可以看沿海巴士、渡船、快艇、航班和下潜过场，随时可跳过。月牙湾涨潮时会提醒你别走进深水。</li><li>潜具每升一级多用 60 分钟。浅潜满瓶可用 180、240、300 分钟，深潜可用 195、255 分钟。氧气耗尽会带着收获返回月牙湾，地笼留在原处。</li><li>浅潜海域生物售价提高 35%，深潜提高 60%。七家小铺的纪念品改为 680 至 3,980 金币，料理和装备价格不变。</li></ul><div class="patch"><h4><b>v1.9.1</b>捐赠扣除背包库存</h4><time>2026-12-26</time>
+<ul><li>现在每种生物只能从背包捐赠 1 只。卖掉、做成料理或标本后，只有捕获记录无法捐赠。水族箱里的生物要先取回。</li><li>图鉴和名录会显示背包数量，「可捐赠」只列出有库存且尚未入馆的品种。已入馆的生物保留，不补扣库存。</li></ul></div></section>
 <section><h3><b>v1.8.0</b>海边的一天</h3><time>2026-12-24</time>
 <ul><li>新手引导延长到第二天清晨。挖出蛤仔后，查图鉴、逛市场、搭车去黑石屿，看看涨潮和入夜的变化，再回小屋睡个好觉。</li><li>第一次挖到的蛤仔会留下。后续练习里的买票、卖货、快进和休息不改动正式进度，随时可以跳过。</li><li>在「？ → 重温新手引导」可以重新练习，结束时回到原来的海域和位置。</li></ul></section>
 <section><h3><b>v1.7.0</b>初次下海</h3><time>2026-12-24</time>
@@ -1099,7 +1203,7 @@ const tools=[
   ['抄网',[0,125,265],'Ⅱ 级可捕龙虾，Ⅲ 级可发现美人虾'],
   ['鱼叉',[95,180,320],'Ⅱ 级捕石斑，Ⅲ 级可发现豆点裸胸鳝'],
   ['地笼',[0,155,310],'放置 2 小时后收虾蟹，每级多 1 格'],
-  ['潜具',[210,395,500],'Ⅰ 级浅潜，Ⅱ 级深潜，Ⅲ 级节省体力'],
+  ['潜具',[210,395,500],'浅潜氧气 180 / 240 / 300 分钟。Ⅱ 级解锁深潜，深水少 45 分钟。Ⅲ 级节省体力'],
   ['背包',[0,145,315],'容量依次为 12、20、30 格']
 ].map(([name,cost,desc],id)=>({id,name,cost,desc}))
 const rank=['未购入','Ⅰ','Ⅱ','Ⅲ']
@@ -1156,7 +1260,7 @@ const charms=[
   ['流光珠',325,'出售收获的单价提高 20%，向下取整']
 ].map(([name,price,note],id)=>({name,price,note,id}))
 const wearing=(s,id)=>s.worn===id&&s.charms[id]
-const souvenirPrice=i=>45+i*15
+const souvenirPrice=i=>[680,980,1380,1980,2680,3280,3980][i]
 function localBuy(s,type,i){
   if(i!==s.site||!sites[i])return false
   const price=type==='meal'?meals[i].price:type==='souvenir'?souvenirPrice(i):type==='charm'?charms[i].price:null
@@ -1192,9 +1296,36 @@ function cook(s,fish,shrimp){
   s.food[dish]++
   return dish
 }
+function canDonate(s,id){
+  return !!species[id]?.latin&&s.found[id]>0&&!s.donations[id]&&s.bag[id]>=1
+}
+function donate(s,id){
+  if(!canDonate(s,id))return false
+  s.bag[id]--
+  s.donations[id]=1
+  return true
+}
+// Coordinates are top left corners in percent of the room, independent of screen size.
+const roomItems={
+  cabinet:['标本柜',17.2,13.5,20.6,31.4],kitchen:['厨房',43,29,14,18],
+  rack:['工具架',63.5,13.6,19.5,31.4],bed:['床',83.5,25,16.4,24],
+  ...Object.fromEntries([5,2,1,0,3,4,6].map((id,j)=>['tank:'+id,[aquariums[id].name,1.5+j*14,70,13,27]]))
+}
+function defaultLayout(){
+  return Object.fromEntries(Object.entries(roomItems).map(([key,[,x,y]])=>[key,[x,y]]))
+}
+function roomPosition(key,x,y){
+  const [,,,w,h]=roomItems[key]
+  return [Math.max(0,Math.min(100-w,x)),Math.max(11,Math.min(100-h,y))]
+}
+function restAtHome(s){
+  if(!s.layout.bed)return false
+  advance(s,1440-s.time%1440+420);s.energy=100
+  return true
+}
 function fresh(){
   const zero=()=>Array(species.length).fill(0)
-  return {version:5,food:meals.map(()=>0),souvenirs:sites.map(()=>false),charms:sites.map(()=>false),worn:null,
+  return {version:6,air:null,donations:zero(),layout:defaultLayout(),food:meals.map(()=>0),souvenirs:sites.map(()=>false),charms:sites.map(()=>false),worn:null,
     tanks:aquariums.map(a=>a.price?null:[]),seed:Math.floor(Math.random()*4294967296),time:420,energy:100,gold:120,lv:[1,1,1,0,1,0,1],bag:zero(),found:zero(),show:zero(),site:0,tool:1,
     visits:[0],patches:{},trap:null,night:0,sales:0,caged:0,sound:true}
 }
@@ -1212,6 +1343,15 @@ function restore(data){
     const list=data.tanks?.[tank]
     return Array.isArray(list)?list.filter(id=>fitsTank(tank,id)).slice(0,tankLimit):initial
   })
+  saved.donations=species.map(a=>a.latin&&saved.found[a.id]>0&&data.donations?.[a.id]===1?1:0)
+  const full=airSupply(saved)
+  saved.air=full?(Number.isFinite(data.air)?Math.min(full,Math.max(0,data.air)):full):null
+  saved.layout=defaultLayout()
+  for(const key of Object.keys(saved.layout)){
+    const pos=data.layout?.[key]
+    if(pos===null)saved.layout[key]=null
+    else if(Array.isArray(pos)&&pos.length===2&&pos.every(Number.isFinite))saved.layout[key]=roomPosition(key,...pos)
+  }
   // Version 3 already uses scrolling maps. Preserve its patches and trap location.
   if(!(data.version>=3)){
     saved.patches={}
@@ -1227,14 +1367,17 @@ const medals=[
   ['小小博物馆','陈列 5 种不同的标本或珍藏',s=>s.show.filter(Boolean).length>=5],
   ['渔市常客','累计卖出 1,000 金币',s=>s.sales>=1000],
   ['寻宝专家','找到 3 种珍藏',s=>[3,11,15].every(id=>s.found[id])],
-  ['珊瑚花园','找到星砂礁的全部 12 种生物',s=>sites[3].ids.every(i=>!species[i].latin||s.found[i])],
+  ['珊瑚花园','找到星砂礁的 12 种生物',s=>sites[3].ids.filter(i=>species[i].latin&&s.found[i]).length>=12],
   ['追潮人','收获一种限定时段的生物',s=>Object.keys(windows).some(i=>s.found[i])],
   ['暗夜双星','记录虎斑宝贝和豆点裸胸鳝',s=>s.found[39]&&s.found[44]],
   ['海洋博物学家','记录 46 种生物',s=>species.filter(a=>a.latin&&s.found[a.id]).length>=46],
   ['海边饲养员','在五种水族箱里各放养至少一只生物',s=>s.tanks.filter(t=>t?.length).length>=5],
   ['七海足迹','到访全部 7 处海域',s=>s.visits.length===sites.length],
   ['环球收藏家','集齐 7 件地方纪念品',s=>s.souvenirs.every(Boolean)],
-  ['远洋图鉴','记录全部 62 种生物',s=>species.every(a=>!a.latin||s.found[a.id])]
+  ['远洋图鉴','记录 62 种生物',s=>marineLife.filter(a=>s.found[a.id]).length>=62],
+  ['开馆纪念','向海洋博物馆捐赠第一个品种',s=>count(s.donations)>0],
+  ['七海之友','每个展厅都有捐赠记录',s=>sites.every(site=>site.ids.some(id=>s.donations[id]))],
+  ['海洋馆长','集齐海洋博物馆全部 186 种生物',s=>count(s.donations)===marineLife.length]
 ]
 function inWindow(s,id){
   return windows[id]==null||Math.floor(s.time%1440/180)*3===windows[id]
@@ -1296,6 +1439,169 @@ const shores=[
   ['', 'canopy tangle canopy boulder crevice tangle canopy crevice boulder canopy tangle boulder tangle crevice boulder canopy crevice tangle shine'],
   ['', 'basalt bloom bloom haven basalt bloom haven basalt basalt haven bloom basalt haven bloom basalt bloom haven basalt shine']
 ]
+// New records are append-only. Each row carries the accepted WoRMS taxon ID.
+const expeditions=[
+  [
+    ["四角蛤蜊","Mactra quadrangularis",505707,"hole","clam","d7b283",2,78,"近岸","壳顶突出，薄壳略呈三角形，在细沙底滤食。"],
+    ["西施舌","Mactra antiquata",505711,"hole","clam","f2dbbe",0,34,"近岸","白色的斧足宽厚，能迅速钻入浅海的沙底。"],
+    ["青蛤","Cyclina sinensis",367957,"hole","clam","71654d",1,42,"近岸","近圆形的壳上有细密的同心生长纹，能适应河口盐度变化。"],
+    ["毛蚶","Anadara kagoshimensis",504360,"shell","rib","956644",2,80,"近岸","放射肋很明显，壳皮上带有褐色的毛。"],
+    ["魁蚶","Anadara broughtonii",504357,"shell","rib","ad5143",0,36,"近岸","壳厚且膨大，隆起的肋从壳顶向外展开。"],
+    ["中国蛤蜊","Mactra chinensis",367847,"shell","clam","c6aa90",1,44,"近岸","壳面光滑，常见浅色放射带，生活在浅海沙底。"],
+    ["长竹蛏","Solen strictus",367772,"slit","razor","d9ad54",1,51,"近岸","两壳细长如竹筒，靠发达的足在沙中垂直钻掘。"],
+    ["大竹蛏","Solen grandis",367773,"slit","razor","b98952",2,89,"近岸","壳长而直，两端开口，埋在潮间带以下的沙泥中。"],
+    ["彩虹明樱蛤","Iridona iridescens",849098,"slit","clam","efa995",0,26,"近岸","壳薄而扁，粉白的壳面有细小的生长线。"],
+    ["泥螺","Bullacta caurina",1340048,"trail","moon","dbb481",1,53,"近岸","壳薄而小，柔软的身体不能完全缩入壳内，常爬行在潮滩上。"],
+    ["圆球股窗蟹","Scopimera globosa",444911,"ghost","crab","e6ba75",2,72,"近岸","沙色小蟹在洞口筛沙觅食，留下许多小沙球。"],
+    ["哈氏仿对虾","Mierspenaeopsis hardwickii",585389,"ripple","shrimp","887040",0,28,"近岸","背部有褐色横带，额角稍向上弯，生活在近海沙泥底。"],
+    ["周氏新对虾","Metapenaeus joyneri",377538,"ripple","shrimp","d99171",1,55,"夜间","体色半透明，有细小色点，在近岸沙泥底活动。"],
+    ["日本鼓虾","Alpheus japonicus",514899,"grass","pistol","ca6041",1,43,"夜间","两螯一大一小，大螯迅速闭合时能发出响声。"],
+    ["半滑舌鳎","Cynoglossus semilaevis",274225,"ripple","flat","a98057",2,81,"近岸","身体像长舌，两眼在左侧，常贴着沙泥休息。"],
+    ["花鲈","Lateolabrax spilonotus",1860501,"ripple","spots","91a9ad",3,165,"夜间","银灰体侧散布黑点，幼鱼常在河口寻找小鱼虾。"],
+  ],
+  [
+    ["长牡蛎","Magallana gigas",836033,"whelk","oyster","a6a28c",1,60,"礁岸","壳形随附着面而变，常在礁岸形成密集的牡蛎床。"],
+    ["厚壳贻贝","Mytilus coruscus",506159,"mussel","mussel","414577",2,98,"礁岸","壳大而厚，靠一束足丝牢牢系在浪区岩石上。"],
+    ["栉孔扇贝","Scaeochlamys farreri",852332,"kelp","fan","df7050",0,35,"礁岸","壳顶两侧的耳大小不一，放射肋上常有细鳞。"],
+    ["锈凹螺","Tegula rustica",828305,"ledge","cone","756a64",1,62,"礁岸","暗色壳呈圆锥形，用齿舌刮食岩面藻类。"],
+    ["疣荔枝螺","Reishia clavigera",397003,"whelk","spire","aa7b52",1,69,"礁岸","壳上有成列瘤突，常在岩岸捕食藤壶和牡蛎。"],
+    ["珠带拟蟹守螺","Batillaria attramentaria",397021,"ledge","spire","847456",2,88,"礁岸","沿浅滩和岩岸移动，细长的螺壳带有螺旋纹。"],
+    ["朝鲜花冠螺","Lunella correensis",413414,"ledge","moon","888956",0,44,"礁岸","壳面有结节，借齿舌刮取岩石上的藻膜。"],
+    ["日本花棘石鳖","Liolophura japonica",386278,"ledge","chiton","94634a",1,71,"礁岸","背上八片壳板依次排列，能顺着不平的岩面弯曲。"],
+    ["高野近方蟹","Hemigrapsus takanoi",389288,"rock","crab","976748",2,90,"礁岸","小型方蟹，雄蟹螯的掌部有绒毛，常躲在石下。"],
+    ["平背蜞","Gaetice depressus",444753,"rock","crab","637968",0,46,"礁岸","甲壳扁平，能钻进潮间带的狭小缝隙。"],
+    ["日本大眼蟹","Macrophthalmus japonicus",367848,"pool","crab","899bc2",1,73,"礁岸","眼柄细长，背甲宽而扁，沿潮沟边的沙泥觅食。"],
+    ["日本长臂虾","Palaemon pacificus",220148,"pool","shrimp","e4b65a",1,61,"夜间","长长的额角向前伸，透明身体上可见细条纹。"],
+    ["指鼓虾","Alpheus digitalis",514862,"pool","pistol","b7784f",2,99,"夜间","大螯明显，常在潮池边的石块下藏身。"],
+    ["斑头六线鱼","Hexagrammos agrammus",279410,"kelp","bars","86ab65",0,36,"礁岸","体色多变，斑驳的花纹让它隐没在海藻之间。"],
+    ["褐石斑鱼","Epinephelus bruneus",273840,"pool","spots","a69373",1,63,"礁岸","体侧有不规则暗色云斑，幼鱼常在浅礁活动。"],
+    ["真鲷","Pagrus major",273976,"ripple","bream","ef7776",3,178,"礁岸","银红色的身体上有蓝点，臼齿能咬碎小贝壳。"],
+  ],
+  [
+    ["呼唤招潮蟹","Gelasimus vocans",955174,"pencil","fiddle","f6a23e",0,41,"白天","雄蟹会用颜色鲜亮的大螯在泥滩上挥舞。"],
+    ["杜氏招潮蟹","Tubuca dussumieri",955313,"pencil","fiddle","8e71aa",1,68,"白天","雄蟹有一只细长的大螯，在红树旁的泥滩上挥螯求偶。"],
+    ["环足招潮蟹","Austruca annulipes",955178,"pencil","fiddle","dce1cd",1,75,"白天","细小步足带有环纹，雄蟹的大螯与身体形成强烈反差。"],
+    ["锯缘青蟹","Scylla serrata",208814,"roots","swimcrab","448573",3,171,"河口","背甲边缘像锯齿，最后一对步足扁平，能在潮沟里游动。"],
+    ["橄榄青蟹","Scylla olivacea",442831,"roots","swimcrab","9a673e",0,50,"河口","螯和步足常带橙褐色，能在红树林的潮沟中活动。"],
+    ["褶痕相手蟹","Parasesarma plicatum",207569,"crab","crab","b8593b",1,58,"河口","方形背甲，低潮时会收集和啃食红树落叶。"],
+    ["红螯相手蟹","Chiromantes haematocheir",444497,"crab","crab","e44a37",2,96,"河口","鲜红色的螯很醒目，在近水的潮湿陆地也能活动。"],
+    ["角眼沙蟹","Ocypode ceratophthalmus",207578,"crab","crab","bba66d",0,52,"河口","长眼柄抬高视野，在潮间带上部掘穴。"],
+    ["红树蚬","Geloina expansa",747114,"roots","clam","62584d",1,60,"河口","厚壳表面有粗生长纹，埋在红树根间的泥里。"],
+    ["香港巨牡蛎","Magallana hongkongensis",836038,"oyster","oyster","a9a388",1,67,"河口","能适应河口较低的盐度，一侧壳固定在硬物上。"],
+    ["纵带滩栖螺","Littoraria melanostoma",445603,"log","spire","b39355",2,105,"河口","壳口内侧较暗，常沿着红树枝干上下爬行。"],
+    ["泥蚶","Tegillarca granosa",504471,"oyster","rib","dbba93",0,42,"河口","厚实的壳上有带颗粒的隆肋，生活在河口泥滩。"],
+    ["刀额新对虾","Metapenaeus ensis",210392,"roots","shrimp","c0a182",1,69,"河口","幼虾会进入咸淡水交汇的河口生长，额角细长。"],
+    ["日本沼虾","Macrobrachium nipponense",587405,"log","pistol","71977a",2,107,"夜间","第二对步足细长，常在淡水到低盐的河口觅食。"],
+    ["射水鱼","Toxotes jaculatrix",283021,"roots","bars","dfcf80",3,172,"河口","体侧有深色斑带，能向水面上方喷水击落昆虫。"],
+    ["金鼓鱼","Scatophagus argus",276970,"roots","bream","93be64",1,71,"河口","身体侧扁近圆，青黄色的体侧分布着黑色圆斑。"],
+    ["大鳞鲻","Planiliza macrolepis",1043424,"log","stripe","84b6ae",1,59,"河口","背部青灰，鳞片较大，常成群在河口浅水活动。"],
+  ],
+  [
+    ["蓝倒吊","Paracanthurus hepatus",219676,"branch","tang","326cec",2,121,"白天","钴蓝色身体上有黑色曲纹，尾鳍鲜黄，受惊时钻入枝珊瑚。"],
+    ["粉蓝刺尾鱼","Acanthurus leucosternon",219628,"fan","tang","50c5ed",0,77,"白天","黑脸、白喉、黄色背鳍，常在浅礁啃食藻类。"],
+    ["帆鳍刺尾鱼","Zebrasoma velifer",712902,"table","disc","c7a351",1,85,"白天","背鳍和臀鳍高耸，展开时像一面帆。"],
+    ["角镰鱼","Zanclus cornutus",220083,"fan","banner","efc831",2,123,"白天","长长的背鳍丝拖在身后，白、黑、黄三色条带醒目。"],
+    ["人字蝶","Chaetodon vagabundus",218754,"fan","disc","ffe384",0,79,"白天","两列斜线在体侧汇成人字，尾柄有黑带。"],
+    ["月眉蝶","Chaetodon lunulatus",398549,"table","disc","f6a89b",1,87,"白天","身上布满细斜纹，臀鳍有橙红色，常成对活动。"],
+    ["鞍斑双锯鱼","Amphiprion polymnus",212781,"anemone","clown","704130",1,94,"白天","背部的白斑像马鞍，常在沙底海葵旁活动。"],
+    ["白条双锯鱼","Amphiprion frenatus",278394,"anemone","clown","ed4729",2,113,"白天","成鱼通体红橙，眼后通常只有一道白色宽带。"],
+    ["颈环双锯鱼","Amphiprion perideraion",278403,"anemone","clown","f19e8f",0,69,"白天","背部有白色纵线，面颊后方有一条窄白带。"],
+    ["蓝魔鱼","Chrysiptera cyanea",218781,"branch","reef","1489f9",1,96,"白天","体色亮蓝，常靠近珊瑚和碎石，雄鱼会保卫巢区。"],
+    ["六带豆娘鱼","Abudefduf sexfasciatus",159289,"branch","bars","bce0df",2,115,"珊瑚礁","浅色体侧有黑带，尾鳍上下缘各有一条黑纹。"],
+    ["华丽蝴蝶鱼","Chaetodon ornatissimus",273352,"fan","disc","ff9c4c",4,331,"白天","白底橙色斜带和黑色眼带很明显，主要啃食珊瑚虫。"],
+    ["隆头鹦哥鱼","Bolbometopon muricatum",219074,"table","bream","43aa8a",3,206,"珊瑚礁","成鱼前额高高隆起，强壮的喙能咬碎珊瑚骨骼。"],
+    ["六线拟唇鱼","Pseudocheilinus hexataenia",208915,"clean","stripe","994dce",1,86,"珊瑚礁","橙色细纵纹穿过紫蓝色的身体，在礁缝间穿梭。"],
+    ["星鲈","Variola louti",218304,"grotto","spots","c15346",2,124,"珊瑚礁","月牙形尾鳍边缘鲜黄，身上有细小蓝点。"],
+    ["多鳞霞蝶鱼","Hemitaurichthys polylepis",277575,"branch","disc","f3c83b",0,80,"白天","体侧大片白色三角区域，在礁坡上方成群滤取浮游动物。"],
+    ["蓝身拳师虾","Stenopus tenuirostris",210368,"grotto","pistol","b280dc",1,88,"夜间","细长触须与带环纹的螯足伸出岩缝，腹部偏蓝紫。"],
+    ["白袜虾","Lysmata debelius",515365,"clean","shrimp","d63826",2,126,"珊瑚礁","体色鲜红，步足末端像白袜，常在礁洞里清洁鱼体。"],
+    ["安汶驼背虾","Thor amboinensis",107534,"anemone","shrimp","d99136",0,63,"珊瑚礁","体侧有白色大斑，常翘起腹部在海葵旁摆动。"],
+    ["瓷蟹","Neopetrolisthes maculatus",217271,"anemone","crab","ead4bf",1,90,"珊瑚礁","身体扁平有小斑点，展开扇状口器从水中过滤颗粒。"],
+    ["白斑珊瑚蟹","Trapezia guttata",210175,"branch","crab","efe1bb",1,97,"珊瑚礁","浅色背甲近梯形，躲在分枝珊瑚之间。"],
+    ["紫口珊瑚螺","Drupella cornus",212155,"table","spire","b7926a",2,116,"珊瑚礁","粗糙的壳面有瘤突，常在硬珊瑚上活动。"],
+    ["货贝","Monetaria moneta",216874,"conch","cowrie","efdb73",0,72,"珊瑚礁","壳小而光滑，腹面的窄缝两侧有齿，曾被用作货币。"],
+    ["环纹货贝","Monetaria annulus",216875,"conch","cowrie","e2c889",1,99,"珊瑚礁","浅色的壳背上有橙黄圆环，常在浅礁石块下出现。"],
+  ],
+  [
+    ["鞍带石斑鱼","Epinephelus lanceolatus",218224,"grotto","spots","758061",3,231,"深礁","体型很大的石斑鱼，幼鱼有醒目的黑黄斑块。"],
+    ["老鼠斑","Cromileptes altivelis",218193,"grotto","bream","d7d8cb",0,110,"深礁","头小背部拱起，浅色身体上有黑色圆斑。"],
+    ["豹纹鳃棘鲈","Plectropomus leopardus",218261,"grotto","spots","e46346",1,118,"深礁","成鱼常呈红褐色，体侧和头部有许多蓝点。"],
+    ["红鳍笛鲷","Lutjanus erythropterus",276534,"wreck","bream","dc7567",1,125,"深礁","红色的鳍与银红身体相连，常在深礁附近活动。"],
+    ["黄口裸胸鳝","Gymnothorax nudivomer",217488,"grotto","eel","b3884c",2,163,"夜间","深色身体上密布浅点，口腔内呈亮黄色。"],
+    ["波纹裸胸鳝","Gymnothorax undulatus",217508,"grotto","eel","735f52",0,100,"夜间","身体上的明暗斑纹交织成波纹，常在夜里出洞。"],
+    ["黄边裸胸鳝","Gymnothorax flavimarginatus",217495,"grotto","eel","908844",1,127,"夜间","身上有细小斑点，背鳍和臀鳍边缘泛黄。"],
+    ["大眼鲷","Priacanthus macracanthus",273765,"wreck","bream","ee5955",2,165,"夜间","眼睛很大，通体红色，夜间捕食小鱼和甲壳类。"],
+    ["大眼鲹","Caranx sexfasciatus",218404,"wreck","stripe","93bccc",0,102,"深礁","眼睛较大，尾柄细而有力，喜欢成群绕礁巡游。"],
+    ["海鸡母笛鲷","Lutjanus bohar",218479,"fan","bream","b54d44",1,129,"深礁","体色偏红褐，幼鱼背部常有两个白斑。"],
+    ["紫红笛鲷","Lutjanus argentimaculatus",218498,"fan","bream","ba6672",1,136,"深礁","幼鱼会进入河口，成鱼移往较深的岩礁。"],
+    ["多带副绯鲤","Parupeneus multifasciatus",277820,"barbel","bars","c78186",2,155,"深礁","下巴有一对长须，能探查沙砾中的小动物。"],
+    ["豹纹鲆","Bothus pantherinus",219795,"flat","flat","ae966a",0,111,"深礁","扁平的身体散布深浅斑纹，伏在沙地上伪装。"],
+    ["长尾大眼鲷","Cookeolus japonicus",127003,"wreck","bream","d45032",1,119,"夜间","鳍条修长，身体红色，大眼适合在昏暗水层觅食。"],
+    ["锦绣龙虾","Panulirus ornatus",107706,"grotto","lobster","39a796",4,366,"夜间","步足有醒目的环带，腹节上有明亮的斑点。"],
+    ["日本龙虾","Panulirus japonicus",210356,"grotto","lobster","b84425",3,241,"夜间","头胸甲多棘，有一对粗长的触角，常在夜晚出洞。"],
+    ["地图宝螺","Leporicypraea mappa",396637,"flat","cowrie","e69447",3,229,"深礁","壳背有曲折的褐色细纹，中央常有一条不规则的纵线。"],
+    ["大鹑螺","Tonna galea",141687,"flat","moon","bb8356",1,128,"深礁","膨大的壳上有宽阔螺肋，捕食海参等无脊椎动物。"],
+  ],
+  [
+    ["加州金鲈","Hypsypops rubicundus",281130,"canopy","bream","f4781e",2,158,"藻林","成年鱼通体橙色，雄鱼会守卫岩礁上的藻巢。"],
+    ["加州海带绿鳕","Hexagrammos decagrammus",240732,"tangle","spots","9a8f56",0,95,"藻林","雄鱼体侧常有蓝色斑点，雌鱼则有橙褐小斑。"],
+    ["蓝平鲉","Sebastes mystinus",274823,"canopy","spots","588eae",1,122,"藻林","体色蓝灰，常在藻林和礁石上方成群活动。"],
+    ["铜平鲉","Sebastes caurinus",274780,"boulder","bars","b87454",2,141,"藻林","体侧有铜色斑块，沿侧线常有浅色条纹。"],
+    ["朱红平鲉","Sebastes miniatus",274820,"crevice","spots","e44e39",0,97,"藻林","红色鱼身上常有浅色斑块，生活在岩礁区。"],
+    ["草平鲉","Sebastes rastrelliger",274839,"tangle","bars","657747",1,124,"藻林","深绿色到褐色的斑驳身体很像海草。"],
+    ["橄榄平鲉","Sebastes serranoides",274852,"canopy","stripe","8e9e56",1,112,"藻林","黄绿色背部有浅色斑点，常在礁石间追逐小鱼。"],
+    ["褐平鲉","Sebastes auriculatus",274773,"boulder","spots","92674a",2,150,"藻林","鳃盖后方的深色斑块很显眼，幼鱼常在海湾生活。"],
+    ["海带海鲫","Brachyistius frenatus",240721,"canopy","stripe","d6a454",0,106,"藻林","沿着海带叶片活动，母鱼直接产下幼鱼。"],
+    ["豹纹三齿鲨","Triakis semifasciata",279060,"canopy","shark","8b9da4",4,354,"藻林","背部的鞍状斑和圆斑相间，常在浅湾底部巡游。"],
+    ["加州虎鲨","Heterodontus francisci",276694,"crevice","shark","aa8761",3,229,"藻林","两枚背鳍前方各有棘，白天常躲在岩缝。"],
+    ["珍宝蟹","Metacarcinus magister",440388,"boulder","swimcrab","ae6550",0,108,"藻林","宽大的甲壳边缘有锯齿，螯尖浅色，常在沙底活动。"],
+    ["红岩蟹","Cancer productus",440382,"boulder","crab","c9432d",1,116,"藻林","粗壮的螯尖呈黑色，喜欢岩石和碎石底。"],
+    ["加州羊蟹","Loxorhynchus grandis",441602,"tangle","spider","b87756",1,123,"藻林","步足细长，甲壳表面常附着海藻与其他生物。"],
+    ["斑点虾","Pandalus platyceros",423632,"crevice","shrimp","de5542",2,142,"藻林","红色身体上有几对醒目的白斑，触须长。"],
+    ["绿鲍","Haliotis fulgens",445325,"boulder","ear","50846d",0,98,"藻林","厚壳内侧泛蓝绿珠光，生活在多岩的海岸。"],
+    ["粉鲍","Haliotis corrugata",445308,"boulder","ear","cf9091",3,233,"藻林","壳面粗糙有褶皱，壳缘有一排呼吸孔。"],
+  ],
+  [
+    ["阿喀琉斯刺尾鱼","Acanthurus achilles",272957,"basalt","tang","34344b",2,152,"白天","近黑色的身体在尾柄前有一块橙红色泪滴斑。"],
+    ["橙棘刺尾鱼","Acanthurus olivaceus",219625,"bloom","tang","91967e",0,108,"白天","成鱼胸鳍上方有狭长的橙色肩斑。"],
+    ["眼纹刺尾鱼","Acanthurus dussumieri",219641,"basalt","tang","869894",1,135,"白天","眼部有一条浅色带，尾鳍上分布细点。"],
+    ["白颊刺尾鱼","Acanthurus nigricans",219638,"basalt","tang","454962",1,123,"白天","暗色脸颊带有一枚白斑，尾柄附近有黄边。"],
+    ["夏威夷多带蝴蝶鱼","Chaetodon multicinctus",273349,"bloom","disc","f3db99",2,161,"白天","体侧有多条竖带，常成对在珊瑚区活动。"],
+    ["四斑蝴蝶鱼","Chaetodon quadrimaculatus",273356,"bloom","disc","ffd13a",0,98,"白天","背部黑色区域有两对显眼的白斑。"],
+    ["夏威夷豆娘鱼","Dascyllus albisella",278448,"bloom","bream","51638e",1,125,"火山礁","幼鱼深色体侧有白斑，常躲在分枝珊瑚旁。"],
+    ["夏威夷拟花鮨","Compsanthias hawaiiensis",1758487,"haven","reef","ed766a",2,163,"白天","身体带粉红色，常在礁坡上方成群捕食浮游动物。"],
+    ["带纹眶锯雀鲷","Plectroglyphidodon fasciolatus",1592381,"basalt","reef","96774c",0,100,"白天","身体呈橄榄褐色，常在浅礁守护自己的藻区。"],
+    ["火焰刺尻鱼","Centropyge loriculus",402161,"bloom","bars","fb4d26",4,367,"火山礁","体色鲜红带黑色竖纹，背鳍和臀鳍后缘泛蓝。"],
+    ["波氏刺尻鱼","Centropyge potteri",278848,"bloom","stripe","ed7825",1,134,"火山礁","橙色底上有密集蓝色细纹，常在夏威夷岩礁啃食藻类。"],
+    ["鹦嘴鹦哥鱼","Scarus psittacus",219125,"haven","reef","4fc6b6",2,153,"白天","喙状的齿板能刮取礁面藻类，体色随生长阶段变化。"],
+    ["叉尾长颌鱼","Aphareus furca",218470,"haven","stripe","889cc1",0,109,"火山礁","体形修长、尾鳍深叉，体侧常泛蓝紫光泽。"],
+    ["细纹方蟹","Grapsus tenuicrustatus",207529,"basalt","crab","8e5544",1,136,"火山礁","背甲较扁，步足有力，善于在浪区岩石间奔跑。"],
+    ["雕纹扇虾","Parribacus antarcticus",210364,"basalt","lobster","b98249",2,155,"夜间","第二对触角扁平如铲，白天常藏在岩石下。"],
+    ["白星宝螺","Lyncina vitellus",530884,"basalt","cowrie","ad7241",0,111,"火山礁","深棕色的光滑壳面散布白色圆点，白天常躲藏在礁石下面。"],
+  ],
+]
+const rareHours={花鲈:18,真鲷:6,射水鱼:9,华丽蝴蝶鱼:12,锦绣龙虾:21,豹纹三齿鲨:15,火焰刺尻鱼:6}
+expeditions.forEach((records,site)=>{
+  for(const [name,latin,taxon,bed,art,color,rarity,price,habit,note] of records){
+    const id=species.length
+    const group=['fiddle','crab','swimcrab','spider'].includes(art)?'蟹类':
+      ['shrimp','pistol','lobster'].includes(art)?'虾类':
+      ['clam','rib','razor','moon','ear','oyster','fan','spire','cone','chiton','cowrie','mussel'].includes(art)?'贝类':'鱼类'
+    const tool=group==='鱼类'?3:group==='虾类'?2:site===0&&group==='贝类'?1:0
+    const sign=bed==='ripple'?(tool===2?'shrimp':'fish'):bed
+    const hurt=group==='蟹类'?4+rarity*2:['shark','lobster','eel'].includes(art)?12:0
+    const need=rarity>=3?3:rarity===2?2:1
+    const url='https://www.marinespecies.org/aphia.php?p=taxdetails&id='+taxon
+    species.push({id,name,latin,tool,price,sign,note,habit,hurt,url,group,need,rarity,art,color:'#'+color})
+    sites[site].ids.push(id)
+    substrates[bed].push(id)
+    tiers[rarity].push(id)
+    if(rareHours[name]!=null)windows[id]=rareHours[name]
+  }
+})
+const marineLife=species.filter(a=>a.latin)
+const originSite=species.map(a=>sites.find(site=>site.ids.includes(a.id)).id)
+
 const landing=site=>site===0?{x:43,y:44}:{x:49,y:55}
 const dailyLayouts=new Map()
 // Five banks share one continuous world. The middle bank straddles the
@@ -1327,7 +1633,10 @@ function coastLayout(s){
         let x=cx+(rand()-.5)*31,y=cy+(rand()-.5)*30
         // Keep the first dig in easy reach, including short landscape phones.
         if(n===0&&!zone&&i===4){x=48+rand()*.8;y=44+rand()*.9}
-        if(coastWater&&n<2){
+        if(n===0&&zone===2&&bed==='grass'&&i===3){
+          // A stand in the shallows stays reachable during the evening flood.
+          y=82-.79*x+rand()*6
+        }else if(coastWater&&n<2){
           // Both desktop and portrait artwork must have water at this point.
           // Reserve room for a startled fish to dart sideways along the shore.
           const line=n===0?(bed==='ripple'?52:55):64
@@ -1373,7 +1682,7 @@ function populate(s){
     if(night&&[32,33,40].includes(id))p.sign=id===40?'roost':'tentacles'
   }
   if(special!=null){
-    const options=map.filter(p=>substrates[p.bed].includes(special)&&!wet(s,p))
+    const options=map.filter(p=>substrates[p.bed].includes(special)&&!wet(s,p)&&!offshore(s,p))
     occupy(shuffle(options)[0],special)
   }
   for(let zone=0;zone<5;zone++){
@@ -1381,14 +1690,20 @@ function populate(s){
     function settle(id){
       const options=rows.filter(p=>p.id==null&&substrates[p.bed].includes(id))
       if(!options.length)return
+      if(species[id].sign==='rock'&&rows.filter(p=>p.bed==='rock'&&p.id!=null).length>=3)return
+      if(species[id].sign==='table'&&map.filter(p=>p.bed==='table'&&p.id!=null).length>=12)return
       const dry=options.filter(p=>!wet(s,p))
       occupy(shuffle(dry.length?dry:options)[0],id)
     }
     if(!zone&&s.site===0&&s.time<540)occupy(rows[4],0)
     const anchors=[[8,48,1,16,17],[4,22,21,2,12],[9,29,31,night?6:5],[10,32,34,41,36],[7,42,45],[49,54,51,52],[58,59,64,night?62:57]][s.site]
-    for(const i of anchors)if(!zone||Math.random()<.78)settle(i)
+    for(const i of anchors)if(!zone||Math.random()<.28)settle(i)
     const options=site.ids.filter(i=>species[i].latin&&windows[i]==null&&weight(i,night)&&!rows.some(p=>p.id===i))
-    for(const id of shuffle(options)){
+    // Spread new encounters across banks, leaving genuine empty cover.
+    const limit=Math.ceil(rows.length*.54)
+    const present=new Set(map.map(p=>p.id))
+    for(const id of shuffle(options).sort((a,b)=>Number(present.has(a))-Number(present.has(b)))){
+      if(rows.filter(p=>p.id!=null).length>=limit)break
       const a=species[id]
       if(Math.random()<(a.rarity<2?(zone?.73:1):night&&a.habit==='夜间'?.86:.47))settle(id)
     }
@@ -1407,14 +1722,20 @@ function searchable(s,p){
   return !wet(s,p)&&p.bed!=='shine'&&p.bed!=='ripple'&&!p.gone
 }
 function inspectEmpty(s,p){
-  if(!patch(s).includes(p)||visible(s,p)||!searchable(s,p)||p.checked)return false
+  if(s.air===0||!patch(s).includes(p)||visible(s,p)||!searchable(s,p)||p.checked)return false
   p.checked=true
   advance(s,2)
   return true
 }
 function patch(s){return s.patches[s.site]??=populate(s)}
-function wet(s,p){return p.band>0&&(phase(s.time)===2||phase(s.time)===1&&p.band===2)}
+function wadingLimit(s,x){
+  const tide=phase(s.time)
+  return s.site===0&&(tide===1||tide===2)?Math.max(0,(tide===1?75:88)-.79*x):0
+}
+function offshore(s,p){return p.y<wadingLimit(s,p.x)-.001}
+function wet(s,p){return offshore(s,p)||p.band>0&&(phase(s.time)===2||phase(s.time)===1&&p.band===2)}
 function advance(s,minutes){
+  if(s.air!=null)s.air=Math.max(0,s.air-minutes)
   const before=Math.floor(s.time/180)
   s.time+=minutes
   if(Math.floor(s.time/180)!==before)s.patches={}
@@ -1423,14 +1744,25 @@ function price(s,i){return tools[i].cost[s.lv[i]]}
 function buy(s,i){
   const gold=price(s,i)
   if(gold==null||s.gold<gold)return false
-  s.gold-=gold;s.lv[i]++;return true
+  const previous=airSupply(s)
+  s.gold-=gold;s.lv[i]++
+  if(i===5&&s.air>0)s.air+=airSupply(s)-previous
+  return true
 }
+// A tank lasts a fixed number of in-game minutes. Transit is above water.
+function airSupply(s,i=s.site){
+  if(!sites[i].dive||s.lv[5]<sites[i].dive)return null
+  return [0,180,240,300][s.lv[5]]-(sites[i].dive===2?45:0)
+}
+const diveBonus=[0,0,0,35,60,35,60]
 function travel(s,i){
   const a=sites[i]
   if(s.site===i||s.gold<a.fare||s.lv[5]<a.dive)return false
   s.gold-=a.fare;s.site=i
   if(!s.visits.includes(i))s.visits.push(i)
+  s.air=null
   advance(s,[10,20,30,40,50,100,150][i])
+  s.air=airSupply(s)
   return true
 }
 function keep(s,id){
@@ -1438,7 +1770,10 @@ function keep(s,id){
   s.bag[id]++;s.found[id]++;if(dark(s.time))s.night++
   return true
 }
-const sellPrice=(s,a)=>wearing(s,6)?Math.floor(a.price*1.2):a.price
+function sellPrice(s,a){
+  const base=Math.round(a.price*(100+(a.latin?diveBonus[originSite[a.id]]:0))/100)
+  return wearing(s,6)?Math.floor(base*1.2):base
+}
 function sell(s,id,qty){
   if(!Number.isInteger(qty)||qty<=0||qty>s.bag[id])return
   s.bag[id]-=qty
@@ -1457,7 +1792,7 @@ function chance(s,a){
 function attempt(s,p,skill=0){
   if(p.id==null)return
   const a=species[p.id], odds=chance(s,a)
-  if(!patch(s).includes(p)||!visible(s,p)||!sites[s.site].ids.includes(p.id)||s.lv[5]<sites[s.site].dive||free(s)<1||s.energy<cost(s)||!odds||s.tool!==a.tool)return
+  if(s.air===0||!patch(s).includes(p)||!visible(s,p)||!sites[s.site].ids.includes(p.id)||s.lv[5]<sites[s.site].dive||free(s)<1||s.energy<cost(s)||!odds||s.tool!==a.tool)return
   if(p.sign==='rock'&&!p.opened){
     p.opened=true
     return {reveal:true}
@@ -1471,7 +1806,7 @@ function attempt(s,p,skill=0){
   return {won,damage}
 }
 function drop(s,x=49,y=55){
-  if(s.trap||s.energy<trapCost(s))return false
+  if(offshore(s,{x,y})||s.air===0||s.trap||s.energy<trapCost(s))return false
   const pool=sites[s.site].ids.filter(i=>['虾类','蟹类'].includes(species[i].group)&&![5,28,36,48].includes(i)&&windows[i]==null&&species[i].need<=s.lv[4])
   if(!pool.length)return false
   s.trap={site:s.site,x,y,ready:s.time+trapMinutes(s),loot:Array.from({length:s.lv[4]+1},()=>roll(pool,dark(s.time+trapMinutes(s)/2)))}
@@ -1479,7 +1814,8 @@ function drop(s,x=49,y=55){
 }
 function haul(s){
   const t=s.trap, caught=[]
-  if(!t||t.site!==s.site||t.ready>s.time)return caught
+  if(s.air===0)return caught
+  if(!t||t.site!==s.site||offshore(s,t)||t.ready>s.time)return caught
   while(free(s)&&t.loot.length){
     const id=t.loot.shift();keep(s,id);caught.push(id);s.caged++
   }
@@ -1502,7 +1838,7 @@ function sandCrab(size){
   const palette={K:'#1e2031',w:'#fff6dc',y:'#f2c67a',o:'#bc713e','#':'#673c29'}
   return '<svg class="animal ghostArt" aria-hidden="true" viewBox="0 0 19 19" width="'+size+'" height="'+size+'" shape-rendering="crispEdges">'+grid.map((row,y)=>[...row].map((ch,x)=>ch==='.'?'':'<rect x="'+x+'" y="'+(y+3)+'" width="1" height="1" fill="'+palette[ch]+'"/>').join('')).join('')+'</svg>'
 }
-const animal=(id,size=48)=>id>=49?sprite(id-49,size,'animal oceanlife'):id===48?sandCrab(size):sprite(id%16,size,'animal'+(id>=32?' tropics':id>=16?' coastal':''))
+const animal=(id,size=48)=>id>=65?fieldAnimal(id,size):id>=49?sprite(id-49,size,'animal oceanlife'):id===48?sandCrab(size):sprite(id%16,size,'animal'+(id>=32?' tropics':id>=16?' coastal':''))
 const pixel={
 heart:['..###...###..','. #rrr#.#rrr#.','#rwwrr#rrrrr#','#rwrrrrrrrrr#','#rrrrrrrrrrr#','#rrrrrrrrrrd#','.#rrrrrrrrd#.','..#rrrrrrd#..','...#rrrrd#...','....#rrd#....','.....#d#.....','......#......'],
 coin:['...######...','..#yyyyyo#..','.#ywyyyoyo#.','#ywyoooyyyo#','#yyyowoyyyo#','#yyyoyoyyyo#','#yyyoyoyyyo#','#oyyoyoyyyo#','#oyyoooyyyo#','.#oyyyyyyo#.','..#oooooo#..','...######...'],
@@ -1599,7 +1935,7 @@ function signArt(p){
   const ground=bedArt(p)
   if(p.sign==='shine')return animal(p.id,31)+icon('star',19)+icon('star',11)
   if(['hole','slit','trail'].includes(p.sign)&&!p.opened)return ground+'<i class="jet"></i>'
-  if(p.sign==='mussel')return ground+'<span class="peek">'+animal(2,27)+animal(2,22)+'</span>'
+  if(p.sign==='mussel')return ground+'<span class="peek">'+animal(p.id,27)+animal(p.id,22)+'</span>'
   return ground+'<span class="peek '+(p.opened?'exposed':'')+'">'+animal(p.id,p.opened?46:22)+'</span>'
 }
 // Deposit rubble, low coral, wrack and fine fragments in the gaps between
@@ -2307,7 +2643,7 @@ let actors=[],lastFrame=0,elapsed=0
 const minuteMs=5000
 const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
 function behaviour(p){
-  if(p.id==null)return ''
+  if(p.id==null||species[p.id].group==='贝类')return ''
   if(p.sign==='rock')return 'rock'
   if(['crab','ghost','pencil'].includes(p.sign))return 'burrow'
   if(['鱼类','虾类','蟹类'].includes(species[p.id].group))return habitats[p.sign]?.[2]||'swim'
@@ -2319,7 +2655,7 @@ function roamingArt(p){
   const shelter=bedArt(p)
   const extras=['school','wreck'].includes(p.sign)?'<span class="shoal">'+animal(p.id,26)+animal(p.id,23)+'</span>':''
   const size=kind==='rock'?58:kind==='burrow'?42:species[p.id].group==='鱼类'?52:45
-  return shelter+extras+(kind==='rock'?'<b class="crack"></b>':'')+'<span class="runner">'+animal(p.id,size)+'</span>'+
+  return shelter+extras+(kind==='rock'?'<b class="crack"></b>':'')+'<span class="runner">'+livingArt(p.id,size)+'</span>'+
     (['table','boxer'].includes(p.sign)?'<span class="feelers"></span>':'')
 }
 function bindAnimals(){
@@ -2339,6 +2675,8 @@ function bindAnimals(){
     }
     if(wearing(s,2)&&['dash','hide'].includes(a.mode))moveAnimal(a,'peek',0,0,380)
     a.node=node;a.runner=node.querySelector('.runner')
+    a.body=a.runner.querySelector('.fins')
+    a.cycle??=p.id*.367+i*.31
     actors.push(a)
     paintAnimal(a)
   })
@@ -2349,13 +2687,18 @@ function paintAnimal(a){
   const buried=mode==='rest'||mode==='hide'
   const retreat=mode==='dash'&&kind!=='rock'?Math.max(0,a.age/a.duration-.72)/.28:0
   const size=buried?.36:mode==='peek'?.88:1-retreat*.72
-  const face=species[p.id].group==='鱼类'&&side>0?-1:1
-  runner.style.transform='translate('+x+'px,'+y+'px) scale('+face*size+','+size+')'
+  const group=species[p.id].group
+  const heading=group==='鱼类'?-side:group==='虾类'?(mode==='dash'?side:-side):1
+  const face=a.face??heading
+  if(a.body)a.body.style.transform='scaleX('+face+')'
+  runner.style.transform='translate('+x+'px,'+y+'px) rotate('+(a.tilt||0)+'deg) scale('+(a.body?1:face)*size+','+size+')'
+  if(a.body)strokePose(a.body,p.id,a.cycle)
   runner.hidden=mode==='hide'||mode==='rest'&&kind==='rock'
 }
 function moveAnimal(a,mode,x,y,duration){
   Object.assign(a,{mode,age:0,duration,fromX:a.x,fromY:a.y,toX:x,toY:y})
   if(x!==a.x)a.side=x>a.x?1:-1
+  a.bow=Math.random()<.5?-1:1
 }
 function distanceTo(a){
   const scene=el('scene'),node=a.node,scale=node.getBoundingClientRect().width/node.offsetWidth
@@ -2390,30 +2733,62 @@ function coax(a){
   if(mode==='roam')flee(a)
   notify('点正在移动的目标，或停下等它回来')
 }
-function updateAnimal(a,dt){
+function updateAnimal(a,dt,automatic=false){
   const {p,kind}=a
+  const group=species[p.id].group,crab=group==='蟹类',shrimp=group==='虾类'
+  const oldX=a.x,oldY=a.y
   a.age+=dt
   const t=Math.min(1,a.age/(a.duration||1))
   if(a.duration){
-    const k=a.mode==='dash'?1-(1-t)**1.6:t*t*(3-2*t)
+    const dash=a.mode==='dash'
+    // Curvature, foot contacts and body orientation all follow the same path.
+    const ease=u=>u*u*(3-2*u)
+    let k=ease(t)
+    if(dash)k=shrimp?1-(1-t)**4:1-(1-t)**1.65
+    if(crab){
+      const stride=dash?.31:.59
+      k=.58*ease(Math.min(1,t/stride))+.42*ease(Math.max(0,Math.min(1,(t-stride-.08)/.27)))
+    }
+    if(a.mode==='peek')k=ease(Math.min(1,t*3.4))
     a.x=a.fromX+(a.toX-a.fromX)*k
     a.y=a.fromY+(a.toY-a.fromY)*k
-    if(a.mode==='dash')a.y+=Math.sin(t*Math.PI*3)*(kind==='rock'?6:4)
-    // Reef fish turn back into cover. Shrimp dart tail-first, then dive.
-    if(a.mode==='dash'&&kind!=='rock'&&kind!=='burrow'){
-      const turn=Math.max(0,(t-.5)*2)
-      if(turn>0&&species[p.id].group==='鱼类')a.side=-Math.sign(a.toX)
-      a.x*=1-turn*turn
-      a.y=a.y*(1-turn)+Math.sin(turn*Math.PI)*13
+    if(dash&&kind!=='rock'&&kind!=='burrow'){
+      const turn=ease(Math.max(0,(t-.48)/.52))
+      a.x*=1-turn
+      a.y=a.y*(1-turn)+a.bow*Math.sin(turn*Math.PI)*14
+      if(shrimp)a.y-=Math.sin(Math.PI*Math.min(1,t*1.65))*12
+    }else if(kind==='track'){
+      a.y-=Math.abs(Math.sin(Math.PI*k*2))*13
+    }else if(a.mode==='roam'||dash){
+      const bend=crab?2.7:shrimp?4:Math.min(12,Math.abs(a.toX-a.fromX)*.23)
+      a.y+=a.bow*Math.sin(Math.PI*k)*bend
     }
-    if(kind==='track')a.y-=Math.abs(Math.sin(Math.PI*t*2))*13
   }
-  if(!wearing(s,2)&&(a.mode==='roam'||a.mode==='peek')&&busy&&distanceTo(a)<reach()){flee(a);return}
+  const dx=a.x-oldX,dy=a.y-oldY,travelled=Math.hypot(dx,dy)
+  if(Math.abs(dx)>.04)a.side=Math.sign(dx)
+  if(!reducedMotion()){
+    const kick=a.mode==='dash'&&shrimp
+    const goal=crab?1:(kick?1:-1)*a.side
+    const blend=1-Math.exp(-dt/(a.mode==='dash'?45:100))
+    a.turn=(a.turn??goal)+(goal-(a.turn??goal))*blend
+    a.face=(a.turn<0?-1:1)*(.36+.64*Math.abs(a.turn))
+    const angle=crab?0:Math.max(-19,Math.min(19,Math.atan2(dy,Math.abs(dx)+.6)*a.side*44))
+    a.tilt=(a.tilt||0)+(angle-(a.tilt||0))*blend
+    const stride=crab?11:shrimp?17:32
+    a.cycle=(a.cycle||0)+travelled/stride+dt*(crab?.00004:shrimp?.00046:.00072)
+  }
+  if(!automatic&&!wearing(s,2)&&(a.mode==='roam'||a.mode==='peek')&&busy&&distanceTo(a)<reach()){flee(a);return}
   if(t===1)switch(a.mode){
     case 'roam':{
-      const crab=kind==='burrow',dir=Math.random()<.65?-a.side:a.side
-      const span=reducedMotion()?14:crab?50:39
-      moveAnimal(a,'roam',dir*(.45+Math.random()*.55)*span,(Math.random()-.5)*30-(crab?0:11),crab?850+Math.random()*1400:1700+Math.random()*1600)
+      const dir=Math.random()<.65?-a.side:a.side
+      if((crab||shrimp)&&!a.pausing&&Math.random()<.56){
+        a.pausing=true
+        moveAnimal(a,'roam',a.x,a.y,420+Math.random()*1450)
+        break
+      }
+      a.pausing=false
+      const span=reducedMotion()?14:crab?50:shrimp?28:43
+      moveAnimal(a,'roam',dir*(.45+Math.random()*.55)*span,(Math.random()-.5)*(crab?13:shrimp?16:30)-(crab?0:11),crab?1050+Math.random()*1350:1700+Math.random()*1600)
       break
     }
     case 'dash':
@@ -2441,6 +2816,7 @@ function updateAnimal(a,dt){
 // Use foreground frame time only. Menus and background tabs freeze both clocks.
 function tick(now){
   requestAnimationFrame(tick)
+  if(!document.hidden&&['tank','museum','home'].includes(menu))swimFrame(now)
   if(document.hidden||menu||!lastFrame){lastFrame=now;return}
   const dt=now-lastFrame
   if(dt<32)return
@@ -2452,6 +2828,8 @@ function tick(now){
     elapsed-=minuteMs
     const before=phase(s.time)
     advance(s,1)
+    if(s.air===0)return draw()
+    if(s.air!=null)updateAir()
     if(phase(s.time)!==before){
       if(busy)cancelWalk()
       stop();draw()
@@ -2462,9 +2840,9 @@ function tick(now){
       save()
     }
   }
-  if(!auto)for(const a of actors){
+  for(const a of actors){
     const x=a.p.x*view.width/100-view.x,y=a.p.y*view.height/100-view.y
-    if(x>-120&&x<view.w+120&&y>-120&&y<view.h+120||a.mode==='dash'||a.mode==='peek'||a.mode==='hide')updateAnimal(a,dt)
+    if(x>-120&&x<view.w+120&&y>-120&&y<view.h+120||a.mode==='dash'||a.mode==='peek'||a.mode==='hide')updateAnimal(a,dt,auto)
   }
 }
 
@@ -2637,6 +3015,13 @@ function walkIndoors(x,y){
 el('room').addEventListener('click',e=>{
   if(menu!=='home'||e.target.closest('button'))return
   const box=el('room').getBoundingClientRect()
+  if(arranging){
+    const [,,,w,h]=roomItems[arranging]
+    if(placeItem(arranging,100*(e.clientX-box.left)/box.width-w/2,100*(e.clientY-box.top)/box.height-h/2)){
+      paintRoom();save()
+    }else notify('这里放不下，试试另一处空地')
+    return
+  }
   walkIndoors(bound(100*(e.clientX-box.left)/box.width,6,94),
     bound(100*(e.clientY-box.top)/box.height,53,68))
 })
@@ -2644,53 +3029,162 @@ window.addEventListener('resize',()=>{if(!el('house').hidden)centerRoom(roomStat
 
 // The same live scene is used on the stand and in the inspection window.
 // Allocate bottom-dwellers separate stretches of substrate.
-function aquariumArt(tank){
-  const list=s.tanks[tank]||[]
-  const kinds=list.map(id=>{
+function waterKind(id){
+    if(['lobster','flat'].includes(species[id].art))return 'crawler'
+    if(['spire','ear','cone','cowrie','moon','chiton'].includes(species[id].art))return 'snail'
     if([27,30].includes(id))return 'skipper'
     if([10,44,46,53,55,62].includes(id))return 'crawler'
     if([16,21,22,29,39,41,56,64].includes(id))return 'snail'
     return {鱼类:'swimmer',蟹类:'crawler',虾类:'prawn',贝类:'bivalve'}[species[id].group]
-  })
-  const floor=k=>!['swimmer','prawn'].includes(k)
+}
+function aquariumArt(tank){
+  const list=s.tanks[tank]||[]
+  const kinds=list.map(waterKind)
+  const floor=k=>k!=='swimmer'
   const slots=kinds.filter(floor).length
-  let next=0
+  const swimmers=list.length-slots,rows=Math.min(3,swimmers)
+  let next=0,swum=0
   const cast=list.map((id,j)=>{
     const kind=kinds[j],bottom=floor(kind)
-    const x=bottom?50+(next++-(slots-1)/2)*Math.min(28,83/slots):50
-    const y=bottom?84+(j%2)*3:kind==='prawn'?62-j%3*6:24+(j*17)%41
-    const size=bottom?Math.min(20,85/slots):kind==='prawn'?16:21
-    const span=bottom?Math.min(16,34/slots):36
+    const lane=bottom?0:swum++
+    const split=swimmers>3
+    const x=bottom?50+(next++-(slots-1)/2)*Math.min(28,83/slots):split?(lane<3?29:71):50
+    const y=bottom?(kind==='prawn'?78:84+(j%2)*3):39+(lane%rows-(rows-1)/2)*21
+    const size=bottom?Math.min(kind==='prawn'?16:20,80/slots):split?16:rows===3?18:21
+    const span=bottom?Math.min(14,16/slots):split?13:32
     const t= j*1.73+id*.41
-    return `<span data-creature="${id}" class="aquatic ${kind}" style="left:${x}%;top:${y}%;width:${size}%;--span:${span}cqw;--delay:-${t}s;--lap:${8+j*1.5+id%4}s">${animal(id,48)}</span>`
+    return `<span data-creature="${id}" class="aquatic ${kind}" style="left:${x}%;top:${y}%;width:${size}%;--span:${span}cqw;--delay:-${t}s;--lap:${8+j*1.5+id%4}s">${livingArt(id,48)}</span>`
   }).join('')
   const bubbles=[13,18,77,79,82,26,68].map((x,j)=>`<i style="left:${x}%;animation-delay:-${j*.92}s;animation-duration:${4+j*.65}s"></i>`).join('')
   return `<span class="waterbox habitat${tank}">${cast}<span class="aeration">${bubbles}</span></span>`
 }
 
+let arranging='',dragItem=null
+function roomControls(){
+  const bar=el('homeBar')
+  if(!arranging){
+    bar.innerHTML=btn('leave','‹ 回海边','action')+
+      '<div class="houseTitle">'+btn('arrange','布置','panel')+btn('bed','休息','panel')+btn('museum','博物馆','panel')+'</div>'+
+      '<span class="houseStats panel">'+icon('heart',18)+s.energy+money(s.gold)+'</span>'+
+      '<div class="houseDock">'+[['cabinet','标本柜'],['tank:0','水族箱'],['kitchen','厨房'],['rack','工具架'],['bed','休息']].map(([act,name])=>btn(act,name,'panel')).join('')+'</div>'
+    return
+  }
+  const list=Object.entries(roomItems).map(([id,[name]])=>`<option value="${id}" ${arranging===id?'selected':''}>${name}${s.layout[id]?'':' · 已收起'}</option>`).join('')
+  bar.innerHTML=`<div class="arrangeBar panel"><select aria-label="选择家具">${list}</select>${action('toggleItem',s.layout[arranging]?'收起':'摆回',false,'gold')}${btn('resetRoom','复原')}${action('finish','完成')}</div>`
+  bar.querySelector('select').onchange=e=>{
+    arranging=e.target.value
+    paintRoom()
+    centerRoom((s.layout[arranging]?.[0]??roomItems[arranging][1])+roomItems[arranging][3]/2)
+  }
+}
+function finishLayout(){
+  arranging='';dragItem=null;paintRoom();save()
+}
+function placeItem(key,x,y){
+  const [left,top]=roomPosition(key,x,y)
+  const [,,,w,h]=roomItems[key]
+  // Keep the door and the controls of every piece reachable.
+  const taken=Object.entries(s.layout).some(([id,pos])=>{
+    if(id===key||!pos)return false
+    const [,,,width,height]=roomItems[id]
+    return Math.min(left+w,pos[0]+width)-Math.max(left,pos[0])>2 &&
+      Math.min(top+h,pos[1]+height)-Math.max(top,pos[1])>3
+  })
+  if(taken||left<15&&top<42)return false
+  s.layout[key]=[left,top]
+  return true
+}
+function restoreItem(key){
+  const [,x,y,w,h]=roomItems[key]
+  if(!placeItem(key,x,y)){
+    let free=false
+    for(let row=100-h;row>=11&&!free;row-=2)
+      for(let col=0;col<=100-w&&!free;col+=2)free=placeItem(key,col,row)
+    if(!free){notify('没有足够的空位，请先移开其他家具');return false}
+  }
+  centerRoom(s.layout[key][0]+w/2)
+  return true
+}
+function roomCommand(cmd,key){
+  if(cmd==='restoreBed'){
+    if(restoreItem('bed'))showHouse()
+    return true
+  }
+  if(menu!=='home')return false
+  if(cmd==='arrange'){
+    arranging='bed'
+    notify('拖动家具，或选择家具后点空地摆放')
+  }else if(!arranging)return false
+  else if(cmd==='finish'){finishLayout();return true}
+  else if(cmd==='toggleItem'){
+    if(s.layout[arranging]){
+      s.layout[arranging]=null
+      if(arranging==='bed')notify('床已收起，摆回后才能休息')
+    }else restoreItem(arranging)
+  }else if(cmd==='resetRoom'){s.layout=defaultLayout();centerRoom(50)}
+  else if(roomItems[key])arranging=key
+  else return true
+  paintRoom();save();return true
+}
+const roomLayer=el('furniture')
+roomLayer.addEventListener('pointerdown',e=>{
+  const piece=e.target.closest('button')
+  if(!arranging||!piece||!roomItems[piece.dataset.act]||dragItem)return
+  const key=piece.dataset.act,box=piece.getBoundingClientRect()
+  arranging=key
+  roomLayer.querySelector('.picked')?.classList.remove('picked')
+  piece.classList.add('picked')
+  piece.setPointerCapture(e.pointerId)
+  dragItem={piece,pointer:e.pointerId,key,dx:e.clientX-box.left,dy:e.clientY-box.top}
+  roomControls()
+})
+roomLayer.addEventListener('pointermove',e=>{
+  if(dragItem?.pointer!==e.pointerId)return
+  const d=dragItem,box=roomLayer.getBoundingClientRect()
+  const [x,y]=roomPosition(d.key,100*(e.clientX-box.left-d.dx)/box.width,100*(e.clientY-box.top-d.dy)/box.height)
+  d.piece.style.left=x+'%';d.piece.style.top=y+'%'
+  d.dest=[x,y]
+})
+function dropItem(e){
+  if(dragItem?.pointer!==e.pointerId)return
+  const d=dragItem
+  dragItem=null
+  if(e.type==='pointerup'&&d.dest){
+    if(!placeItem(d.key,...d.dest))notify('这里有家具或门，换个位置吧')
+    save()
+  }
+  paintRoom()
+}
+roomLayer.addEventListener('pointerup',dropItem)
+roomLayer.addEventListener('pointercancel',dropItem)
 function paintRoom(){
   const specimens=species.filter(a=>s.show[a.id])
   const mementos=s.souvenirs.flatMap((yes,id)=>yes?[provision(10+id,50)]:[])
   const gear=tools.filter(t=>s.lv[t.id])
-  const furniture=btn('leave','<b>出门</b>','door')+
-    btn('cabinet','<span>'+mementos.concat(specimens.map(a=>animal(a.id,56))).slice(0,8).join('')+'</span><b>标本柜 · '+(specimens.length+mementos.length)+'</b>','cupboard')+
-    btn('kitchen',provision(24,90)+'<b>厨房</b>','kitchenette')+
-    btn('rack','<span>'+gear.map(a=>sprite(a.id,48)).join('')+'</span><b>工具架</b>','pegboard')+
-    btn('bed','<b>休息</b>','quilt')
-  const tanks=tankOrder.map(i=>{
-    const t=aquariums[i],list=s.tanks[i]
-    const label=list?list.length+' / '+tankLimit:icon('lock',15)+money(t.price)
-    return btn('tank:'+i,aquariumArt(i)+'<span class="plinth"><strong>'+t.name+'</strong><span>'+label+'</span></span>',
-      'fishcase'+(list?'':' unbuilt'),t.name+(list?' · 观赏与放养':' · 购买'))
-  }).join('')
-  el('furniture').innerHTML=furniture+'<div class="tankLine">'+tanks+'</div>'
+  function piece(key,html,cls,title=''){
+    if(!s.layout[key])return ''
+    const [left,top]=s.layout[key],[,x,y,w,h]=roomItems[key]
+    const css=`left:${left}%;top:${top}%;width:${w}%;height:${h}%;--cut:${x*100/(100-w)}% ${y*100/(100-h)}% / ${10000/w}% ${10000/h}%`
+    return btn(key,html,cls+(arranging===key?' picked':''),title).replace('<button',`<button style="${css}"`)
+  }
+  roomLayer.innerHTML='<div class="timber"></div>'+btn('leave','<b>出门</b>','door')+
+    piece('cabinet','<span>'+mementos.concat(specimens.map(a=>animal(a.id,56))).slice(0,8).join('')+'</span><b>标本柜 · '+(specimens.length+mementos.length)+'</b>','cupboard')+
+    piece('kitchen',provision(24,90)+'<b>厨房</b>','kitchenette')+
+    piece('rack','<span>'+gear.map(a=>sprite(a.id,48)).join('')+'</span><b>工具架</b>','pegboard')+
+    piece('bed','<b>休息</b>','quilt')+
+    tankOrder.map(i=>{
+      const t=aquariums[i],list=s.tanks[i]
+      const label=list?list.length+' / '+tankLimit:icon('lock',15)+money(t.price)
+      return piece('tank:'+i,aquariumArt(i)+'<span class="plinth"><strong>'+t.name+'</strong><span>'+label+'</span></span>',
+        'fishcase'+(list?'':' unbuilt'),t.name+(list?' · 观赏与放养':' · 购买'))
+    }).join('')
   el('room').classList.toggle('evening',dark(s.time))
-  el('homeBar').innerHTML=btn('leave','‹ 回海边','action')+
-    '<span class="houseTitle panel">海边小屋 <small>第 '+day(s.time)+' 天</small></span>'+
-    '<span class="houseStats panel">'+icon('heart',18)+s.energy+money(s.gold)+'</span>'+
-    '<div class="houseDock">'+[['cabinet','标本柜'],['tank:0','水族箱'],['kitchen','厨房'],['rack','工具架'],['bed','休息']].map(([act,name])=>btn(act,name,'panel')).join('')+'</div>'
+  el('room').classList.toggle('editing',!!arranging)
+  roomControls()
+  bindAquarium(roomLayer)
 }
 function showHouse(){
+  checkWater()
   const first=el('house').hidden
   stop();menu='home'
   el('cover').hidden=true
@@ -2706,6 +3200,7 @@ function showHouse(){
   save()
 }
 function leaveHouse(){
+  arranging='';dragItem=null
   el('house').hidden=true
   el('house').inert=false
   el('game').classList.remove('indoors')
@@ -2780,7 +3275,7 @@ function localShop(){
   return `<div class="shopSign"><div class="thumb" style="${background(i)}"></div><div><h3>${site.name}小铺</h3>${site.region} · 仅在当地出售</div></div>
     <div class="row goods">${provision(i)}<div><b>${m.name}</b><small>料理 · 体力 +${m.energy} · 已有 ${s.food[i]} 份</small></div>${buyHere('meal',m.price)}</div>
     <div class="row goods">${provision(17+i)}<div><b>${a.name}</b><small>随身道具 · ${a.note}</small></div>${s.charms[i]?wearButton(i):buyHere('charm',a.price)}</div>
-    <div class="row goods">${provision(10+i)}<div><b>${souvenirs[i]}</b><small>纪念品 · 买下后陈列在小屋标本柜</small></div>${s.souvenirs[i]?action('cabinet','看展柜'):buyHere('souvenir',souvenirPrice(i))}</div>
+    <div class="row goods">${provision(10+i)}<div><b>${souvenirs[i]}</b><small>纪念品 · ${souvenirPrice(i)} 金币 · 陈列在小屋标本柜</small></div>${s.souvenirs[i]?action('cabinet','看展柜'):buyHere('souvenir',souvenirPrice(i))}</div>
     <div class="supplyFoot">${action('bag:food','吃料理')}${action('bag:charms','更换道具')}</div>`
 }
 function wearButton(id){
@@ -2844,6 +3339,509 @@ function supplyCommand(cmd,i){
     notify(cmd==='meal'?meals[i].name+' 已装入饭盒':cmd==='charm'?charms[i].name+' 已购买，点佩戴生效':souvenirs[i]+' 已送到标本柜')
   }
   refresh()
+}
+
+</script>
+<script>
+'use strict'
+// The safety margin follows the same waterline as the animated swash.
+const safeY=x=>wadingLimit(s,x)
+const tooDeep=(x,y)=>y<safeY(x)-.001
+function checkWater(){
+  if(s.air===0){
+    cancelWalk();stop()
+    s.site=0;s.air=null
+    px=landing(0).x;py=landing(0).y;tracks=[]
+    el('player').style.left=px+'%'
+    notify('氧气已用完，已安全返回月牙湾。收获已保留')
+  }else if(tooDeep(px,py)){
+    cancelWalk();stop()
+    py=safeY(px)+3
+    notify('潮水涨上来了，已退到浅水区')
+  }else return
+  el('player').style.top=py+'%'
+  if(view.follow)followPlayer()
+}
+function airGauge(){
+  if(s.air==null)return ''
+  return `<button class="oxygen" data-act="map" aria-label="查看氧气与返程"><span></span><b></b></button>`
+}
+function updateAir(){
+  const bar=document.querySelector('.oxygen')
+  if(!bar)return
+  bar.classList.toggle('reserve',s.air<=30)
+  bar.firstChild.style.width=(100*s.air/airSupply(s))+'%'
+  bar.lastChild.textContent='氧气 '+s.air+' / '+airSupply(s)+' 分钟'+(s.air<=30?' !':'')
+}
+
+// Small indexed illustrations, rendered once per species at native pixel size.
+const fieldIcons=new Map()
+function fieldAnimal(id,size){
+  if(!fieldIcons.has(id))fieldIcons.set(id,illustrate(species[id]).toDataURL())
+  return `<i class="sprite animal" aria-hidden="true" style="width:${size}px;height:${size}px;background-image:url(${fieldIcons.get(id)});background-size:contain"></i>`
+}
+function illustrate({art:k,color:c,group,id},phase=0){
+  const beat=Math.sin(phase),lag=Math.cos(phase)
+  const canvas=document.createElement('canvas')
+  canvas.width=canvas.height=52
+  const g=canvas.getContext('2d'),ink='#37263a',glow='#fff0bb',shade='#30122d61'
+  g.lineJoin='round';g.lineCap='round'
+  function fill(col,line=ink,w=1.6){
+    if(col){g.fillStyle=col;g.fill()}
+    if(line){g.strokeStyle=line;g.lineWidth=w;g.stroke()}
+  }
+  function oval(x,y,w,h,col,line=ink,r=0){
+    g.beginPath();g.ellipse(x,y,w,h,r,0,Math.PI*2);fill(col,line)
+  }
+  function trace(points,col,line,w){
+    g.beginPath()
+    for(let j=0;j<points.length;j+=2)g.lineTo(points[j],points[j+1])
+    if(col)g.closePath()
+    fill(col,line,w)
+  }
+  const line=(pts,col,w)=>trace(pts,null,col,w)
+  function eye(x,y){
+    oval(x,y,3,3.3,'#fff8d8')
+    oval(x-.8,y+.4,1.8,2.2,ink,null)
+    oval(x-1.4,y-.7,.65,.8,'white',null)
+  }
+  if(group==='鱼类'){
+    const broad=['disc','tang','banner','clown','reef'].includes(k)
+    const h=broad?(k==='clown'?11:14):k==='stripe'?7:id%4+8
+    if(k==='eel'){
+      for(const [w,col] of [[10,ink],[7,c],[1.5,glow]])line([10,23,22,17+2*beat,32+2*lag,22,30-4*beat,34,40,37+4*lag,46+4*beat,30+6*lag],col,w)
+      oval(11,24,9,6,c);eye(9,22);line([3,26,12,26],ink,1.3)
+    }else{
+      const flat=k==='flat',shark=k==='shark'
+      const fin=k==='tang'&&id%2?'#ffca3e':c
+      // Foreshorten the tail at the edges of each stroke. Pectorals lag the caudal fin.
+      const tip=49-6*beat*beat
+      trace([31,25,tip,(shark?9:15)+beat*3,tip-3,26+beat*2,tip,37+beat*3,31,29],fin)
+      line([35,26,tip-1,19+beat*3],glow,.9)
+      line([35,27,tip-1,35+beat*3],shade,1.5)
+      trace([13,25,21,k==='banner'?1:shark?6:24-h,29,shark?18:24-h,36,26],c)
+      trace([14,29,25,31+h,28,30],fin)
+      oval(21,26,18,shark?6:h,c);g.save();g.clip()
+      oval(22,33+h*.43,23,h*.72,'#fff7cd8c',null)
+      if(k==='tang'){
+        line([6,23,17,16,25,20,41,24],ink,3)
+        oval(31,24,5,2,id%2?glow:'#e17c2f',null)
+        if(id%3===0)line([12,14,18,33],glow,3)
+      }else if(['clown','bars','disc','banner'].includes(k)){
+        for(let j=13;j<39;j+=k==='bars'?6:10){
+          line([j,9,j+5,28,j+1,45],shade,6)
+          line([j,9,j+5,28,j+1,45],k==='clown'||k==='banner'?glow:ink,3.4)
+        }
+      }else if(['spots','flat','shark'].includes(k)){
+        for(let j=0;j<16;j++)oval(13+(j*7)%26,15+(j*13)%19,1.7,1.5,j%3?shade:glow,null)
+      }else{
+        for(let j=0;j<(k==='stripe'?4:2);j++)line([14,22+j*3,39,24+j*1.8],j%2?shade:glow,1.5)
+      }
+      line([7,23-h*.4,16,28-h,26,28-h],'#ffffff91',2.2)
+      g.restore()
+      trace([16,27,25+lag*3,29+beat*2,20+lag*2,34+beat*3],fin,ink,1)
+      line([16,26,21+lag*2,29+beat*2],glow,1)
+      if([43,14,47].includes(id))for(let j=0;j<5;j++)trace([12+j*4,18,10+j*5,8+j%2*3,17+j*4,18],fin,ink,1)
+      eye(10,23);if(flat)eye(15,18)
+      line([3,28,8,29],ink,1.3)
+    }
+  }else if(group==='蟹类'){
+    for(const m of [-1,1]){
+      g.save();g.translate(26,25);g.scale(m,1)
+      for(let j=0;j<4;j++){
+        const cycle=phase+Math.PI*j+(m<0?Math.PI:0)
+        const stride=Math.sin(cycle)*m,lift=Math.max(0,Math.cos(cycle))
+        const x=21-j*1.65,y=1+j*4
+        const pts=[8,1,x+stride*1.5,y-lift*2,x-1+stride*3.4,y+6-lift*3]
+        line(pts,ink,4);line(pts,c,2)
+        if(k==='swimcrab'&&j===3)oval(pts[4]-1,pts[5]-1,5,3,c)
+      }
+      g.rotate(.08*beat*m)
+      line([8,4,19,-2,17,-8],ink,5)
+      line([8,4,19,-2,17,-8],c,3)
+      if(k==='fiddle'&&m===1)g.scale(1.09,1.45)
+      trace([12,-7,10,-13,13,-16,17,-11,20,-15,23,-9,19,-4],k==='fiddle'?glow:c)
+      g.restore()
+    }
+    oval(26,27,k==='spider'?10:15,10,c)
+    oval(26,32,11,3,shade,null);eye(19,18);eye(32,18)
+    for(let j=0;j<5;j++)oval(16+j*5,25+(j+id)%3,1.3,1,glow,null)
+  }else if(group==='虾类'){
+    for(let j=0;j<5;j++){
+      const phi=phase+j*2.45
+      const x=14+4*j
+      line([x,22,x-2+2*Math.sin(phi),34,x+2+3*Math.sin(phi),39-3*Math.max(0,Math.cos(phi))],ink,1.6)
+    }
+    for(const y of [6,11])line([12,21,3,y+5,15+beat,y+2*lag,30+lag*4,y+beat*4],c,1.7)
+    const curl=3*beat
+    trace([37+curl,32,45+curl,42-curl,33+curl*2,44,29+curl,38],c)
+    for(let j=5;j>=0;j--)oval(21+j*5-j*j*.38+curl*j*j/25,20+j*j*.58-lag*j*.35,7-j*.4,8-j*.62,[8,9,35,63].includes(id)&&j%2?glow:c)
+    oval(15,22,11,8,c);eye(8,20)
+    line([16,17,25,16,33,20],glow,1.6)
+    if(k==='lobster')line([11,22,3,16,6,7,18,3+beat*2,35+beat*6,4],glow,1.6)
+    if(k==='pistol')trace([13,28,21,32,16,40,5,41,10,36,4,35],c)
+  }else{
+    g.translate(26,26);g.rotate((id%5-2)*.22)
+    if(k==='spire'||k==='cone'){
+      trace([-11,15,-15,2,-9,-3,-11,-7,-6,-11,0,-23,6,-11,6,-6,12,-4,16,7,11,17,1,20],c)
+      for(let j=-2;j<=1;j++)line([-12+Math.abs(j)*3,j*6+3,11-Math.abs(j)*3,j*6],glow,2)
+      oval(5,10,6,9,shade)
+    }else{
+      const w=k==='razor'?7:k==='mussel'?11:18
+      const h=k==='razor'||k==='mussel'?21:k==='oyster'?12:15
+      oval(0,0,w,h,c);g.save();g.clip()
+      oval(0,-6,w+1,h,'#ffffff38',null)
+      if(['clam','fan','rib','oyster'].includes(k)){
+        for(let j=-5;j<=5;j++)line([0,-15,j*6,18],j%2?glow:shade,2)
+        for(const y of [0,5,10])line([-18,y-4,0,y+2,18,y-4],shade,1)
+      }else if(['moon','ear'].includes(k)){
+        for(let r=2;r<14;r+=4)oval(-4,-1,r,r-1,null,r===10?ink:glow)
+      }else if(k==='cowrie'){
+        for(let j=0;j<20;j++)oval(j*11%33-15,j*7%25-12,1.55,1.6,glow,null)
+        line([-17,0,-3,4,17,1],ink,2)
+      }else{
+        for(let j=-3;j<=3;j++)line(k==='chiton'?[-15,j*4,0,j*4-2,15,j*4]:[j*3,-17,j*4,15],shade,1.8)
+      }
+      oval(-w*.38,-h*.57,w*.32,1.8,'#ffffffad',null,-.45)
+      g.restore()
+    }
+  }
+  return canvas
+}
+
+// Each hall groups specimens by the same origin as the field guide.
+const halls=['浅沙泻湖','潮池岩岸','热带红树林巨缸','垂直珊瑚礁','深蓝沉船','巨藻森林','熔岩花园']
+const directory={query:'',area:'',group:'',status:''}
+function donationButton(a){
+  const id=a.id
+  return s.donations[id]?btn('exhibit:'+id,'已捐赠 · 看展 ›','seal'):
+    canDonate(s,id)?action('donate:'+id,'捐赠 1 只') :
+    btn('detail:'+id,s.found[id]?'背包暂无':'未捐赠 · 待捕获','pending','查看图鉴与出没地点')
+}
+function museumCommand(cmd,i){
+  switch(cmd){
+    case 'museum':openMenu('museum','visit',s.site);break
+    case 'museumList':openMenu('museum','list',menu==='museum'?selected:s.site);break
+    case 'hall':openMenu('museum','visit',i);break
+    case 'donate':
+      if(!donate(s,i)){
+        notify(s.donations[i]?'这个品种已经入馆':'背包里需要有一只该生物才能捐赠')
+        break
+      }
+      sound('get');save()
+      if(menu==='museum')filterDirectory()
+      else refresh()
+      notify(animal(i,35)+' '+species[i].name+' 已入住'+halls[originSite[i]]+' · 背包剩余 '+s.bag[i]+' 只')
+      break
+    case 'exhibit':
+      if(!s.donations[i])break
+      if(menu!=='museum'||tab!=='visit'||selected!==originSite[i])openMenu('museum','visit',originSite[i])
+      el('paper').querySelector('.featured')?.classList.remove('featured')
+      el('specimen'+i).classList.add('featured')
+      el('placard').innerHTML=animal(i,46)+'<div><b>'+species[i].name+'</b>　'+badge(species[i])+'<small>'+species[i].note+'</small></div>'+btn('detail:'+i,'图鉴 ›')
+      el('specimen'+i).scrollIntoView({block:'nearest',inline:'center'})
+      break
+    default:return false
+  }
+  return true
+}
+function directoryRows(){
+  const q=directory.query.trim().toLowerCase()
+  const list=marineLife.filter(a=>(
+    (!directory.area||directory.area===sites[originSite[a.id]].name)&&
+    (!directory.group||directory.group===a.group)&&
+    (!directory.status||(directory.status==='可捐赠'?canDonate(s,a.id):
+      directory.status==='已捐赠'?s.donations[a.id]:!s.donations[a.id]))&&
+    (!q||a.name.includes(q)||a.latin.toLowerCase().includes(q))
+  ))
+  return '<small>共 '+list.length+' 种 · 每种限捐一次，从背包扣除 1 只。缸里的生物请先取回。</small>'+list.map(a=>
+    `<div class="row">${btn('detail:'+a.id,animal(a.id,42)+'<span>'+a.name+'<small>'+sites[originSite[a.id]].name+' · '+a.group+(canDonate(s,a.id)?' · 背包 × '+s.bag[a.id]:'')+'</small></span>','identity')}${donationButton(a)}</div>`).join('')
+}
+function filterDirectory(){
+  el('directoryRows').innerHTML=directoryRows()
+  el('given').textContent=count(s.donations)
+}
+el('panel').addEventListener('input',e=>{
+  const key=e.target.dataset.filter
+  if(!key)return
+  directory[key]=e.target.value
+  filterDirectory()
+})
+function museumView(){
+  const total=count(s.donations),list=tab==='list'
+  const bar=`<div class="museum"><div class="hallBar"><b>入馆 <span id="given">${total}</span> / ${marineLife.length}</b>${list?action('hall:'+selected,'参观展厅'):action('museumList','捐赠名录')}</div>`
+  if(list){
+    const option=(key,label,items)=>`<select aria-label="${label}" data-filter="${key}"><option value="">${label}</option>${items.map(v=>'<option '+(directory[key]===v?'selected':'')+'>'+v+'</option>').join('')}</select>`
+    const search=`<div class="filters"><input type="search" aria-label="搜索生物" placeholder="搜索中文名或学名" data-filter="query" value="${directory.query.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')}">
+    ${option('status','全部状态',['可捐赠','未捐赠','已捐赠'])}${option('area','全部海域',sites.map(a=>a.name))}${option('group','全部类别',['鱼类','蟹类','虾类','贝类'])}</div>`
+    return bar+search+'<div id="directoryRows">'+directoryRows()+'</div></div>'
+  }
+  const i=selected,site=sites[i],ids=site.ids.filter(id=>species[id].latin),live=ids.filter(id=>s.donations[id])
+  const sections=halls.map((name,j)=>btn('hall:'+j,sites[j].name,j===i?'current':'')).join('')
+  const title=`<div class="hallTabs">${sections}</div><div class="hallTitle"><h3>${halls[i]}</h3><span>${site.region}　${live.length} / ${ids.length}</span></div>`
+  const swimming=live.filter(id=>waterKind(id)==='swimmer')
+  const benthic=live.filter(id=>!swimming.includes(id))
+  function school(ids,floor){
+    const rows=Math.ceil(ids.length/(floor?8:5))
+    return ids.map((id,j)=>{
+      const kind=waterKind(id),row=j%rows,col=Math.floor(j/rows),cols=Math.ceil((ids.length-row)/rows)
+      // Stable offsets keep neighbours apart without lining them up in a grid.
+      const rng=randomStream((id+7957)*38831)
+      const x=50+(col-(cols-1)/2)*(floor?88:68)/cols+(rng()-.5)*(floor?4:5)+(row%2?1.2:-1.2)
+      const shelf=rows>2?10:14
+      const depth=rows===1?24:Math.min(10,33/rows)
+      const y=floor?92-row*shelf+(rng()-.5)*5-2*Math.cos(x*.19):
+        7+(row+.5)*(benthic.length>16?51:57)/rows+(rng()-.5)*depth
+      const size=(floor?Math.min(10,68/cols,rows>2?6.2:8.4):Math.min(11,40/rows,56/cols))*(.84+rng()*.26)
+      const span=floor?Math.min(7,20/cols):Math.min(33,Math.min(95-x,x-5),37/cols-size*.16)
+      return `<button id="specimen${id}" data-creature="${id}" class="aquatic ${kind}${floor?' onBed':''}" data-act="exhibit:${id}" aria-label="${species[id].name}" style="left:${x}%;top:${y}%;width:${size}%;--span:${span}cqw;--delay:-${id*1.7}s;--lap:${9+id%11}s">${livingArt(id,48)}</button>`
+    }).join('')
+  }
+  const bubbles=Array.from({length:15},(_,j)=>`<i style="left:${(j*31+8)%95}%;animation-delay:-${j*1.07}s;animation-duration:${5+j%4}s"></i>`).join('')
+  function growth(index,x,y,width,flip=1){
+    return `<span style="left:${x}%;top:${y}%;width:${width}%;transform:scaleX(${flip})">${sprite(index,72,'habitat')}</span>`
+  }
+  let decor=''
+  if(i===3){
+    // Overlapping ledges rise from the bottom, supporting fans and table coral.
+    for(let j=0;j<7;j++){
+      decor+=growth(7,j%2?1:-3,29+j*11,28,j%2?1:-1)
+      decor+=growth(7,j%2?101:98,41+j*10,26,j%2?-1:1)
+    }
+    decor+=growth(0,4,22,24)+growth(2,4,46,18)+growth(1,8,66,20)+
+      growth(3,94,32,22,-1)+growth(0,96,53,19,-1)+growth(2,95,77,18,-1)
+  }else{
+    const [left,right]=[[12,12],[5,4],[8,8],[],[15,7],[4,4],[7,2]][i]
+    decor=growth(left,5,81,21)+growth(right,95,79,25,-1)
+  }
+  const tank=`<div class="panorama"><div class="waterbox gallery habitat${i}"><div class="plants">${decor}</div><span class="aeration">${bubbles}</span>${school(swimming,false)}${school(benthic,true)}${live.length?'':btn('museumList','捐赠第一位住客 ›','invite')}</div></div>`
+  const labels=live.map(id=>btn('exhibit:'+id,species[id].name,'tenant')).join('')
+  return bar+title+tank+'<div id="placard" class="row"><div>'+ (live.length?'点缸里的生物或下方名字，看看它的习性。':'这里等待第一位住客。去捐赠名录看看背包里有哪些生物可以入馆。')+'</div></div><div class="tenants">'+labels+'</div></div>'
+}
+
+// Render a short trip over the already saved destination. No extra game time.
+function sail(from,to){
+  const site=sites[to],dialog=el('voyage')
+  const arrive=()=>notify(site.name+' · '+site.hint)
+  if(guide.open||reducedMotion())return arrive()
+  const g=dialog.querySelector('canvas').getContext('2d')
+  const meter=dialog.querySelector('progress')
+  const diver=document.createElement('canvas')
+  diver.width=diver.height=256
+  const paint=site.dive?makeDiver(diver):null
+  const hero=new Image()
+  hero.src=gameImages.hero
+  const start=performance.now(),duration=paint?3050:1950
+  const ink='#263753',white='#fff9de',red='#dc5943',blue='#52c5dd',gold='#ffbc41'
+  const box=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
+  const shape=(c,...p)=>{
+    g.fillStyle=c;g.beginPath()
+    for(let j=0;j<p.length;j+=2)g.lineTo(p[j],p[j+1])
+    g.fill()
+  }
+  function sky(a,b){
+    const grad=g.createLinearGradient(0,0,0,246)
+    grad.addColorStop(0,a);grad.addColorStop(1,b);box(0,0,480,246,grad)
+  }
+  function frame(now){
+    if(!dialog.open)return
+    const t=clamp01((now-start)/duration),under=paint&&t>.54
+    meter.value=t
+    g.imageSmoothingEnabled=false
+    if(under){
+      dialog.querySelector('p').textContent=(site.dive===2?'深潜':'浅潜')+' · 氧气 '+s.air+' 分钟'
+      const z=(t-.54)/.46
+      sky('#32d3d5',site.dive===2?'#081638':'#075788')
+      for(let i=0;i<6;i++){
+        const x=i*112+Math.sin(z*4+i)*24
+        shape('#b7ffff29',x,0,x+21,0,x-38,246,x-120,246)
+      }
+      for(let i=0;i<29;i++){
+        const x=(i*79)%480,y=225-(i*13)%45+65*(1-z)
+        box(x,y,19,72,'#125171')
+        box(x,y-7,11,21,i%2?'#cc6781':'#ebac6c')
+        box(x-4,y-14,6,13,'#ffb092')
+        const by=245-(i*17+z*315)%245
+        g.strokeStyle='#cdfffe';g.beginPath();g.arc(x,by,2+i%4,0,7);g.stroke()
+      }
+      paint(z*5,1)
+      g.drawImage(diver,165+z*22,-45+z*151,116,116)
+    }else{
+      const u=paint?t/.54:t
+      sky('#4caadd','#fff9ce')
+      box(371,28,37,37,'#fff3b0')
+      for(let j=0;j<5;j++){
+        const x=(j*128+630-u*130)%630-74,y=18+(j*17)%54
+        box(x,y,82,9,white);box(x+15,y-9,45,10,white);box(x+24,y-15,20,6,white)
+      }
+      for(let j=0;j<7;j++){
+        const x=(j*122+854-u*254)%854-155
+        shape('#49888b',x,155,x+57,94+j%3*10,x+92,101+j%3*10,x+158,155)
+      }
+      box(0,142,480,104,'#1883a5');box(0,142,480,22,'#3fc4c3')
+      for(let j=0;j<70;j++)box((j*31+1060-u*550)%530-40,148+j*43%100,6+j%23,2,j%2?blue:white)
+      const x=72+u*330
+      if(to<=1){
+        box(0,175,480,71,to?'#56576a':'#e5b465')
+        box(0,175,480,5,white)
+        for(let j=0;j<9;j++)box((j*64+1152-u*711)%576-64,221,32,5,white)
+        if(!to){
+          if(hero.naturalWidth)g.drawImage(hero,x-42,114+Math.sin(u*42)*3,90,90)
+        }else{
+          g.save();g.translate(x-80,118+Math.round(Math.cos(u*46)))
+          box(0,0,160,75,ink);box(4,4,152,65,gold);box(4,48,152,7,red)
+          for(let j=0;j<5;j++){
+            box(8+30*j,11,24,31,ink);box(11+30*j,14,18,24,blue)
+            box(13+30*j,15,6,20,'#a0eeff')
+          }
+          for(const wheel of [32,128]){
+            g.save();g.translate(wheel,72);g.rotate(u*23)
+            g.beginPath();g.arc(0,0,14,0,7);g.fillStyle=ink;g.fill();box(-6,-6,12,12,white);g.restore()
+          }
+          box(148,58,12,6,white);g.restore()
+        }
+      }else if(to===6){
+        g.save();g.translate(x,117-u*74);g.rotate(-.14)
+        shape(white,-80,-42,-61,-36,-42,-11,47,-11,75,4,66,11,-56,11)
+        box(-53,6,112,5,red)
+        for(let j=0;j<7;j++)box(-33+j*12,-5,7,6,ink)
+        shape('#e1e8ec',-4,0,26,0,-20,35,-39,35);g.restore()
+      }else{
+        g.save();g.translate(x,176+Math.sin(u*17)*5);g.rotate(Math.cos(u*20)*.045)
+        shape(white,-144,16,-56,2,24,16,-85,20)
+        box(-55,-(to===3?28:49),82,to===3?28:49,white)
+        if(to!==3){box(-62,-54,96,6,red);box(-25,-81,4,28,ink);box(-21,-80,22,12,red)}
+        for(let j=0;j<4;j++)box(-47+j*18,to===3?-24:-39,12,16,ink)
+        shape(ink,-81,-9,90,-18,61,15,-57,15)
+        shape(red,-76,-6,82,-14,72,-3,-69,3)
+        g.restore()
+      }
+    }
+    if(t===1)dialog.close()
+    else requestAnimationFrame(frame)
+  }
+  menu='voyage'
+  dialog.querySelector('h2').textContent=sites[from].name+'　→　'+site.name
+  dialog.querySelector('p').textContent=site.boat+(site.fare?' · 票价 '+site.fare+' 金币':' · 免费返程')
+  dialog.querySelector('button').onclick=()=>dialog.close()
+  dialog.onclose=()=>{menu='';arrive()}
+  dialog.showModal()
+  frame(start)
+}
+function airWarning(){
+  return s.air==null?'':'<p>氧气剩余 '+s.air+' 分钟。等待也会耗氧，耗尽后自动返回月牙湾。</p>'
+}
+
+// Moving versions of the original field guide illustrations.
+const movingPalette={
+  4:'crab 9a5340',5:'fiddle e88631',6:'crab 478a76',7:'swimcrab 598298',
+  8:'shrimp db9858',9:'shrimp 856c54',10:'lobster 428393',12:'bars 878998',13:'spots e56538',14:'bream da5442',
+  18:'stripe 91bcd7',19:'stripe c5b498',20:'shrimp deafa6',24:'spots 7c7862',25:'bars 8f894e',26:'swimcrab 8f5c4d',
+  27:'spots 917649',28:'fiddle e9bd75',30:'spots 746143',32:'clown f48b19',33:'clown 534243',34:'shrimp e84932',
+  35:'pistol e95a53',36:'crab d87747',37:'banner f8c837',38:'stripe 54bcdb',40:'reef 5ee0dc',42:'stripe f4c933',
+  43:'bars b45741',44:'eel 836449',45:'stripe ec9772',46:'flat 86654d',47:'bream dd5240',48:'crab efbb62',
+  49:'spots 959572',50:'bars de795d',51:'bars ad914c',52:'spots 59533c',53:'flat 635346',54:'spider a58145',
+  55:'lobster b54a28',57:'tang fadd0c',58:'disc f2cc58',59:'bars d7b369',60:'stripe 9e8bdb',61:'banner ffc52c',
+  62:'lobster bd5941',63:'pistol c084bd'
+}
+const strokes=new Map()
+function livingArt(id,size){
+  if(species[id].group==='贝类'||reducedMotion())return animal(id,size)
+  return `<canvas aria-hidden="true" class="animal fins" width="52" height="52" style="width:${size}px;height:${size}px"></canvas>`
+}
+function strokePose(canvas,id,cycle){
+  if(!canvas)return
+  const frame=Math.floor(cycle*16)&15
+  if(canvas.pose===frame)return
+  canvas.pose=frame
+  if(!strokes.has(id)){
+    const sheet=document.createElement('canvas')
+    sheet.width=52*16;sheet.height=52
+    strokes.set(id,{sheet,ready:new Set()})
+  }
+  const {sheet,ready}=strokes.get(id)
+  if(!ready.has(frame)){
+    const a=species[id]
+    const [art,color]=(movingPalette[id]||'').split(' ')
+    const pose=illustrate(a.art?a:{...a,art,color:'#'+color},frame*Math.PI/8)
+    sheet.getContext('2d').drawImage(pose,frame*52,0)
+    pose.width=0
+    ready.add(frame)
+  }
+  const ctx=canvas.getContext('2d')
+  ctx.clearRect(0,0,52,52)
+  ctx.drawImage(sheet,frame*52,0,52,52,0,0,52,52)
+}
+
+let aquariumCast=[],lastSwim=0
+function bindAquarium(root){
+  aquariumCast=[]
+  for(const node of root.querySelectorAll('.aquatic')){
+    const canvas=node.querySelector('canvas')
+    if(!canvas)continue
+    const id=+node.dataset.creature,kind=waterKind(id)
+    const span=parseFloat(node.style.getPropertyValue('--span'))
+    const lap=parseFloat(node.style.getPropertyValue('--lap'))
+    const offset=-parseFloat(node.style.getPropertyValue('--delay'))
+    const phase=offset%lap/lap
+    const speed=kind==='swimmer'?(span<12?1.55:1):kind==='prawn'?.95:.94
+    const a={node,canvas,id,kind,span,lap:lap/speed,phase,cycle:offset}
+    aquariumCast.push(a)
+    swimPose(a,0)
+  }
+}
+const easeStroke=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
+function swimPose(a,dt){
+  const {node,canvas,kind,id,span,lap}=a
+  a.phase=(a.phase+dt/lap)%1
+  const t=a.phase,angle=t*Math.PI*2
+  let x,y,tilt,face=1,rate
+  const group=species[id].group
+  if(kind==='swimmer'||group==='鱼类'&&kind==='crawler'){
+    // A curved return path with a gentle rise on one pass, then a lower glide.
+    const theta=angle+.105*Math.sin(3*angle+id)
+    const side=Math.sin(theta)
+    const bend=kind==='swimmer'?(span<12?.21:Math.min(.155,.045+span*.005)):.045
+    x=span*Math.cos(theta)
+    y=bend*100*(side+.28*Math.sin(2*theta+id))
+    tilt=-Math.cos(theta)*bend*32
+    face=Math.tanh(side*6)
+    rate=.64+Math.abs(side)*.87+.23*Math.cos(3*theta+id)
+  }else if(kind==='skipper'){
+    const hop=t*2%1
+    x=span*(1-2*easeStroke(hop*3))*(t<.5?1:-1)
+    y=-28*Math.sin(Math.PI*Math.min(1,hop*3))
+    face=t<.5?1:-1;tilt=0;rate=hop<.34?2:.14
+  }else if(group==='虾类'){
+    // Walk and probe, then retreat tail first. The abdomen folds before the kick.
+    const kick=easeStroke((t-.49)/.065)
+    const reach=easeStroke(t/.27)+easeStroke((t-.32)/.15)
+    x=Math.min(span,kind==='prawn'?11:6)*(.15-.55*reach+1.65*kick-.55*easeStroke((t-.72)/.28))
+    y=-(kind==='prawn'?38:11)*kick*(1-easeStroke((t-.56)/.18))
+    tilt=t>.49&&t<.74?-.27*y:1.5*Math.sin(angle*2)
+    rate=t>.49&&t<.56?3.3:t>.74||t<.27?1.6:.38
+  }else{
+    // Short, staggered lateral steps with stationary intervals.
+    const k=t*2%1
+    const run=.58*easeStroke(k/.3)+.42*easeStroke((k-.43)/.23)
+    x=span*(run*2-1)*(t<.5?1:-1)
+    const distance=Math.abs(x-(a.x??x))
+    a.cycle+=distance*.36
+    rate=.045
+    y=distance?Math.sin(a.cycle*12.56)*1.4:0
+    tilt=distance?Math.sin(a.cycle*6.28)*2:0
+  }
+  a.x=x
+  a.cycle+=rate*dt
+  strokePose(canvas,id,a.cycle)
+  const turn=(face<0?-1:1)*(.35+.65*Math.abs(face))
+  canvas.style.transform=`scaleX(${turn.toFixed(3)})`
+  node.style.transform=`translate(${x.toFixed(3)}cqw,${y.toFixed(2)}%) rotate(${tilt.toFixed(2)}deg)`
+}
+function swimFrame(now){
+  if(!aquariumCast.length||now-lastSwim<33||reducedMotion())return
+  const dt=Math.min(.08,(now-lastSwim)/1000);lastSwim=now
+  for(const a of aquariumCast)swimPose(a,dt)
 }
 
 </script>
@@ -2925,7 +3923,7 @@ function hud(){
     ${btn('map',icon('pin',23)+site.name+'<span> · '+site.type+'</span>'+icon('down',13),'location panel','切换赶海地')}
     ${btn('time',`<span class="date">${icon(dark(s.time)?'moon':'sun',27)} 第 ${day(s.time)} 天 <b>${clock(s.time)}</b></span>
       <span class="tide">${icon('wave',22)}${stages[phase(s.time)]}<em>${clock((Math.floor(s.time/180)+1)*180)} ${stages[(phase(s.time)+1)%4]}</em></span><i>${icon('next',19)}</i>`,'time panel','查看潮汐与等待')}
-    <nav>${nav.map(([a,label,id])=>btn(a,sprite(id,43)+label,'nav panel')).join('')}</nav>
+    ${airGauge()}<nav>${nav.map(([a,label,id])=>btn(a,sprite(id,43)+label,'nav panel')).join('')}</nav>
     <div class="tools panel">${tools.slice(0,6).map(({name,id})=>btn('tool:'+id,
       `<small>${id+1}</small>${sprite(id,45)}<span>${name}</span>${!s.lv[id]?icon('lock',17):id===4&&t?'<b class="dot"></b>':''}`,
       'tool '+(s.tool===id?'chosen ':'')+(!s.lv[id]?'locked':''),name+' · '+(s.lv[id]?rank[s.lv[id]]:'市场购入'))).join('')}</div>
@@ -2933,8 +3931,10 @@ function hud(){
     ${btn('bag',sprite(6,48)+'<span>背包<small>'+count(s.bag)+' / '+cap(s)+'</small></span>','bag panel')}
     ${t?btn('trap',sprite(4,29)+'<span>'+sites[t.site].name+' · </span>'+(t.ready<=s.time?'可收笼':(t.ready-s.time)+' 分钟'),'trapinfo panel'):''}
   `
+  updateAir()
 }
 function draw(){
+  checkWater()
   const scene=el('scene')
   scene.className=(dark(s.time)?'night ':'')+(s.site>=3?'under ':'')+'phase'+phase(s.time)
   el('land').style.cssText=background(s.site)
@@ -2976,6 +3976,10 @@ function cancelWalk(){
 function walk(x,y,then,faceX=x){
   if(busy)cancelWalk()
   el('spots').querySelector('.intro')?.classList.remove('intro')
+  if(tooDeep(x,y)){
+    if(!then)notify('水太深了，别再往里走啦！等退潮再来')
+    y=safeY(x)
+  }
   busy=true
   recenter()
   const player=el('player'),scene=el('scene'),w=scene.clientWidth,h=scene.clientHeight
@@ -2992,6 +3996,7 @@ function walk(x,y,then,faceX=x){
   function place(f){
     const pos=path(f)
     px=pos.x*100/w;py=pos.y*100/h
+    py=Math.max(py,safeY(px))
     player.style.left=px+'%';player.style.top=py+'%'
     if(view.follow)followPlayer()
     else{el('here').style.left=px+'%';el('here').style.top=py+'%'}
@@ -3094,7 +4099,9 @@ function searchBare(p,marker){
 }
 function gather(i,hit=false){
   const p=patch(s)[i]
-  if(!p||wet(s,p))return
+  if(!p)return
+  if(tooDeep(p.x,p.y))return notify('水太深了，等退潮后再来找吧')
+  if(wet(s,p))return
   const marker=el('spots').querySelector('.n'+i)
   if(!marker)return
   if(!visible(s,p))return searchBare(p,marker)
@@ -3140,7 +4147,7 @@ function gather(i,hit=false){
       if(!actor&&habitat&&!p.opened){
         p.opened=true;sound('dig');draw()
         const hint={track:'顺着沙痕找到螺，点它挖出',brush:'拨开叶片，点露出的贝壳',find:'找到了，点一下取下'}
-        notify(hint[habitat[2]]);return
+        notify(hint[habitat[2]]||'找到了，点一下收取');return
       }
     }
     settle(p.opened&&!auto?8:0)
@@ -3154,6 +4161,7 @@ function autoNext(){
   if(!auto)return
   const rows=patch(s)
   const candidates=rows.map((p,i)=>({i,p,d:Math.hypot(p.x-px,p.y-py)}))
+    .filter(({p})=>!tooDeep(p.x,p.y))
     .filter(({p})=>visible(s,p)?chance(s,species[p.id]):searchable(s,p)&&!p.checked)
     .sort((a,b)=>a.d-b.d)
   const target=candidates.find(({p})=>visible(s,p))
@@ -3163,8 +4171,9 @@ function autoNext(){
   }
   gather(i)
 }
-const headings={kitchen:'小屋厨房',map:'出海地图',market:'海港市场',cabinet:'标本与珍藏',bed:'休息',rack:'工具架',tank:'水族箱',book:'潮间图鉴',medal:'我的成就',bag:'我的背包',trap:'我的地笼',time:'潮汐时钟',help:'潮间日记',updates:'更新记录'}
+const headings={museum:'海洋博物馆',kitchen:'小屋厨房',map:'出海地图',market:'海港市场',cabinet:'标本与珍藏',bed:'休息',rack:'工具架',tank:'水族箱',book:'潮间图鉴',medal:'我的成就',bag:'我的背包',trap:'我的地笼',time:'潮汐时钟',help:'潮间日记',updates:'更新记录'}
 function closeMenu(){
+  if(arranging)return finishLayout()
   if(el('panel').classList.contains('watching'))return zoomTank(false)
   if(!el('house').hidden)return menu==='home'?leaveHouse():showHouse()
   menu='';el('cover').hidden=true;draw()
@@ -3181,6 +4190,7 @@ function openMenu(id,section='',index=0,keepScroll=false){
   el('cover').hidden=false
   el('house').inert=true
   el('panel').innerHTML=`<header><h2 id="heading">${headings[id]}</h2>${['market','map','bag','tank'].includes(id)?money(s.gold):''}${btn('close',icon('close',17),'mini','关闭')}</header><div id="paper">${pages[id]()}</div>`
+  bindAquarium(el('paper'))
   el('paper').scrollTop=old
   if(!el('house').hidden)save()
   if(index&&id==='market'&&!keepScroll)el('gear'+index)?.scrollIntoView({block:'nearest'})
@@ -3189,7 +4199,7 @@ function refresh(){save();openMenu(menu,tab,selected,true)}
 const action=(cmd,label,disabled=false,cls='')=>btn(cmd,label,'action '+cls,'',disabled)
 const tabs=options=>'<div class="tabs">'+options.map(([key,label])=>btn('tab:'+key,label,tab===key?'active':'')).join('')+'</div>'
 const owned=()=>species.filter(a=>s.bag[a.id])
-const sumSell=()=>owned().reduce((v,a)=>v+(a.latin?s.bag[a.id]*a.price:0),0)
+const sumSell=()=>owned().reduce((v,a)=>v+(a.latin?s.bag[a.id]*sellPrice(s,a):0),0)
 function inventory(mode){
   return (owned().length?owned().map(a=>{
     const i=a.id
@@ -3198,10 +4208,11 @@ function inventory(mode){
   }).join(''):'<div class="empty">'+sprite(15,72)+'背包还是空的，去海边看看吧。</div>')
 }
 const pages={
+  museum:museumView,
   map(){
-    return `<p>选择海域后乘车或乘船前往，票价含返程。市场和小屋可随时免费打开。</p>`+sites.map(a=>{
+    return `<p>选择海域后乘车或乘船前往，票价含返程。市场和小屋可随时免费打开。</p>${action("museum","参观海洋博物馆")}<p>潜水时，等待也耗氧。氧气用完会自动回月牙湾。</p>`+sites.map(a=>{
       const here=s.site===a.id,locked=s.lv[5]<a.dive
-      return `<div class="row place"><div class="thumb" style="${background(a.id)}"></div><div><b>${a.name} · ${a.type}</b> <small>已记录 ${a.ids.filter(i=>species[i].latin&&s.found[i]).length} / ${a.ids.filter(i=>species[i].latin).length} 种</small><small>${a.region}　${a.boat} ${a.fare? a.fare+' 金币':'免费'}</small><small>${a.hint}</small></div>
+      return `<div class="row place"><div class="thumb" style="${background(a.id)}"></div><div><b>${a.name} · ${a.type}</b> <small>已记录 ${a.ids.filter(i=>species[i].latin&&s.found[i]).length} / ${a.ids.filter(i=>species[i].latin).length} 种</small><small>${a.region}　${a.boat} ${a.fare? a.fare+' 金币':'免费'}</small><small>${a.hint}</small>${a.dive?'<small>生物售价 +'+diveBonus[a.id]+'%'+(locked?'':' · 满瓶 '+airSupply(s,a.id)+' 分钟')+'</small>':''}</div>
         ${locked?action('gear:5','需潜具 '+rank[a.dive],false,'gold'):action('go:'+a.id,here?'所在地':s.gold<a.fare?'金币不足':a.dive?'潜水':'出发',here||s.gold<a.fare)}</div>`
     }).join('')
   },
@@ -3209,7 +4220,7 @@ const pages={
     if(!tab)tab='gear'
     return tabs([['gear','装备商店'],['local','当地特产'],['sell','售卖收获']])+(tab==='local'?localShop():tab==='gear'?tools.map(a=>{
       const i=a.id,lv=s.lv[i],gold=price(s,i)
-      return `<div id="gear${i}" class="row ${i===selected?'focus':''}">${sprite(i,48)}<div><b>${a.name}　${rank[lv]}</b><small>${a.desc}</small></div>
+      return `<div id="gear${i}" class="row ${i===selected?'focus':''}">${sprite(i,48)}<div><b>${a.name}　${rank[lv]}</b><small>${a.desc}${i===5&&lv<3?'<br>下一级满瓶 · 浅潜 '+[180,240,300][lv]+' 分钟'+(lv?'，深潜 '+[0,195,255][lv]+' 分钟':''):''}</small></div>
       ${action('buy:'+i,lv===3?'已满级':(lv?'升级 ':'购买 ')+money(gold),lv===3||s.gold<gold,'gold')}</div>`
     }).join(''):`<div class="summary">一键售卖会保留珍藏 ${action('sellBio','卖出全部生物 '+money(sumSell()),!sumSell())}</div>`+inventory('sell'))
   },
@@ -3224,6 +4235,7 @@ const pages={
   tank:tankView,
   rack:rackView,
   bed(){
+    if(!s.layout.bed)return '<p>床已收起，无法休息。把床摆回小屋就能恢复体力。</p>'+action('restoreBed','摆回床')
     return `<div class="row rest">${sprite(8,72)}<div><b>第 ${day(s.time)} 天　体力 ${s.energy} / 100</b><small>睡到明早 07:00，恢复全部体力。</small></div>${action('sleep','休息一晚')}</div>`
   },
   cabinet(){
@@ -3246,18 +4258,18 @@ const pages={
     const area=limited?patch(s).find(p=>p.id===a.id&&!p.gone):null
     const tip=!eligible?'升级装备后才能发现':site.id!==s.site?'前往'+site.name:
       !current?'下一次出没 '+clock(s.time+wait):area?'留意'+['中部','西南侧','东北侧','西北侧','东南侧'][area.zone]+'的微光':'本轮已结束'
-    return tabs(['全部','本地','限定','贝类','蟹类','虾类','鱼类','珍藏'].map(k=>[k,k]))+
+    return btn('museumList','海洋博物馆 · 已捐 '+count(s.donations)+' / '+marineLife.length+'　捐赠名录 ›','museumLink')+tabs(['全部','本地','限定','贝类','蟹类','虾类','鱼类','珍藏'].map(k=>[k,k]))+
     `<div class="pagination">记录 ${list.filter(v=>s.found[v.id]).length} / ${list.length}
     ${list.length>12?btn('page:'+(list[start-12]?.id||0),'‹','turn','上一页',!page)+(page+1)+' / '+Math.ceil(list.length/12)+btn('page:'+(list[start+12]?.id||0),'›','turn','下一页',start+12>=list.length):tab==='限定'?'满足时段与装备才会出现':''}</div>
     <div class="book"><div class="grid">${list.slice(start,start+12).map(a=>btn('select:'+a.id,animal(a.id,45)+a.name+badge(a),(s.found[a.id]?'':'unknown ')+(selected===a.id?'active':''))).join('')}</div>
     <article>${animal(a.id,72)}<h3>${a.name} ${badge(a)}</h3><i>${a.latin||'海岸珍藏'}</i>
-    <p>${a.note}</p>
+    ${a.latin?donationButton(a):""}<p>${a.note}</p>
     <div class="fieldSigns"><small>出没　${places.map(v=>v.name).join('、')}</small>
     <small>线索　${a.habit} · ${clues[a.sign]}</small><small>工具　${tools[a.tool].name} ${rank[a.need]} 级${site.dive?' · 潜具 '+rank[site.dive]:''}</small></div>
     ${limited?'<div class="window">'+windowLabel(selected)+'<br>'+tip+
-      (eligible&&s.site===site.id&&!current?action('wait:'+wait,'等到出没'):'')+'</div>':''}
+      (eligible&&s.site===site.id&&!current?action('wait:'+wait,s.air!=null&&wait>=s.air?'等候将返岸':'等到出没'):'')+'</div>':''}
     <small>基础成功率　${chance(s,a)}%　${money(sellPrice(s,a))}</small>
-    <small>${seen?'累计收获 '+seen+' 件':'尚未收获'} ${a.hurt?' · 当心受伤':''}</small>${a.url?'<a href="'+a.url+'" target="_blank" rel="noopener noreferrer">查阅物种资料 ↗</a>':''}</article></div>`
+    <small>${seen?'累计收获 '+seen+' 件 · 背包 '+s.bag[selected]+' 件':'尚未收获'} ${a.hurt?' · 当心受伤':''}</small>${a.url?'<a href="'+a.url+'" target="_blank" rel="noopener noreferrer">查阅物种资料 ↗</a>':''}</article></div>`
   },
   medal(){
     return `<p>已获得 ${achieved.filter(Boolean).length} / ${medals.length} 枚　·　累计销售 ${money(s.sales)}</p>`+medals.map(([name,desc],i)=>
@@ -3267,13 +4279,13 @@ const pages={
     const t=s.trap
     return `<div class="empty">${sprite(4,90)}地笼 ${rank[s.lv[4]]} · ${sites[t?t.site:s.site].name}
     <p>${t?(t.ready<=s.time?'可以收笼了，笼内还有 '+t.loot.length+' 件收获。':'还需等待 '+(t.ready-s.time)+' 分钟，可继续赶海或点时钟等待。'):'投放消耗 '+trapCost(s)+' 体力，'+trapMinutes(s)/60+' 小时后回到这里收笼。<br>本次可容纳 '+(s.lv[4]+1)+' 只虾蟹，种类由地点、时段和笼级决定。'}</p>
-    ${!t?action('drop',s.energy<trapCost(s)?'体力不足':'投放地笼',s.energy<trapCost(s)):t.site!==s.site?action('map','前往'+sites[t.site].name):t.ready>s.time?action('wait:'+(t.ready-s.time),'等到收笼'):action('haul',free(s)?'收取虾蟹':'背包已满',!free(s))}
+    ${airWarning()}${!t?action('drop',s.energy<trapCost(s)?'体力不足':'投放地笼',s.energy<trapCost(s)):t.site!==s.site?action('map','前往'+sites[t.site].name):t.ready>s.time?action('wait:'+(t.ready-s.time),'等到收笼'):action('haul',free(s)?'收取虾蟹':'背包已满',!free(s))}
     ${action('gear:4','查看地笼升级',false,'gold')}</div>`
   },
   time(){
     const min=s.time%1440
     return `<div class="empty">${icon(dark(s.time)?'moon':'sun',54)}第 ${day(s.time)} 天　${clock(s.time)} · ${stages[phase(s.time)]}</div>
-      <div class="cycle">${stages.map((v,i)=>'<div class="'+(phase(s.time)===i?'active':'')+'">'+v+'<small>'+clock(360+180*i)+' / '+clock(1080+180*i)+'</small></div>').join('')}</div>
+      ${airWarning()}<div class="cycle">${stages.map((v,i)=>'<div class="'+(phase(s.time)===i?'active':'')+'">'+v+'<small>'+clock(360+180*i)+' / '+clock(1080+180*i)+'</small></div>').join('')}</div>
       <p>每天两次低潮。涨潮后，靠海的沙孔和礁石会被淹没，退潮时重新露出。每次换潮都会出现新线索。白昼从 06:00 开始，18:00 入夜。</p>
       <div class="summary">${action('wait:60','等 1 小时')}${action('wait:'+(180-s.time%180),'等到'+stages[(phase(s.time)+1)%4])}${action('wait:'+(dark(s.time)?(1800-min)%1440:1080-min),dark(s.time)?'等到白天':'等到夜晚',false,'gold')}</div>`
   },
@@ -3284,11 +4296,13 @@ const pages={
     return `<div class="guide"><h3>海边的一天</h3>
       ${guide.showModal?'<div class="summary">'+action('replayGuide','重温新手引导')+'<small>在练习中体验完整的一天，不影响存档。</small></div>':''}
       <p>点主界面上的版本号查看更新记录。当前版本 ${releaseVersion}。</p>
-      <p>拖动画面、滚轮或方向键可查看周围。点击空地走过去，点小地图回到角色。白框表示视野，红点是你，金点是地笼。<br>点击冒泡的双孔挖沙。同一片礁滩里只有少数石头下藏着蟹。留意缝边的细小动静，翻石后赶紧点横跑的蟹。空查用时 2 分钟，不扣体力。走动会惊动附近的鱼虾和沙蟹，站在洞边不动，等它们探头再点。</p><p>点桌珊瑚放下诱饵，点水草拨开叶片，观察藤壶旁的螺尖。图鉴里的「限定」列出 9 种只在特定时段、海域和装备等级下出现的生物。</p>
+      <p>拖动画面、滚轮或方向键可查看周围。点击空地走过去，点小地图回到角色。白框表示视野，红点是你，金点是地笼。<br>点击冒泡的双孔挖沙。同一片礁滩里只有少数石头下藏着蟹。留意缝边的细小动静，翻石后赶紧点横跑的蟹。空查用时 2 分钟，不扣体力。走动会惊动附近的鱼虾和沙蟹，站在洞边不动，等它们探头再点。</p><p>点桌珊瑚放下诱饵，点水草拨开叶片，观察藤壶旁的螺尖。图鉴里的「限定」列出 16 种只在特定时段、海域和装备等级下出现的生物。</p>
       <p>按 1–6 或点击底栏选工具。拿错时会自动换上合适的工具。自动赶海会自己找线索和换工具，打开菜单可暂停。</p>
       <p>在海边每 5 秒流逝 1 分钟，打开菜单或切到后台暂停。每次捕捉另用 15 分钟，消耗 ${cost(s)} 点体力。蟹螯和龙虾的棘刺可能伤人。地笼要等 ${trapMinutes(s)/60} 小时，右上角可快进。</p>
+      <p>月牙湾涨潮和高潮时留意水深。潜水时氧气随游戏时间消耗，剩余 30 分钟时氧气条变红。升级潜具可加 60 分钟。耗尽后带着收获免费返回月牙湾，原来的地笼会留在海里。</p>
       <p>点市场的「当地特产」买料理、纪念品和随身道具。点头像或背包更换道具，同时只能佩戴一件。点背包的「料理」恢复体力，厨房可以用鱼虾做饭。</p>
-      <p>进小屋后，点地板走动，左右滑动查看家具。点缸放养对应海域的生物，点标本柜制作标本，点工具架换装备，点床休息。</p>
+      <p>进小屋后，点地板走动，左右滑动查看家具。点缸放养对应海域的生物，点标本柜制作标本，点工具架换装备，点「布置」拖动或收起家具，床摆出来才能休息。</p>
+      <p>从小屋或地图参观海洋博物馆。在图鉴或捐赠名录中，每个品种可捐赠一次，需从背包扣除 1 只。缸里的生物要先取回。</p>
       <p>背包装满就去市场售卖，或回家制成标本。买鱼叉能捕鱼，买潜具后从地图潜入珊瑚礁，升级可去深水区。回小屋睡一晚可恢复体力。</p>
       <small>${storageOK?'进度自动保存在此设备。':'当前存储不可用，退出后进度可能丢失。'} 海域、潮时、稀有度、价格与成功率均为游戏设定。图鉴附有物种参考资料。</small></div>`
   }
@@ -3301,6 +4315,7 @@ function chooseTool(i){
   s.tool=i;draw();notify(sprite(i,28)+' '+tools[i].name+' '+rank[s.lv[i]]+' · '+tools[i].desc)
 }
 function command(key,hit=false){
+  if(menu==='voyage')return
   if(key==='recenter'){recenter();return}
   if(busy&&key!=='sound')cancelWalk()
   const [cmd,arg]=key.split(':'),i=+arg
@@ -3317,6 +4332,7 @@ function command(key,hit=false){
   }
   if(auto){stop();draw()}
   if(['meal','souvenir','charm','wear','eat','cook'].includes(cmd))return supplyCommand(cmd,i)
+  if(roomCommand(cmd,key)||museumCommand(cmd,i))return
   if(cmd==='kitchen'&&el('house').hidden)showHouse()
   if(cmd==='home')return showHouse()
   if(cmd==='tank')return openMenu('tank','',i)
@@ -3352,17 +4368,19 @@ function command(key,hit=false){
       return
     case 'tool':return chooseTool(i)
     case 'spot':return gather(i,hit)
-    case 'go':
+    case 'go':{
+      const from=s.site
       if(!travel(s,i))return
       cancelWalk()
       px=landing(i).x;py=landing(i).y;tracks=[]
       el('player').style.left=px+'%';el('player').style.top=py+'%'
       if(!el('house').hidden)leaveHouse()
       else closeMenu()
-      return notify(sites[i].name+' · '+sites[i].hint)
+      return sail(from,i)
+    }
     case 'buy':
       if(!buy(s,i))return
-      selected=i;sound('sell');notify(sprite(i,32)+' 已获得 '+tools[i].name+' '+rank[s.lv[i]]+' 级')
+      selected=i;sound('sell');notify(sprite(i,32)+' 已获得 '+tools[i].name+' '+rank[s.lv[i]]+' 级'+(i===5&&s.air!=null?' · 氧气 +60 分钟':''))
       if(i<4)s.tool=i
       return refresh()
     case 'sellBio':case 'sell':case 'all':{
@@ -3376,17 +4394,23 @@ function command(key,hit=false){
       s.bag[i]--;s.show[i]++;sound('get');notify(species[i].name+' 已放入展柜')
       save();return openMenu('cabinet','shelf')
     case 'sleep':
-      advance(s,1440-s.time%1440+420);s.energy=100
+      if(!restAtHome(s))return notify('床已收起，无法休息')
+      checkWater()
       notify('新的一天，体力已恢复');return closeMenu()
     case 'wait':
       advance(s,i)
+      if(s.air===0){checkWater();return closeMenu()}
       if(menu==='trap'){save();return openMenu('trap')}
       notify(clock(s.time)+' · '+stages[phase(s.time)]+'，'+(dark(s.time)?'夜行生物更活跃':'天光明亮'))
       return closeMenu()
-    case 'drop':
-      if(drop(s,px+(px>50?-1:1)*60/view.width*100,py)){notify('地笼已投放 · '+clock(s.trap.ready)+' 可收笼');return closeMenu()}
+    case 'drop':{
+      const x=px+(px>50?-1:1)*60/view.width*100
+      if(tooDeep(x,py))return notify('水太深了，请回到浅水处下笼')
+      if(drop(s,x,py)){notify('地笼已投放 · '+clock(s.trap.ready)+' 可收笼');return closeMenu()}
       return
+    }
     case 'haul':{
+      if(s.trap&&offshore(s,s.trap))return notify('水太深了，退潮后再来收笼')
       const ids=haul(s)
       if(ids.length){sound('get');notify('收笼 · '+ids.map(v=>species[v].name+badge(species[v])).join('、')+(s.trap?' · 其余留在笼中':''))}
       return closeMenu()
@@ -3425,7 +4449,7 @@ document.addEventListener('click',e=>{
   }
 })
 document.addEventListener('keydown',e=>{
-  if(guide.open||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return
+  if(el("voyage").open||guide.open||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return
   if(e.key==='Escape'){if(menu)closeMenu();else if(auto)command('auto');return}
   if(menu)return
   if(/^[1-6]$/.test(e.key))command('tool:'+(+e.key-1))

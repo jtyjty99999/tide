@@ -11,7 +11,7 @@ function sandCrab(size){
   const palette={K:'#1e2031',w:'#fff6dc',y:'#f2c67a',o:'#bc713e','#':'#673c29'}
   return '<svg class="animal ghostArt" aria-hidden="true" viewBox="0 0 19 19" width="'+size+'" height="'+size+'" shape-rendering="crispEdges">'+grid.map((row,y)=>[...row].map((ch,x)=>ch==='.'?'':'<rect x="'+x+'" y="'+(y+3)+'" width="1" height="1" fill="'+palette[ch]+'"/>').join('')).join('')+'</svg>'
 }
-const animal=(id,size=48)=>id>=49?sprite(id-49,size,'animal oceanlife'):id===48?sandCrab(size):sprite(id%16,size,'animal'+(id>=32?' tropics':id>=16?' coastal':''))
+const animal=(id,size=48)=>id>=65?fieldAnimal(id,size):id>=49?sprite(id-49,size,'animal oceanlife'):id===48?sandCrab(size):sprite(id%16,size,'animal'+(id>=32?' tropics':id>=16?' coastal':''))
 const pixel={
 heart:['..###...###..','. #rrr#.#rrr#.','#rwwrr#rrrrr#','#rwrrrrrrrrr#','#rrrrrrrrrrr#','#rrrrrrrrrrd#','.#rrrrrrrrd#.','..#rrrrrrd#..','...#rrrrd#...','....#rrd#....','.....#d#.....','......#......'],
 coin:['...######...','..#yyyyyo#..','.#ywyyyoyo#.','#ywyoooyyyo#','#yyyowoyyyo#','#yyyoyoyyyo#','#yyyoyoyyyo#','#oyyoyoyyyo#','#oyyoooyyyo#','.#oyyyyyyo#.','..#oooooo#..','...######...'],
@@ -108,7 +108,7 @@ function signArt(p){
   const ground=bedArt(p)
   if(p.sign==='shine')return animal(p.id,31)+icon('star',19)+icon('star',11)
   if(['hole','slit','trail'].includes(p.sign)&&!p.opened)return ground+'<i class="jet"></i>'
-  if(p.sign==='mussel')return ground+'<span class="peek">'+animal(2,27)+animal(2,22)+'</span>'
+  if(p.sign==='mussel')return ground+'<span class="peek">'+animal(p.id,27)+animal(p.id,22)+'</span>'
   return ground+'<span class="peek '+(p.opened?'exposed':'')+'">'+animal(p.id,p.opened?46:22)+'</span>'
 }
 // Deposit rubble, low coral, wrack and fine fragments in the gaps between

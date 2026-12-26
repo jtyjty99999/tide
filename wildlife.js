@@ -6,7 +6,7 @@ let actors=[],lastFrame=0,elapsed=0
 const minuteMs=5000
 const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
 function behaviour(p){
-  if(p.id==null)return ''
+  if(p.id==null||species[p.id].group==='贝类')return ''
   if(p.sign==='rock')return 'rock'
   if(['crab','ghost','pencil'].includes(p.sign))return 'burrow'
   if(['鱼类','虾类','蟹类'].includes(species[p.id].group))return habitats[p.sign]?.[2]||'swim'
@@ -18,7 +18,7 @@ function roamingArt(p){
   const shelter=bedArt(p)
   const extras=['school','wreck'].includes(p.sign)?'<span class="shoal">'+animal(p.id,26)+animal(p.id,23)+'</span>':''
   const size=kind==='rock'?58:kind==='burrow'?42:species[p.id].group==='鱼类'?52:45
-  return shelter+extras+(kind==='rock'?'<b class="crack"></b>':'')+'<span class="runner">'+animal(p.id,size)+'</span>'+
+  return shelter+extras+(kind==='rock'?'<b class="crack"></b>':'')+'<span class="runner">'+livingArt(p.id,size)+'</span>'+
     (['table','boxer'].includes(p.sign)?'<span class="feelers"></span>':'')
 }
 function bindAnimals(){
@@ -38,6 +38,8 @@ function bindAnimals(){
     }
     if(wearing(s,2)&&['dash','hide'].includes(a.mode))moveAnimal(a,'peek',0,0,380)
     a.node=node;a.runner=node.querySelector('.runner')
+    a.body=a.runner.querySelector('.fins')
+    a.cycle??=p.id*.367+i*.31
     actors.push(a)
     paintAnimal(a)
   })
@@ -48,13 +50,18 @@ function paintAnimal(a){
   const buried=mode==='rest'||mode==='hide'
   const retreat=mode==='dash'&&kind!=='rock'?Math.max(0,a.age/a.duration-.72)/.28:0
   const size=buried?.36:mode==='peek'?.88:1-retreat*.72
-  const face=species[p.id].group==='鱼类'&&side>0?-1:1
-  runner.style.transform='translate('+x+'px,'+y+'px) scale('+face*size+','+size+')'
+  const group=species[p.id].group
+  const heading=group==='鱼类'?-side:group==='虾类'?(mode==='dash'?side:-side):1
+  const face=a.face??heading
+  if(a.body)a.body.style.transform='scaleX('+face+')'
+  runner.style.transform='translate('+x+'px,'+y+'px) rotate('+(a.tilt||0)+'deg) scale('+(a.body?1:face)*size+','+size+')'
+  if(a.body)strokePose(a.body,p.id,a.cycle)
   runner.hidden=mode==='hide'||mode==='rest'&&kind==='rock'
 }
 function moveAnimal(a,mode,x,y,duration){
   Object.assign(a,{mode,age:0,duration,fromX:a.x,fromY:a.y,toX:x,toY:y})
   if(x!==a.x)a.side=x>a.x?1:-1
+  a.bow=Math.random()<.5?-1:1
 }
 function distanceTo(a){
   const scene=el('scene'),node=a.node,scale=node.getBoundingClientRect().width/node.offsetWidth
@@ -89,30 +96,62 @@ function coax(a){
   if(mode==='roam')flee(a)
   notify('点正在移动的目标，或停下等它回来')
 }
-function updateAnimal(a,dt){
+function updateAnimal(a,dt,automatic=false){
   const {p,kind}=a
+  const group=species[p.id].group,crab=group==='蟹类',shrimp=group==='虾类'
+  const oldX=a.x,oldY=a.y
   a.age+=dt
   const t=Math.min(1,a.age/(a.duration||1))
   if(a.duration){
-    const k=a.mode==='dash'?1-(1-t)**1.6:t*t*(3-2*t)
+    const dash=a.mode==='dash'
+    // Curvature, foot contacts and body orientation all follow the same path.
+    const ease=u=>u*u*(3-2*u)
+    let k=ease(t)
+    if(dash)k=shrimp?1-(1-t)**4:1-(1-t)**1.65
+    if(crab){
+      const stride=dash?.31:.59
+      k=.58*ease(Math.min(1,t/stride))+.42*ease(Math.max(0,Math.min(1,(t-stride-.08)/.27)))
+    }
+    if(a.mode==='peek')k=ease(Math.min(1,t*3.4))
     a.x=a.fromX+(a.toX-a.fromX)*k
     a.y=a.fromY+(a.toY-a.fromY)*k
-    if(a.mode==='dash')a.y+=Math.sin(t*Math.PI*3)*(kind==='rock'?6:4)
-    // Reef fish turn back into cover. Shrimp dart tail-first, then dive.
-    if(a.mode==='dash'&&kind!=='rock'&&kind!=='burrow'){
-      const turn=Math.max(0,(t-.5)*2)
-      if(turn>0&&species[p.id].group==='鱼类')a.side=-Math.sign(a.toX)
-      a.x*=1-turn*turn
-      a.y=a.y*(1-turn)+Math.sin(turn*Math.PI)*13
+    if(dash&&kind!=='rock'&&kind!=='burrow'){
+      const turn=ease(Math.max(0,(t-.48)/.52))
+      a.x*=1-turn
+      a.y=a.y*(1-turn)+a.bow*Math.sin(turn*Math.PI)*14
+      if(shrimp)a.y-=Math.sin(Math.PI*Math.min(1,t*1.65))*12
+    }else if(kind==='track'){
+      a.y-=Math.abs(Math.sin(Math.PI*k*2))*13
+    }else if(a.mode==='roam'||dash){
+      const bend=crab?2.7:shrimp?4:Math.min(12,Math.abs(a.toX-a.fromX)*.23)
+      a.y+=a.bow*Math.sin(Math.PI*k)*bend
     }
-    if(kind==='track')a.y-=Math.abs(Math.sin(Math.PI*t*2))*13
   }
-  if(!wearing(s,2)&&(a.mode==='roam'||a.mode==='peek')&&busy&&distanceTo(a)<reach()){flee(a);return}
+  const dx=a.x-oldX,dy=a.y-oldY,travelled=Math.hypot(dx,dy)
+  if(Math.abs(dx)>.04)a.side=Math.sign(dx)
+  if(!reducedMotion()){
+    const kick=a.mode==='dash'&&shrimp
+    const goal=crab?1:(kick?1:-1)*a.side
+    const blend=1-Math.exp(-dt/(a.mode==='dash'?45:100))
+    a.turn=(a.turn??goal)+(goal-(a.turn??goal))*blend
+    a.face=(a.turn<0?-1:1)*(.36+.64*Math.abs(a.turn))
+    const angle=crab?0:Math.max(-19,Math.min(19,Math.atan2(dy,Math.abs(dx)+.6)*a.side*44))
+    a.tilt=(a.tilt||0)+(angle-(a.tilt||0))*blend
+    const stride=crab?11:shrimp?17:32
+    a.cycle=(a.cycle||0)+travelled/stride+dt*(crab?.00004:shrimp?.00046:.00072)
+  }
+  if(!automatic&&!wearing(s,2)&&(a.mode==='roam'||a.mode==='peek')&&busy&&distanceTo(a)<reach()){flee(a);return}
   if(t===1)switch(a.mode){
     case 'roam':{
-      const crab=kind==='burrow',dir=Math.random()<.65?-a.side:a.side
-      const span=reducedMotion()?14:crab?50:39
-      moveAnimal(a,'roam',dir*(.45+Math.random()*.55)*span,(Math.random()-.5)*30-(crab?0:11),crab?850+Math.random()*1400:1700+Math.random()*1600)
+      const dir=Math.random()<.65?-a.side:a.side
+      if((crab||shrimp)&&!a.pausing&&Math.random()<.56){
+        a.pausing=true
+        moveAnimal(a,'roam',a.x,a.y,420+Math.random()*1450)
+        break
+      }
+      a.pausing=false
+      const span=reducedMotion()?14:crab?50:shrimp?28:43
+      moveAnimal(a,'roam',dir*(.45+Math.random()*.55)*span,(Math.random()-.5)*(crab?13:shrimp?16:30)-(crab?0:11),crab?1050+Math.random()*1350:1700+Math.random()*1600)
       break
     }
     case 'dash':
@@ -140,6 +179,7 @@ function updateAnimal(a,dt){
 // Use foreground frame time only. Menus and background tabs freeze both clocks.
 function tick(now){
   requestAnimationFrame(tick)
+  if(!document.hidden&&['tank','museum','home'].includes(menu))swimFrame(now)
   if(document.hidden||menu||!lastFrame){lastFrame=now;return}
   const dt=now-lastFrame
   if(dt<32)return
@@ -151,6 +191,8 @@ function tick(now){
     elapsed-=minuteMs
     const before=phase(s.time)
     advance(s,1)
+    if(s.air===0)return draw()
+    if(s.air!=null)updateAir()
     if(phase(s.time)!==before){
       if(busy)cancelWalk()
       stop();draw()
@@ -161,8 +203,8 @@ function tick(now){
       save()
     }
   }
-  if(!auto)for(const a of actors){
+  for(const a of actors){
     const x=a.p.x*view.width/100-view.x,y=a.p.y*view.height/100-view.y
-    if(x>-120&&x<view.w+120&&y>-120&&y<view.h+120||a.mode==='dash'||a.mode==='peek'||a.mode==='hide')updateAnimal(a,dt)
+    if(x>-120&&x<view.w+120&&y>-120&&y<view.h+120||a.mode==='dash'||a.mode==='peek'||a.mode==='hide')updateAnimal(a,dt,auto)
   }
 }

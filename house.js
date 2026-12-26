@@ -26,6 +26,13 @@ function walkIndoors(x,y){
 el('room').addEventListener('click',e=>{
   if(menu!=='home'||e.target.closest('button'))return
   const box=el('room').getBoundingClientRect()
+  if(arranging){
+    const [,,,w,h]=roomItems[arranging]
+    if(placeItem(arranging,100*(e.clientX-box.left)/box.width-w/2,100*(e.clientY-box.top)/box.height-h/2)){
+      paintRoom();save()
+    }else notify('这里放不下，试试另一处空地')
+    return
+  }
   walkIndoors(bound(100*(e.clientX-box.left)/box.width,6,94),
     bound(100*(e.clientY-box.top)/box.height,53,68))
 })
@@ -33,53 +40,162 @@ window.addEventListener('resize',()=>{if(!el('house').hidden)centerRoom(roomStat
 
 // The same live scene is used on the stand and in the inspection window.
 // Allocate bottom-dwellers separate stretches of substrate.
-function aquariumArt(tank){
-  const list=s.tanks[tank]||[]
-  const kinds=list.map(id=>{
+function waterKind(id){
+    if(['lobster','flat'].includes(species[id].art))return 'crawler'
+    if(['spire','ear','cone','cowrie','moon','chiton'].includes(species[id].art))return 'snail'
     if([27,30].includes(id))return 'skipper'
     if([10,44,46,53,55,62].includes(id))return 'crawler'
     if([16,21,22,29,39,41,56,64].includes(id))return 'snail'
     return {鱼类:'swimmer',蟹类:'crawler',虾类:'prawn',贝类:'bivalve'}[species[id].group]
-  })
-  const floor=k=>!['swimmer','prawn'].includes(k)
+}
+function aquariumArt(tank){
+  const list=s.tanks[tank]||[]
+  const kinds=list.map(waterKind)
+  const floor=k=>k!=='swimmer'
   const slots=kinds.filter(floor).length
-  let next=0
+  const swimmers=list.length-slots,rows=Math.min(3,swimmers)
+  let next=0,swum=0
   const cast=list.map((id,j)=>{
     const kind=kinds[j],bottom=floor(kind)
-    const x=bottom?50+(next++-(slots-1)/2)*Math.min(28,83/slots):50
-    const y=bottom?84+(j%2)*3:kind==='prawn'?62-j%3*6:24+(j*17)%41
-    const size=bottom?Math.min(20,85/slots):kind==='prawn'?16:21
-    const span=bottom?Math.min(16,34/slots):36
+    const lane=bottom?0:swum++
+    const split=swimmers>3
+    const x=bottom?50+(next++-(slots-1)/2)*Math.min(28,83/slots):split?(lane<3?29:71):50
+    const y=bottom?(kind==='prawn'?78:84+(j%2)*3):39+(lane%rows-(rows-1)/2)*21
+    const size=bottom?Math.min(kind==='prawn'?16:20,80/slots):split?16:rows===3?18:21
+    const span=bottom?Math.min(14,16/slots):split?13:32
     const t= j*1.73+id*.41
-    return `<span data-creature="${id}" class="aquatic ${kind}" style="left:${x}%;top:${y}%;width:${size}%;--span:${span}cqw;--delay:-${t}s;--lap:${8+j*1.5+id%4}s">${animal(id,48)}</span>`
+    return `<span data-creature="${id}" class="aquatic ${kind}" style="left:${x}%;top:${y}%;width:${size}%;--span:${span}cqw;--delay:-${t}s;--lap:${8+j*1.5+id%4}s">${livingArt(id,48)}</span>`
   }).join('')
   const bubbles=[13,18,77,79,82,26,68].map((x,j)=>`<i style="left:${x}%;animation-delay:-${j*.92}s;animation-duration:${4+j*.65}s"></i>`).join('')
   return `<span class="waterbox habitat${tank}">${cast}<span class="aeration">${bubbles}</span></span>`
 }
 
+let arranging='',dragItem=null
+function roomControls(){
+  const bar=el('homeBar')
+  if(!arranging){
+    bar.innerHTML=btn('leave','‹ 回海边','action')+
+      '<div class="houseTitle">'+btn('arrange','布置','panel')+btn('bed','休息','panel')+btn('museum','博物馆','panel')+'</div>'+
+      '<span class="houseStats panel">'+icon('heart',18)+s.energy+money(s.gold)+'</span>'+
+      '<div class="houseDock">'+[['cabinet','标本柜'],['tank:0','水族箱'],['kitchen','厨房'],['rack','工具架'],['bed','休息']].map(([act,name])=>btn(act,name,'panel')).join('')+'</div>'
+    return
+  }
+  const list=Object.entries(roomItems).map(([id,[name]])=>`<option value="${id}" ${arranging===id?'selected':''}>${name}${s.layout[id]?'':' · 已收起'}</option>`).join('')
+  bar.innerHTML=`<div class="arrangeBar panel"><select aria-label="选择家具">${list}</select>${action('toggleItem',s.layout[arranging]?'收起':'摆回',false,'gold')}${btn('resetRoom','复原')}${action('finish','完成')}</div>`
+  bar.querySelector('select').onchange=e=>{
+    arranging=e.target.value
+    paintRoom()
+    centerRoom((s.layout[arranging]?.[0]??roomItems[arranging][1])+roomItems[arranging][3]/2)
+  }
+}
+function finishLayout(){
+  arranging='';dragItem=null;paintRoom();save()
+}
+function placeItem(key,x,y){
+  const [left,top]=roomPosition(key,x,y)
+  const [,,,w,h]=roomItems[key]
+  // Keep the door and the controls of every piece reachable.
+  const taken=Object.entries(s.layout).some(([id,pos])=>{
+    if(id===key||!pos)return false
+    const [,,,width,height]=roomItems[id]
+    return Math.min(left+w,pos[0]+width)-Math.max(left,pos[0])>2 &&
+      Math.min(top+h,pos[1]+height)-Math.max(top,pos[1])>3
+  })
+  if(taken||left<15&&top<42)return false
+  s.layout[key]=[left,top]
+  return true
+}
+function restoreItem(key){
+  const [,x,y,w,h]=roomItems[key]
+  if(!placeItem(key,x,y)){
+    let free=false
+    for(let row=100-h;row>=11&&!free;row-=2)
+      for(let col=0;col<=100-w&&!free;col+=2)free=placeItem(key,col,row)
+    if(!free){notify('没有足够的空位，请先移开其他家具');return false}
+  }
+  centerRoom(s.layout[key][0]+w/2)
+  return true
+}
+function roomCommand(cmd,key){
+  if(cmd==='restoreBed'){
+    if(restoreItem('bed'))showHouse()
+    return true
+  }
+  if(menu!=='home')return false
+  if(cmd==='arrange'){
+    arranging='bed'
+    notify('拖动家具，或选择家具后点空地摆放')
+  }else if(!arranging)return false
+  else if(cmd==='finish'){finishLayout();return true}
+  else if(cmd==='toggleItem'){
+    if(s.layout[arranging]){
+      s.layout[arranging]=null
+      if(arranging==='bed')notify('床已收起，摆回后才能休息')
+    }else restoreItem(arranging)
+  }else if(cmd==='resetRoom'){s.layout=defaultLayout();centerRoom(50)}
+  else if(roomItems[key])arranging=key
+  else return true
+  paintRoom();save();return true
+}
+const roomLayer=el('furniture')
+roomLayer.addEventListener('pointerdown',e=>{
+  const piece=e.target.closest('button')
+  if(!arranging||!piece||!roomItems[piece.dataset.act]||dragItem)return
+  const key=piece.dataset.act,box=piece.getBoundingClientRect()
+  arranging=key
+  roomLayer.querySelector('.picked')?.classList.remove('picked')
+  piece.classList.add('picked')
+  piece.setPointerCapture(e.pointerId)
+  dragItem={piece,pointer:e.pointerId,key,dx:e.clientX-box.left,dy:e.clientY-box.top}
+  roomControls()
+})
+roomLayer.addEventListener('pointermove',e=>{
+  if(dragItem?.pointer!==e.pointerId)return
+  const d=dragItem,box=roomLayer.getBoundingClientRect()
+  const [x,y]=roomPosition(d.key,100*(e.clientX-box.left-d.dx)/box.width,100*(e.clientY-box.top-d.dy)/box.height)
+  d.piece.style.left=x+'%';d.piece.style.top=y+'%'
+  d.dest=[x,y]
+})
+function dropItem(e){
+  if(dragItem?.pointer!==e.pointerId)return
+  const d=dragItem
+  dragItem=null
+  if(e.type==='pointerup'&&d.dest){
+    if(!placeItem(d.key,...d.dest))notify('这里有家具或门，换个位置吧')
+    save()
+  }
+  paintRoom()
+}
+roomLayer.addEventListener('pointerup',dropItem)
+roomLayer.addEventListener('pointercancel',dropItem)
 function paintRoom(){
   const specimens=species.filter(a=>s.show[a.id])
   const mementos=s.souvenirs.flatMap((yes,id)=>yes?[provision(10+id,50)]:[])
   const gear=tools.filter(t=>s.lv[t.id])
-  const furniture=btn('leave','<b>出门</b>','door')+
-    btn('cabinet','<span>'+mementos.concat(specimens.map(a=>animal(a.id,56))).slice(0,8).join('')+'</span><b>标本柜 · '+(specimens.length+mementos.length)+'</b>','cupboard')+
-    btn('kitchen',provision(24,90)+'<b>厨房</b>','kitchenette')+
-    btn('rack','<span>'+gear.map(a=>sprite(a.id,48)).join('')+'</span><b>工具架</b>','pegboard')+
-    btn('bed','<b>休息</b>','quilt')
-  const tanks=tankOrder.map(i=>{
-    const t=aquariums[i],list=s.tanks[i]
-    const label=list?list.length+' / '+tankLimit:icon('lock',15)+money(t.price)
-    return btn('tank:'+i,aquariumArt(i)+'<span class="plinth"><strong>'+t.name+'</strong><span>'+label+'</span></span>',
-      'fishcase'+(list?'':' unbuilt'),t.name+(list?' · 观赏与放养':' · 购买'))
-  }).join('')
-  el('furniture').innerHTML=furniture+'<div class="tankLine">'+tanks+'</div>'
+  function piece(key,html,cls,title=''){
+    if(!s.layout[key])return ''
+    const [left,top]=s.layout[key],[,x,y,w,h]=roomItems[key]
+    const css=`left:${left}%;top:${top}%;width:${w}%;height:${h}%;--cut:${x*100/(100-w)}% ${y*100/(100-h)}% / ${10000/w}% ${10000/h}%`
+    return btn(key,html,cls+(arranging===key?' picked':''),title).replace('<button',`<button style="${css}"`)
+  }
+  roomLayer.innerHTML='<div class="timber"></div>'+btn('leave','<b>出门</b>','door')+
+    piece('cabinet','<span>'+mementos.concat(specimens.map(a=>animal(a.id,56))).slice(0,8).join('')+'</span><b>标本柜 · '+(specimens.length+mementos.length)+'</b>','cupboard')+
+    piece('kitchen',provision(24,90)+'<b>厨房</b>','kitchenette')+
+    piece('rack','<span>'+gear.map(a=>sprite(a.id,48)).join('')+'</span><b>工具架</b>','pegboard')+
+    piece('bed','<b>休息</b>','quilt')+
+    tankOrder.map(i=>{
+      const t=aquariums[i],list=s.tanks[i]
+      const label=list?list.length+' / '+tankLimit:icon('lock',15)+money(t.price)
+      return piece('tank:'+i,aquariumArt(i)+'<span class="plinth"><strong>'+t.name+'</strong><span>'+label+'</span></span>',
+        'fishcase'+(list?'':' unbuilt'),t.name+(list?' · 观赏与放养':' · 购买'))
+    }).join('')
   el('room').classList.toggle('evening',dark(s.time))
-  el('homeBar').innerHTML=btn('leave','‹ 回海边','action')+
-    '<span class="houseTitle panel">海边小屋 <small>第 '+day(s.time)+' 天</small></span>'+
-    '<span class="houseStats panel">'+icon('heart',18)+s.energy+money(s.gold)+'</span>'+
-    '<div class="houseDock">'+[['cabinet','标本柜'],['tank:0','水族箱'],['kitchen','厨房'],['rack','工具架'],['bed','休息']].map(([act,name])=>btn(act,name,'panel')).join('')+'</div>'
+  el('room').classList.toggle('editing',!!arranging)
+  roomControls()
+  bindAquarium(roomLayer)
 }
 function showHouse(){
+  checkWater()
   const first=el('house').hidden
   stop();menu='home'
   el('cover').hidden=true
@@ -95,6 +211,7 @@ function showHouse(){
   save()
 }
 function leaveHouse(){
+  arranging='';dragItem=null
   el('house').hidden=true
   el('house').inert=false
   el('game').classList.remove('indoors')

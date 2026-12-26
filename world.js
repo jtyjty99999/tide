@@ -99,7 +99,7 @@ const tools=[
   ['抄网',[0,125,265],'Ⅱ 级可捕龙虾，Ⅲ 级可发现美人虾'],
   ['鱼叉',[95,180,320],'Ⅱ 级捕石斑，Ⅲ 级可发现豆点裸胸鳝'],
   ['地笼',[0,155,310],'放置 2 小时后收虾蟹，每级多 1 格'],
-  ['潜具',[210,395,500],'Ⅰ 级浅潜，Ⅱ 级深潜，Ⅲ 级节省体力'],
+  ['潜具',[210,395,500],'浅潜氧气 180 / 240 / 300 分钟。Ⅱ 级解锁深潜，深水少 45 分钟。Ⅲ 级节省体力'],
   ['背包',[0,145,315],'容量依次为 12、20、30 格']
 ].map(([name,cost,desc],id)=>({id,name,cost,desc}))
 const rank=['未购入','Ⅰ','Ⅱ','Ⅲ']
@@ -156,7 +156,7 @@ const charms=[
   ['流光珠',325,'出售收获的单价提高 20%，向下取整']
 ].map(([name,price,note],id)=>({name,price,note,id}))
 const wearing=(s,id)=>s.worn===id&&s.charms[id]
-const souvenirPrice=i=>45+i*15
+const souvenirPrice=i=>[680,980,1380,1980,2680,3280,3980][i]
 function localBuy(s,type,i){
   if(i!==s.site||!sites[i])return false
   const price=type==='meal'?meals[i].price:type==='souvenir'?souvenirPrice(i):type==='charm'?charms[i].price:null
@@ -192,9 +192,36 @@ function cook(s,fish,shrimp){
   s.food[dish]++
   return dish
 }
+function canDonate(s,id){
+  return !!species[id]?.latin&&s.found[id]>0&&!s.donations[id]&&s.bag[id]>=1
+}
+function donate(s,id){
+  if(!canDonate(s,id))return false
+  s.bag[id]--
+  s.donations[id]=1
+  return true
+}
+// Coordinates are top left corners in percent of the room, independent of screen size.
+const roomItems={
+  cabinet:['标本柜',17.2,13.5,20.6,31.4],kitchen:['厨房',43,29,14,18],
+  rack:['工具架',63.5,13.6,19.5,31.4],bed:['床',83.5,25,16.4,24],
+  ...Object.fromEntries([5,2,1,0,3,4,6].map((id,j)=>['tank:'+id,[aquariums[id].name,1.5+j*14,70,13,27]]))
+}
+function defaultLayout(){
+  return Object.fromEntries(Object.entries(roomItems).map(([key,[,x,y]])=>[key,[x,y]]))
+}
+function roomPosition(key,x,y){
+  const [,,,w,h]=roomItems[key]
+  return [Math.max(0,Math.min(100-w,x)),Math.max(11,Math.min(100-h,y))]
+}
+function restAtHome(s){
+  if(!s.layout.bed)return false
+  advance(s,1440-s.time%1440+420);s.energy=100
+  return true
+}
 function fresh(){
   const zero=()=>Array(species.length).fill(0)
-  return {version:5,food:meals.map(()=>0),souvenirs:sites.map(()=>false),charms:sites.map(()=>false),worn:null,
+  return {version:6,air:null,donations:zero(),layout:defaultLayout(),food:meals.map(()=>0),souvenirs:sites.map(()=>false),charms:sites.map(()=>false),worn:null,
     tanks:aquariums.map(a=>a.price?null:[]),seed:Math.floor(Math.random()*4294967296),time:420,energy:100,gold:120,lv:[1,1,1,0,1,0,1],bag:zero(),found:zero(),show:zero(),site:0,tool:1,
     visits:[0],patches:{},trap:null,night:0,sales:0,caged:0,sound:true}
 }
@@ -212,6 +239,15 @@ function restore(data){
     const list=data.tanks?.[tank]
     return Array.isArray(list)?list.filter(id=>fitsTank(tank,id)).slice(0,tankLimit):initial
   })
+  saved.donations=species.map(a=>a.latin&&saved.found[a.id]>0&&data.donations?.[a.id]===1?1:0)
+  const full=airSupply(saved)
+  saved.air=full?(Number.isFinite(data.air)?Math.min(full,Math.max(0,data.air)):full):null
+  saved.layout=defaultLayout()
+  for(const key of Object.keys(saved.layout)){
+    const pos=data.layout?.[key]
+    if(pos===null)saved.layout[key]=null
+    else if(Array.isArray(pos)&&pos.length===2&&pos.every(Number.isFinite))saved.layout[key]=roomPosition(key,...pos)
+  }
   // Version 3 already uses scrolling maps. Preserve its patches and trap location.
   if(!(data.version>=3)){
     saved.patches={}
@@ -227,14 +263,17 @@ const medals=[
   ['小小博物馆','陈列 5 种不同的标本或珍藏',s=>s.show.filter(Boolean).length>=5],
   ['渔市常客','累计卖出 1,000 金币',s=>s.sales>=1000],
   ['寻宝专家','找到 3 种珍藏',s=>[3,11,15].every(id=>s.found[id])],
-  ['珊瑚花园','找到星砂礁的全部 12 种生物',s=>sites[3].ids.every(i=>!species[i].latin||s.found[i])],
+  ['珊瑚花园','找到星砂礁的 12 种生物',s=>sites[3].ids.filter(i=>species[i].latin&&s.found[i]).length>=12],
   ['追潮人','收获一种限定时段的生物',s=>Object.keys(windows).some(i=>s.found[i])],
   ['暗夜双星','记录虎斑宝贝和豆点裸胸鳝',s=>s.found[39]&&s.found[44]],
   ['海洋博物学家','记录 46 种生物',s=>species.filter(a=>a.latin&&s.found[a.id]).length>=46],
   ['海边饲养员','在五种水族箱里各放养至少一只生物',s=>s.tanks.filter(t=>t?.length).length>=5],
   ['七海足迹','到访全部 7 处海域',s=>s.visits.length===sites.length],
   ['环球收藏家','集齐 7 件地方纪念品',s=>s.souvenirs.every(Boolean)],
-  ['远洋图鉴','记录全部 62 种生物',s=>species.every(a=>!a.latin||s.found[a.id])]
+  ['远洋图鉴','记录 62 种生物',s=>marineLife.filter(a=>s.found[a.id]).length>=62],
+  ['开馆纪念','向海洋博物馆捐赠第一个品种',s=>count(s.donations)>0],
+  ['七海之友','每个展厅都有捐赠记录',s=>sites.every(site=>site.ids.some(id=>s.donations[id]))],
+  ['海洋馆长','集齐海洋博物馆全部 186 种生物',s=>count(s.donations)===marineLife.length]
 ]
 function inWindow(s,id){
   return windows[id]==null||Math.floor(s.time%1440/180)*3===windows[id]
@@ -296,6 +335,169 @@ const shores=[
   ['', 'canopy tangle canopy boulder crevice tangle canopy crevice boulder canopy tangle boulder tangle crevice boulder canopy crevice tangle shine'],
   ['', 'basalt bloom bloom haven basalt bloom haven basalt basalt haven bloom basalt haven bloom basalt bloom haven basalt shine']
 ]
+// New records are append-only. Each row carries the accepted WoRMS taxon ID.
+const expeditions=[
+  [
+    ["四角蛤蜊","Mactra quadrangularis",505707,"hole","clam","d7b283",2,78,"近岸","壳顶突出，薄壳略呈三角形，在细沙底滤食。"],
+    ["西施舌","Mactra antiquata",505711,"hole","clam","f2dbbe",0,34,"近岸","白色的斧足宽厚，能迅速钻入浅海的沙底。"],
+    ["青蛤","Cyclina sinensis",367957,"hole","clam","71654d",1,42,"近岸","近圆形的壳上有细密的同心生长纹，能适应河口盐度变化。"],
+    ["毛蚶","Anadara kagoshimensis",504360,"shell","rib","956644",2,80,"近岸","放射肋很明显，壳皮上带有褐色的毛。"],
+    ["魁蚶","Anadara broughtonii",504357,"shell","rib","ad5143",0,36,"近岸","壳厚且膨大，隆起的肋从壳顶向外展开。"],
+    ["中国蛤蜊","Mactra chinensis",367847,"shell","clam","c6aa90",1,44,"近岸","壳面光滑，常见浅色放射带，生活在浅海沙底。"],
+    ["长竹蛏","Solen strictus",367772,"slit","razor","d9ad54",1,51,"近岸","两壳细长如竹筒，靠发达的足在沙中垂直钻掘。"],
+    ["大竹蛏","Solen grandis",367773,"slit","razor","b98952",2,89,"近岸","壳长而直，两端开口，埋在潮间带以下的沙泥中。"],
+    ["彩虹明樱蛤","Iridona iridescens",849098,"slit","clam","efa995",0,26,"近岸","壳薄而扁，粉白的壳面有细小的生长线。"],
+    ["泥螺","Bullacta caurina",1340048,"trail","moon","dbb481",1,53,"近岸","壳薄而小，柔软的身体不能完全缩入壳内，常爬行在潮滩上。"],
+    ["圆球股窗蟹","Scopimera globosa",444911,"ghost","crab","e6ba75",2,72,"近岸","沙色小蟹在洞口筛沙觅食，留下许多小沙球。"],
+    ["哈氏仿对虾","Mierspenaeopsis hardwickii",585389,"ripple","shrimp","887040",0,28,"近岸","背部有褐色横带，额角稍向上弯，生活在近海沙泥底。"],
+    ["周氏新对虾","Metapenaeus joyneri",377538,"ripple","shrimp","d99171",1,55,"夜间","体色半透明，有细小色点，在近岸沙泥底活动。"],
+    ["日本鼓虾","Alpheus japonicus",514899,"grass","pistol","ca6041",1,43,"夜间","两螯一大一小，大螯迅速闭合时能发出响声。"],
+    ["半滑舌鳎","Cynoglossus semilaevis",274225,"ripple","flat","a98057",2,81,"近岸","身体像长舌，两眼在左侧，常贴着沙泥休息。"],
+    ["花鲈","Lateolabrax spilonotus",1860501,"ripple","spots","91a9ad",3,165,"夜间","银灰体侧散布黑点，幼鱼常在河口寻找小鱼虾。"],
+  ],
+  [
+    ["长牡蛎","Magallana gigas",836033,"whelk","oyster","a6a28c",1,60,"礁岸","壳形随附着面而变，常在礁岸形成密集的牡蛎床。"],
+    ["厚壳贻贝","Mytilus coruscus",506159,"mussel","mussel","414577",2,98,"礁岸","壳大而厚，靠一束足丝牢牢系在浪区岩石上。"],
+    ["栉孔扇贝","Scaeochlamys farreri",852332,"kelp","fan","df7050",0,35,"礁岸","壳顶两侧的耳大小不一，放射肋上常有细鳞。"],
+    ["锈凹螺","Tegula rustica",828305,"ledge","cone","756a64",1,62,"礁岸","暗色壳呈圆锥形，用齿舌刮食岩面藻类。"],
+    ["疣荔枝螺","Reishia clavigera",397003,"whelk","spire","aa7b52",1,69,"礁岸","壳上有成列瘤突，常在岩岸捕食藤壶和牡蛎。"],
+    ["珠带拟蟹守螺","Batillaria attramentaria",397021,"ledge","spire","847456",2,88,"礁岸","沿浅滩和岩岸移动，细长的螺壳带有螺旋纹。"],
+    ["朝鲜花冠螺","Lunella correensis",413414,"ledge","moon","888956",0,44,"礁岸","壳面有结节，借齿舌刮取岩石上的藻膜。"],
+    ["日本花棘石鳖","Liolophura japonica",386278,"ledge","chiton","94634a",1,71,"礁岸","背上八片壳板依次排列，能顺着不平的岩面弯曲。"],
+    ["高野近方蟹","Hemigrapsus takanoi",389288,"rock","crab","976748",2,90,"礁岸","小型方蟹，雄蟹螯的掌部有绒毛，常躲在石下。"],
+    ["平背蜞","Gaetice depressus",444753,"rock","crab","637968",0,46,"礁岸","甲壳扁平，能钻进潮间带的狭小缝隙。"],
+    ["日本大眼蟹","Macrophthalmus japonicus",367848,"pool","crab","899bc2",1,73,"礁岸","眼柄细长，背甲宽而扁，沿潮沟边的沙泥觅食。"],
+    ["日本长臂虾","Palaemon pacificus",220148,"pool","shrimp","e4b65a",1,61,"夜间","长长的额角向前伸，透明身体上可见细条纹。"],
+    ["指鼓虾","Alpheus digitalis",514862,"pool","pistol","b7784f",2,99,"夜间","大螯明显，常在潮池边的石块下藏身。"],
+    ["斑头六线鱼","Hexagrammos agrammus",279410,"kelp","bars","86ab65",0,36,"礁岸","体色多变，斑驳的花纹让它隐没在海藻之间。"],
+    ["褐石斑鱼","Epinephelus bruneus",273840,"pool","spots","a69373",1,63,"礁岸","体侧有不规则暗色云斑，幼鱼常在浅礁活动。"],
+    ["真鲷","Pagrus major",273976,"ripple","bream","ef7776",3,178,"礁岸","银红色的身体上有蓝点，臼齿能咬碎小贝壳。"],
+  ],
+  [
+    ["呼唤招潮蟹","Gelasimus vocans",955174,"pencil","fiddle","f6a23e",0,41,"白天","雄蟹会用颜色鲜亮的大螯在泥滩上挥舞。"],
+    ["杜氏招潮蟹","Tubuca dussumieri",955313,"pencil","fiddle","8e71aa",1,68,"白天","雄蟹有一只细长的大螯，在红树旁的泥滩上挥螯求偶。"],
+    ["环足招潮蟹","Austruca annulipes",955178,"pencil","fiddle","dce1cd",1,75,"白天","细小步足带有环纹，雄蟹的大螯与身体形成强烈反差。"],
+    ["锯缘青蟹","Scylla serrata",208814,"roots","swimcrab","448573",3,171,"河口","背甲边缘像锯齿，最后一对步足扁平，能在潮沟里游动。"],
+    ["橄榄青蟹","Scylla olivacea",442831,"roots","swimcrab","9a673e",0,50,"河口","螯和步足常带橙褐色，能在红树林的潮沟中活动。"],
+    ["褶痕相手蟹","Parasesarma plicatum",207569,"crab","crab","b8593b",1,58,"河口","方形背甲，低潮时会收集和啃食红树落叶。"],
+    ["红螯相手蟹","Chiromantes haematocheir",444497,"crab","crab","e44a37",2,96,"河口","鲜红色的螯很醒目，在近水的潮湿陆地也能活动。"],
+    ["角眼沙蟹","Ocypode ceratophthalmus",207578,"crab","crab","bba66d",0,52,"河口","长眼柄抬高视野，在潮间带上部掘穴。"],
+    ["红树蚬","Geloina expansa",747114,"roots","clam","62584d",1,60,"河口","厚壳表面有粗生长纹，埋在红树根间的泥里。"],
+    ["香港巨牡蛎","Magallana hongkongensis",836038,"oyster","oyster","a9a388",1,67,"河口","能适应河口较低的盐度，一侧壳固定在硬物上。"],
+    ["纵带滩栖螺","Littoraria melanostoma",445603,"log","spire","b39355",2,105,"河口","壳口内侧较暗，常沿着红树枝干上下爬行。"],
+    ["泥蚶","Tegillarca granosa",504471,"oyster","rib","dbba93",0,42,"河口","厚实的壳上有带颗粒的隆肋，生活在河口泥滩。"],
+    ["刀额新对虾","Metapenaeus ensis",210392,"roots","shrimp","c0a182",1,69,"河口","幼虾会进入咸淡水交汇的河口生长，额角细长。"],
+    ["日本沼虾","Macrobrachium nipponense",587405,"log","pistol","71977a",2,107,"夜间","第二对步足细长，常在淡水到低盐的河口觅食。"],
+    ["射水鱼","Toxotes jaculatrix",283021,"roots","bars","dfcf80",3,172,"河口","体侧有深色斑带，能向水面上方喷水击落昆虫。"],
+    ["金鼓鱼","Scatophagus argus",276970,"roots","bream","93be64",1,71,"河口","身体侧扁近圆，青黄色的体侧分布着黑色圆斑。"],
+    ["大鳞鲻","Planiliza macrolepis",1043424,"log","stripe","84b6ae",1,59,"河口","背部青灰，鳞片较大，常成群在河口浅水活动。"],
+  ],
+  [
+    ["蓝倒吊","Paracanthurus hepatus",219676,"branch","tang","326cec",2,121,"白天","钴蓝色身体上有黑色曲纹，尾鳍鲜黄，受惊时钻入枝珊瑚。"],
+    ["粉蓝刺尾鱼","Acanthurus leucosternon",219628,"fan","tang","50c5ed",0,77,"白天","黑脸、白喉、黄色背鳍，常在浅礁啃食藻类。"],
+    ["帆鳍刺尾鱼","Zebrasoma velifer",712902,"table","disc","c7a351",1,85,"白天","背鳍和臀鳍高耸，展开时像一面帆。"],
+    ["角镰鱼","Zanclus cornutus",220083,"fan","banner","efc831",2,123,"白天","长长的背鳍丝拖在身后，白、黑、黄三色条带醒目。"],
+    ["人字蝶","Chaetodon vagabundus",218754,"fan","disc","ffe384",0,79,"白天","两列斜线在体侧汇成人字，尾柄有黑带。"],
+    ["月眉蝶","Chaetodon lunulatus",398549,"table","disc","f6a89b",1,87,"白天","身上布满细斜纹，臀鳍有橙红色，常成对活动。"],
+    ["鞍斑双锯鱼","Amphiprion polymnus",212781,"anemone","clown","704130",1,94,"白天","背部的白斑像马鞍，常在沙底海葵旁活动。"],
+    ["白条双锯鱼","Amphiprion frenatus",278394,"anemone","clown","ed4729",2,113,"白天","成鱼通体红橙，眼后通常只有一道白色宽带。"],
+    ["颈环双锯鱼","Amphiprion perideraion",278403,"anemone","clown","f19e8f",0,69,"白天","背部有白色纵线，面颊后方有一条窄白带。"],
+    ["蓝魔鱼","Chrysiptera cyanea",218781,"branch","reef","1489f9",1,96,"白天","体色亮蓝，常靠近珊瑚和碎石，雄鱼会保卫巢区。"],
+    ["六带豆娘鱼","Abudefduf sexfasciatus",159289,"branch","bars","bce0df",2,115,"珊瑚礁","浅色体侧有黑带，尾鳍上下缘各有一条黑纹。"],
+    ["华丽蝴蝶鱼","Chaetodon ornatissimus",273352,"fan","disc","ff9c4c",4,331,"白天","白底橙色斜带和黑色眼带很明显，主要啃食珊瑚虫。"],
+    ["隆头鹦哥鱼","Bolbometopon muricatum",219074,"table","bream","43aa8a",3,206,"珊瑚礁","成鱼前额高高隆起，强壮的喙能咬碎珊瑚骨骼。"],
+    ["六线拟唇鱼","Pseudocheilinus hexataenia",208915,"clean","stripe","994dce",1,86,"珊瑚礁","橙色细纵纹穿过紫蓝色的身体，在礁缝间穿梭。"],
+    ["星鲈","Variola louti",218304,"grotto","spots","c15346",2,124,"珊瑚礁","月牙形尾鳍边缘鲜黄，身上有细小蓝点。"],
+    ["多鳞霞蝶鱼","Hemitaurichthys polylepis",277575,"branch","disc","f3c83b",0,80,"白天","体侧大片白色三角区域，在礁坡上方成群滤取浮游动物。"],
+    ["蓝身拳师虾","Stenopus tenuirostris",210368,"grotto","pistol","b280dc",1,88,"夜间","细长触须与带环纹的螯足伸出岩缝，腹部偏蓝紫。"],
+    ["白袜虾","Lysmata debelius",515365,"clean","shrimp","d63826",2,126,"珊瑚礁","体色鲜红，步足末端像白袜，常在礁洞里清洁鱼体。"],
+    ["安汶驼背虾","Thor amboinensis",107534,"anemone","shrimp","d99136",0,63,"珊瑚礁","体侧有白色大斑，常翘起腹部在海葵旁摆动。"],
+    ["瓷蟹","Neopetrolisthes maculatus",217271,"anemone","crab","ead4bf",1,90,"珊瑚礁","身体扁平有小斑点，展开扇状口器从水中过滤颗粒。"],
+    ["白斑珊瑚蟹","Trapezia guttata",210175,"branch","crab","efe1bb",1,97,"珊瑚礁","浅色背甲近梯形，躲在分枝珊瑚之间。"],
+    ["紫口珊瑚螺","Drupella cornus",212155,"table","spire","b7926a",2,116,"珊瑚礁","粗糙的壳面有瘤突，常在硬珊瑚上活动。"],
+    ["货贝","Monetaria moneta",216874,"conch","cowrie","efdb73",0,72,"珊瑚礁","壳小而光滑，腹面的窄缝两侧有齿，曾被用作货币。"],
+    ["环纹货贝","Monetaria annulus",216875,"conch","cowrie","e2c889",1,99,"珊瑚礁","浅色的壳背上有橙黄圆环，常在浅礁石块下出现。"],
+  ],
+  [
+    ["鞍带石斑鱼","Epinephelus lanceolatus",218224,"grotto","spots","758061",3,231,"深礁","体型很大的石斑鱼，幼鱼有醒目的黑黄斑块。"],
+    ["老鼠斑","Cromileptes altivelis",218193,"grotto","bream","d7d8cb",0,110,"深礁","头小背部拱起，浅色身体上有黑色圆斑。"],
+    ["豹纹鳃棘鲈","Plectropomus leopardus",218261,"grotto","spots","e46346",1,118,"深礁","成鱼常呈红褐色，体侧和头部有许多蓝点。"],
+    ["红鳍笛鲷","Lutjanus erythropterus",276534,"wreck","bream","dc7567",1,125,"深礁","红色的鳍与银红身体相连，常在深礁附近活动。"],
+    ["黄口裸胸鳝","Gymnothorax nudivomer",217488,"grotto","eel","b3884c",2,163,"夜间","深色身体上密布浅点，口腔内呈亮黄色。"],
+    ["波纹裸胸鳝","Gymnothorax undulatus",217508,"grotto","eel","735f52",0,100,"夜间","身体上的明暗斑纹交织成波纹，常在夜里出洞。"],
+    ["黄边裸胸鳝","Gymnothorax flavimarginatus",217495,"grotto","eel","908844",1,127,"夜间","身上有细小斑点，背鳍和臀鳍边缘泛黄。"],
+    ["大眼鲷","Priacanthus macracanthus",273765,"wreck","bream","ee5955",2,165,"夜间","眼睛很大，通体红色，夜间捕食小鱼和甲壳类。"],
+    ["大眼鲹","Caranx sexfasciatus",218404,"wreck","stripe","93bccc",0,102,"深礁","眼睛较大，尾柄细而有力，喜欢成群绕礁巡游。"],
+    ["海鸡母笛鲷","Lutjanus bohar",218479,"fan","bream","b54d44",1,129,"深礁","体色偏红褐，幼鱼背部常有两个白斑。"],
+    ["紫红笛鲷","Lutjanus argentimaculatus",218498,"fan","bream","ba6672",1,136,"深礁","幼鱼会进入河口，成鱼移往较深的岩礁。"],
+    ["多带副绯鲤","Parupeneus multifasciatus",277820,"barbel","bars","c78186",2,155,"深礁","下巴有一对长须，能探查沙砾中的小动物。"],
+    ["豹纹鲆","Bothus pantherinus",219795,"flat","flat","ae966a",0,111,"深礁","扁平的身体散布深浅斑纹，伏在沙地上伪装。"],
+    ["长尾大眼鲷","Cookeolus japonicus",127003,"wreck","bream","d45032",1,119,"夜间","鳍条修长，身体红色，大眼适合在昏暗水层觅食。"],
+    ["锦绣龙虾","Panulirus ornatus",107706,"grotto","lobster","39a796",4,366,"夜间","步足有醒目的环带，腹节上有明亮的斑点。"],
+    ["日本龙虾","Panulirus japonicus",210356,"grotto","lobster","b84425",3,241,"夜间","头胸甲多棘，有一对粗长的触角，常在夜晚出洞。"],
+    ["地图宝螺","Leporicypraea mappa",396637,"flat","cowrie","e69447",3,229,"深礁","壳背有曲折的褐色细纹，中央常有一条不规则的纵线。"],
+    ["大鹑螺","Tonna galea",141687,"flat","moon","bb8356",1,128,"深礁","膨大的壳上有宽阔螺肋，捕食海参等无脊椎动物。"],
+  ],
+  [
+    ["加州金鲈","Hypsypops rubicundus",281130,"canopy","bream","f4781e",2,158,"藻林","成年鱼通体橙色，雄鱼会守卫岩礁上的藻巢。"],
+    ["加州海带绿鳕","Hexagrammos decagrammus",240732,"tangle","spots","9a8f56",0,95,"藻林","雄鱼体侧常有蓝色斑点，雌鱼则有橙褐小斑。"],
+    ["蓝平鲉","Sebastes mystinus",274823,"canopy","spots","588eae",1,122,"藻林","体色蓝灰，常在藻林和礁石上方成群活动。"],
+    ["铜平鲉","Sebastes caurinus",274780,"boulder","bars","b87454",2,141,"藻林","体侧有铜色斑块，沿侧线常有浅色条纹。"],
+    ["朱红平鲉","Sebastes miniatus",274820,"crevice","spots","e44e39",0,97,"藻林","红色鱼身上常有浅色斑块，生活在岩礁区。"],
+    ["草平鲉","Sebastes rastrelliger",274839,"tangle","bars","657747",1,124,"藻林","深绿色到褐色的斑驳身体很像海草。"],
+    ["橄榄平鲉","Sebastes serranoides",274852,"canopy","stripe","8e9e56",1,112,"藻林","黄绿色背部有浅色斑点，常在礁石间追逐小鱼。"],
+    ["褐平鲉","Sebastes auriculatus",274773,"boulder","spots","92674a",2,150,"藻林","鳃盖后方的深色斑块很显眼，幼鱼常在海湾生活。"],
+    ["海带海鲫","Brachyistius frenatus",240721,"canopy","stripe","d6a454",0,106,"藻林","沿着海带叶片活动，母鱼直接产下幼鱼。"],
+    ["豹纹三齿鲨","Triakis semifasciata",279060,"canopy","shark","8b9da4",4,354,"藻林","背部的鞍状斑和圆斑相间，常在浅湾底部巡游。"],
+    ["加州虎鲨","Heterodontus francisci",276694,"crevice","shark","aa8761",3,229,"藻林","两枚背鳍前方各有棘，白天常躲在岩缝。"],
+    ["珍宝蟹","Metacarcinus magister",440388,"boulder","swimcrab","ae6550",0,108,"藻林","宽大的甲壳边缘有锯齿，螯尖浅色，常在沙底活动。"],
+    ["红岩蟹","Cancer productus",440382,"boulder","crab","c9432d",1,116,"藻林","粗壮的螯尖呈黑色，喜欢岩石和碎石底。"],
+    ["加州羊蟹","Loxorhynchus grandis",441602,"tangle","spider","b87756",1,123,"藻林","步足细长，甲壳表面常附着海藻与其他生物。"],
+    ["斑点虾","Pandalus platyceros",423632,"crevice","shrimp","de5542",2,142,"藻林","红色身体上有几对醒目的白斑，触须长。"],
+    ["绿鲍","Haliotis fulgens",445325,"boulder","ear","50846d",0,98,"藻林","厚壳内侧泛蓝绿珠光，生活在多岩的海岸。"],
+    ["粉鲍","Haliotis corrugata",445308,"boulder","ear","cf9091",3,233,"藻林","壳面粗糙有褶皱，壳缘有一排呼吸孔。"],
+  ],
+  [
+    ["阿喀琉斯刺尾鱼","Acanthurus achilles",272957,"basalt","tang","34344b",2,152,"白天","近黑色的身体在尾柄前有一块橙红色泪滴斑。"],
+    ["橙棘刺尾鱼","Acanthurus olivaceus",219625,"bloom","tang","91967e",0,108,"白天","成鱼胸鳍上方有狭长的橙色肩斑。"],
+    ["眼纹刺尾鱼","Acanthurus dussumieri",219641,"basalt","tang","869894",1,135,"白天","眼部有一条浅色带，尾鳍上分布细点。"],
+    ["白颊刺尾鱼","Acanthurus nigricans",219638,"basalt","tang","454962",1,123,"白天","暗色脸颊带有一枚白斑，尾柄附近有黄边。"],
+    ["夏威夷多带蝴蝶鱼","Chaetodon multicinctus",273349,"bloom","disc","f3db99",2,161,"白天","体侧有多条竖带，常成对在珊瑚区活动。"],
+    ["四斑蝴蝶鱼","Chaetodon quadrimaculatus",273356,"bloom","disc","ffd13a",0,98,"白天","背部黑色区域有两对显眼的白斑。"],
+    ["夏威夷豆娘鱼","Dascyllus albisella",278448,"bloom","bream","51638e",1,125,"火山礁","幼鱼深色体侧有白斑，常躲在分枝珊瑚旁。"],
+    ["夏威夷拟花鮨","Compsanthias hawaiiensis",1758487,"haven","reef","ed766a",2,163,"白天","身体带粉红色，常在礁坡上方成群捕食浮游动物。"],
+    ["带纹眶锯雀鲷","Plectroglyphidodon fasciolatus",1592381,"basalt","reef","96774c",0,100,"白天","身体呈橄榄褐色，常在浅礁守护自己的藻区。"],
+    ["火焰刺尻鱼","Centropyge loriculus",402161,"bloom","bars","fb4d26",4,367,"火山礁","体色鲜红带黑色竖纹，背鳍和臀鳍后缘泛蓝。"],
+    ["波氏刺尻鱼","Centropyge potteri",278848,"bloom","stripe","ed7825",1,134,"火山礁","橙色底上有密集蓝色细纹，常在夏威夷岩礁啃食藻类。"],
+    ["鹦嘴鹦哥鱼","Scarus psittacus",219125,"haven","reef","4fc6b6",2,153,"白天","喙状的齿板能刮取礁面藻类，体色随生长阶段变化。"],
+    ["叉尾长颌鱼","Aphareus furca",218470,"haven","stripe","889cc1",0,109,"火山礁","体形修长、尾鳍深叉，体侧常泛蓝紫光泽。"],
+    ["细纹方蟹","Grapsus tenuicrustatus",207529,"basalt","crab","8e5544",1,136,"火山礁","背甲较扁，步足有力，善于在浪区岩石间奔跑。"],
+    ["雕纹扇虾","Parribacus antarcticus",210364,"basalt","lobster","b98249",2,155,"夜间","第二对触角扁平如铲，白天常藏在岩石下。"],
+    ["白星宝螺","Lyncina vitellus",530884,"basalt","cowrie","ad7241",0,111,"火山礁","深棕色的光滑壳面散布白色圆点，白天常躲藏在礁石下面。"],
+  ],
+]
+const rareHours={花鲈:18,真鲷:6,射水鱼:9,华丽蝴蝶鱼:12,锦绣龙虾:21,豹纹三齿鲨:15,火焰刺尻鱼:6}
+expeditions.forEach((records,site)=>{
+  for(const [name,latin,taxon,bed,art,color,rarity,price,habit,note] of records){
+    const id=species.length
+    const group=['fiddle','crab','swimcrab','spider'].includes(art)?'蟹类':
+      ['shrimp','pistol','lobster'].includes(art)?'虾类':
+      ['clam','rib','razor','moon','ear','oyster','fan','spire','cone','chiton','cowrie','mussel'].includes(art)?'贝类':'鱼类'
+    const tool=group==='鱼类'?3:group==='虾类'?2:site===0&&group==='贝类'?1:0
+    const sign=bed==='ripple'?(tool===2?'shrimp':'fish'):bed
+    const hurt=group==='蟹类'?4+rarity*2:['shark','lobster','eel'].includes(art)?12:0
+    const need=rarity>=3?3:rarity===2?2:1
+    const url='https://www.marinespecies.org/aphia.php?p=taxdetails&id='+taxon
+    species.push({id,name,latin,tool,price,sign,note,habit,hurt,url,group,need,rarity,art,color:'#'+color})
+    sites[site].ids.push(id)
+    substrates[bed].push(id)
+    tiers[rarity].push(id)
+    if(rareHours[name]!=null)windows[id]=rareHours[name]
+  }
+})
+const marineLife=species.filter(a=>a.latin)
+const originSite=species.map(a=>sites.find(site=>site.ids.includes(a.id)).id)
+
 const landing=site=>site===0?{x:43,y:44}:{x:49,y:55}
 const dailyLayouts=new Map()
 // Five banks share one continuous world. The middle bank straddles the
@@ -327,7 +529,10 @@ function coastLayout(s){
         let x=cx+(rand()-.5)*31,y=cy+(rand()-.5)*30
         // Keep the first dig in easy reach, including short landscape phones.
         if(n===0&&!zone&&i===4){x=48+rand()*.8;y=44+rand()*.9}
-        if(coastWater&&n<2){
+        if(n===0&&zone===2&&bed==='grass'&&i===3){
+          // A stand in the shallows stays reachable during the evening flood.
+          y=82-.79*x+rand()*6
+        }else if(coastWater&&n<2){
           // Both desktop and portrait artwork must have water at this point.
           // Reserve room for a startled fish to dart sideways along the shore.
           const line=n===0?(bed==='ripple'?52:55):64
@@ -373,7 +578,7 @@ function populate(s){
     if(night&&[32,33,40].includes(id))p.sign=id===40?'roost':'tentacles'
   }
   if(special!=null){
-    const options=map.filter(p=>substrates[p.bed].includes(special)&&!wet(s,p))
+    const options=map.filter(p=>substrates[p.bed].includes(special)&&!wet(s,p)&&!offshore(s,p))
     occupy(shuffle(options)[0],special)
   }
   for(let zone=0;zone<5;zone++){
@@ -381,14 +586,20 @@ function populate(s){
     function settle(id){
       const options=rows.filter(p=>p.id==null&&substrates[p.bed].includes(id))
       if(!options.length)return
+      if(species[id].sign==='rock'&&rows.filter(p=>p.bed==='rock'&&p.id!=null).length>=3)return
+      if(species[id].sign==='table'&&map.filter(p=>p.bed==='table'&&p.id!=null).length>=12)return
       const dry=options.filter(p=>!wet(s,p))
       occupy(shuffle(dry.length?dry:options)[0],id)
     }
     if(!zone&&s.site===0&&s.time<540)occupy(rows[4],0)
     const anchors=[[8,48,1,16,17],[4,22,21,2,12],[9,29,31,night?6:5],[10,32,34,41,36],[7,42,45],[49,54,51,52],[58,59,64,night?62:57]][s.site]
-    for(const i of anchors)if(!zone||Math.random()<.78)settle(i)
+    for(const i of anchors)if(!zone||Math.random()<.28)settle(i)
     const options=site.ids.filter(i=>species[i].latin&&windows[i]==null&&weight(i,night)&&!rows.some(p=>p.id===i))
-    for(const id of shuffle(options)){
+    // Spread new encounters across banks, leaving genuine empty cover.
+    const limit=Math.ceil(rows.length*.54)
+    const present=new Set(map.map(p=>p.id))
+    for(const id of shuffle(options).sort((a,b)=>Number(present.has(a))-Number(present.has(b)))){
+      if(rows.filter(p=>p.id!=null).length>=limit)break
       const a=species[id]
       if(Math.random()<(a.rarity<2?(zone?.73:1):night&&a.habit==='夜间'?.86:.47))settle(id)
     }
@@ -407,14 +618,20 @@ function searchable(s,p){
   return !wet(s,p)&&p.bed!=='shine'&&p.bed!=='ripple'&&!p.gone
 }
 function inspectEmpty(s,p){
-  if(!patch(s).includes(p)||visible(s,p)||!searchable(s,p)||p.checked)return false
+  if(s.air===0||!patch(s).includes(p)||visible(s,p)||!searchable(s,p)||p.checked)return false
   p.checked=true
   advance(s,2)
   return true
 }
 function patch(s){return s.patches[s.site]??=populate(s)}
-function wet(s,p){return p.band>0&&(phase(s.time)===2||phase(s.time)===1&&p.band===2)}
+function wadingLimit(s,x){
+  const tide=phase(s.time)
+  return s.site===0&&(tide===1||tide===2)?Math.max(0,(tide===1?75:88)-.79*x):0
+}
+function offshore(s,p){return p.y<wadingLimit(s,p.x)-.001}
+function wet(s,p){return offshore(s,p)||p.band>0&&(phase(s.time)===2||phase(s.time)===1&&p.band===2)}
 function advance(s,minutes){
+  if(s.air!=null)s.air=Math.max(0,s.air-minutes)
   const before=Math.floor(s.time/180)
   s.time+=minutes
   if(Math.floor(s.time/180)!==before)s.patches={}
@@ -423,14 +640,25 @@ function price(s,i){return tools[i].cost[s.lv[i]]}
 function buy(s,i){
   const gold=price(s,i)
   if(gold==null||s.gold<gold)return false
-  s.gold-=gold;s.lv[i]++;return true
+  const previous=airSupply(s)
+  s.gold-=gold;s.lv[i]++
+  if(i===5&&s.air>0)s.air+=airSupply(s)-previous
+  return true
 }
+// A tank lasts a fixed number of in-game minutes. Transit is above water.
+function airSupply(s,i=s.site){
+  if(!sites[i].dive||s.lv[5]<sites[i].dive)return null
+  return [0,180,240,300][s.lv[5]]-(sites[i].dive===2?45:0)
+}
+const diveBonus=[0,0,0,35,60,35,60]
 function travel(s,i){
   const a=sites[i]
   if(s.site===i||s.gold<a.fare||s.lv[5]<a.dive)return false
   s.gold-=a.fare;s.site=i
   if(!s.visits.includes(i))s.visits.push(i)
+  s.air=null
   advance(s,[10,20,30,40,50,100,150][i])
+  s.air=airSupply(s)
   return true
 }
 function keep(s,id){
@@ -438,7 +666,10 @@ function keep(s,id){
   s.bag[id]++;s.found[id]++;if(dark(s.time))s.night++
   return true
 }
-const sellPrice=(s,a)=>wearing(s,6)?Math.floor(a.price*1.2):a.price
+function sellPrice(s,a){
+  const base=Math.round(a.price*(100+(a.latin?diveBonus[originSite[a.id]]:0))/100)
+  return wearing(s,6)?Math.floor(base*1.2):base
+}
 function sell(s,id,qty){
   if(!Number.isInteger(qty)||qty<=0||qty>s.bag[id])return
   s.bag[id]-=qty
@@ -457,7 +688,7 @@ function chance(s,a){
 function attempt(s,p,skill=0){
   if(p.id==null)return
   const a=species[p.id], odds=chance(s,a)
-  if(!patch(s).includes(p)||!visible(s,p)||!sites[s.site].ids.includes(p.id)||s.lv[5]<sites[s.site].dive||free(s)<1||s.energy<cost(s)||!odds||s.tool!==a.tool)return
+  if(s.air===0||!patch(s).includes(p)||!visible(s,p)||!sites[s.site].ids.includes(p.id)||s.lv[5]<sites[s.site].dive||free(s)<1||s.energy<cost(s)||!odds||s.tool!==a.tool)return
   if(p.sign==='rock'&&!p.opened){
     p.opened=true
     return {reveal:true}
@@ -471,7 +702,7 @@ function attempt(s,p,skill=0){
   return {won,damage}
 }
 function drop(s,x=49,y=55){
-  if(s.trap||s.energy<trapCost(s))return false
+  if(offshore(s,{x,y})||s.air===0||s.trap||s.energy<trapCost(s))return false
   const pool=sites[s.site].ids.filter(i=>['虾类','蟹类'].includes(species[i].group)&&![5,28,36,48].includes(i)&&windows[i]==null&&species[i].need<=s.lv[4])
   if(!pool.length)return false
   s.trap={site:s.site,x,y,ready:s.time+trapMinutes(s),loot:Array.from({length:s.lv[4]+1},()=>roll(pool,dark(s.time+trapMinutes(s)/2)))}
@@ -479,7 +710,8 @@ function drop(s,x=49,y=55){
 }
 function haul(s){
   const t=s.trap, caught=[]
-  if(!t||t.site!==s.site||t.ready>s.time)return caught
+  if(s.air===0)return caught
+  if(!t||t.site!==s.site||offshore(s,t)||t.ready>s.time)return caught
   while(free(s)&&t.loot.length){
     const id=t.loot.shift();keep(s,id);caught.push(id);s.caged++
   }

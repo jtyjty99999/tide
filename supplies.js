@@ -8,7 +8,7 @@ function localShop(){
   return `<div class="shopSign"><div class="thumb" style="${background(i)}"></div><div><h3>${site.name}小铺</h3>${site.region} · 仅在当地出售</div></div>
     <div class="row goods">${provision(i)}<div><b>${m.name}</b><small>料理 · 体力 +${m.energy} · 已有 ${s.food[i]} 份</small></div>${buyHere('meal',m.price)}</div>
     <div class="row goods">${provision(17+i)}<div><b>${a.name}</b><small>随身道具 · ${a.note}</small></div>${s.charms[i]?wearButton(i):buyHere('charm',a.price)}</div>
-    <div class="row goods">${provision(10+i)}<div><b>${souvenirs[i]}</b><small>纪念品 · 买下后陈列在小屋标本柜</small></div>${s.souvenirs[i]?action('cabinet','看展柜'):buyHere('souvenir',souvenirPrice(i))}</div>
+    <div class="row goods">${provision(10+i)}<div><b>${souvenirs[i]}</b><small>纪念品 · ${souvenirPrice(i)} 金币 · 陈列在小屋标本柜</small></div>${s.souvenirs[i]?action('cabinet','看展柜'):buyHere('souvenir',souvenirPrice(i))}</div>
     <div class="supplyFoot">${action('bag:food','吃料理')}${action('bag:charms','更换道具')}</div>`
 }
 function wearButton(id){

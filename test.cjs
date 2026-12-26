@@ -37,7 +37,7 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/world.js','utf8')+`
   assert.ok(buy(s,5))
   assert.equal(travel(s,4),false)
   assert.ok(travel(s,3))
-  assert.ok(drop(s));assert.ok(s.trap.loot.every(id=>id===34));s.trap=null
+  assert.ok(drop(s));assert.ok(s.trap.loot.every(id=>sites[3].ids.includes(id)&&species[id].need===1&&['虾类','蟹类'].includes(species[id].group)));s.trap=null
   assert.ok(buy(s,4)); assert.ok(drop(s))
   assert.ok(buy(s,5)); assert.ok(travel(s,4))
   advance(s,121)
@@ -50,7 +50,7 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/world.js','utf8')+`
   assert.ok(buy(s,6))
   assert.equal(haul(s).length,2)
   assert.equal(s.trap,null)
-  assert.equal(s.bag[10]+s.bag[34],3)
+  assert.equal(count(sites[3].ids.filter(id=>['虾类','蟹类'].includes(species[id].group)).map(id=>s.bag[id])),3)
   assert.equal(medals[1][2](s),3)
   s=fresh()
   advance(s,120)
@@ -85,21 +85,59 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/world.js','utf8')+`
     advance(s,1440-s.time%1440+420);s.energy=100
   }
   assert.ok(buy(s,5)&&buy(s,5)&&buy(s,3)&&buy(s,3)&&buy(s,2)&&buy(s,0))
-  assert.equal(species.length,65)
+  assert.equal(species.length,189)
   assert.equal(new Set(tiers.flat()).size,species.length)
   const all=sites.flatMap(site=>site.ids.filter(i=>species[i].latin))
-  assert.equal(new Set(all).size,62)
-  assert.equal(all.length,62)
+  assert.equal(new Set(all).size,186)
+  assert.equal(all.length,186)
   s.lv.fill(3)
   s.gold+=500
-  const seen=new Set()
+  const seen=new Set(),guild=fresh()
+  assert.equal(new Set(marineLife.map(a=>a.latin)).size,186)
+  assert.equal(new Set(marineLife.map(a=>a.name)).size,186)
+  assert.equal(donate(guild,0),false)
+  const stock=fresh()
+  keep(stock,3)
+  assert.equal(donate(stock,3),false)
+  assert.equal(stock.bag[3],1)
+  keep(stock,0);sell(stock,0,1)
+  assert.equal(donate(stock,0),false)
+  assert.equal(stock.donations[0],0)
+  keep(stock,0)
+  assert.equal(donate(stock,0),true)
+  assert.equal(stock.bag[0],0)
+  assert.equal(stock.found[0],2)
+  keep(stock,0)
+  const savedStock=restore(stock)
+  assert.equal(donate(savedStock,0),false)
+  assert.equal(savedStock.bag[0],1)
   for(let site=0;site<sites.length;site++){
     if(site)assert.ok(travel(s,site))
     for(let k=0;k<40;k++){
       for(const p of patch(s)){
         if(p.id==null)continue
         assert.ok(sites[site].ids.includes(p.id))
-        if(visible(s,p)&&chance(s,species[p.id]))seen.add(p.id)
+        if(!seen.has(p.id)&&visible(s,p)&&chance(s,species[p.id])){
+          seen.add(p.id)
+          const a=species[p.id],v={...p}
+          Object.assign(guild,{site,time:s.time,energy:100,tool:a.tool,patches:{[site]:[v]}})
+          guild.lv.fill(3)
+          guild.air=airSupply(guild)
+          let outcome=attempt(guild,v,100)
+          if(outcome.reveal)outcome=attempt(guild,v,100)
+          assert.ok(outcome.won,a.name)
+          if(a.latin){
+            guild.tanks[site]=[]
+            assert.ok(stockTank(guild,site,a.id))
+            assert.equal(donate(guild,a.id),false)
+            assert.ok(retrieveTank(guild,site,a.id))
+            assert.ok(keep(guild,a.id))
+            assert.ok(donate(guild,a.id))
+            assert.equal(donate(guild,a.id),false)
+            assert.equal(guild.bag[a.id],1)
+          }
+          sell(guild,a.id,1);assert.equal(guild.bag[a.id],0)
+        }
         if(windows[p.id]!=null){
           const tool=species[p.id].tool
           assert.ok(inWindow(s,p.id)&&visible(s,p))
@@ -112,7 +150,9 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/world.js','utf8')+`
       advance(s,180)
     }
   }
-  assert.equal(seen.size,65)
+  assert.deepEqual(species.filter(a=>!seen.has(a.id)).map(a=>a.name),[])
+  assert.equal(count(restore(guild).donations),186)
+  assert.ok(medals.at(-1)[2](guild))
   for(const [id,start] of Object.entries(windows)){
     s=fresh();s.site=sites.find(v=>v.ids.includes(+id)).id;s.time=start*60
     s.lv.fill(3)
@@ -152,7 +192,7 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/world.js','utf8')+`
   old.bag=old.bag.slice(0,16);old.bag[5]=2;old.show[9]=1;old.patches={0:[{}]}
   const restored=restore(old)
   assert.equal(restored.bag[5],2);assert.equal(restored.show[9],1)
-  assert.equal(restored.bag.length,65);assert.equal(patch(restored)[4].id,0)
+  assert.equal(restored.bag.length,189);assert.equal(patch(restored)[4].id,0)
   // Existing scrolling saves acquire a free beach tank without regenerating the coast.
   const legacy=fresh()
   legacy.version=3
@@ -198,7 +238,7 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/world.js','utf8')+`
   assert.deepEqual(loaded.tanks,home.tanks)
   assert.equal(loaded.gold,home.gold)
   const shop=fresh()
-  shop.gold=10000
+  shop.gold=25000
   assert.equal(localBuy(shop,'meal',1),false)
   assert.equal(wear(shop,0),false)
   for(const {id} of sites){
@@ -257,9 +297,54 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/world.js','utf8')+`
   assert.equal(migrated.tanks.length,7)
   assert.equal(migrated.tanks[0].length,6)
   assert.equal(count(migrated.food),0);assert.equal(migrated.worn,null)
+  const journey=fresh()
+  assert.ok(souvenirPrice(0)>journey.gold)
+  assert.ok(!localBuy(journey,'souvenir',0))
+  journey.gold=9999
+  assert.ok(buy(journey,5)&&travel(journey,3))
+  assert.equal(journey.air,180)
+  advance(journey,35)
+  assert.equal(restore(journey).air,145)
+  assert.ok(buy(journey,5))
+  assert.equal(journey.air,205)
+  assert.equal(airSupply(journey,4),195)
+  assert.ok(travel(journey,4))
+  assert.equal(journey.air,195)
+  assert.ok(drop(journey))
+  assert.equal(journey.air,185)
+  assert.ok(buy(journey,5))
+  assert.equal(journey.air,245)
+  assert.equal(airSupply(journey,3),300)
+  advance(journey,260)
+  assert.equal(restore(journey).air,0)
+  assert.equal(haul(journey).length,0)
+  const target=patch(journey).find(p=>visible(journey,p))
+  journey.lv.fill(3);journey.tool=species[target.id].tool
+  assert.equal(attempt(journey,target),undefined)
+  assert.ok(travel(journey,0));assert.equal(journey.air,null)
+  for(const a of marineLife){
+    const pct=sites[originSite[a.id]].dive
+    assert.equal(sellPrice(journey,a),Math.round(a.price*[100,135,160][pct]/100))
+  }
+  const cottage=fresh()
+  cottage.energy=1;cottage.layout.bed=null;cottage.layout.cabinet=null;cottage.layout['tank:0']=null
+  assert.equal(restAtHome(cottage),false)
+  assert.equal(cottage.time,420)
+  assert.equal(cottage.energy,1)
+  assert.deepEqual(restore(cottage).layout,cottage.layout)
+  cottage.layout=defaultLayout()
+  assert.ok(restAtHome(cottage))
+  assert.equal(cottage.energy,100)
+  assert.equal(day(cottage.time),2)
+  cottage.time=540
+  assert.ok(offshore(cottage,{x:17,y:22}))
+  assert.equal(drop(cottage,17,22),false)
+  cottage.time=900
+  assert.ok(!offshore(cottage,{x:17,y:22}))
+  console.log('OK: oxygen upgrades and exhaustion, coastal limits, sales, room storage and 186 donations')
   console.log('OK: seven local shops, food and cooking, exclusivity, sale, costs and trap clock')
   console.log('OK: seven tank habitats, all species, prices, storage limits and v3 migration')
-  console.log('OK: manual catch, reveal, energy, sale, gear, diving, traps, capacity, tide, night, progression, all 65 records, limited species and migration')
+  console.log('OK: manual catch, reveal, energy, sale, gear, diving, traps, capacity, tide, night, progression, all 189 records, limited species and migration')
 }
 `,{assert,console})
 

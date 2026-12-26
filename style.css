@@ -663,3 +663,103 @@ body:has(#guide[open]) #panel{animation:none}
   #guideCard p{font-size:14px;margin:0 0 5px;line-height:1.35}
   #skipGuide{min-height:32px;padding:4px}
 }
+
+/* Move the furniture independently of the cottage walls. */
+.timber:before,.timber:after{
+  content:"";position:absolute;top:13.5%;height:31.5%;left:17.2%;width:20.6%;
+  background:linear-gradient(#6b320938,transparent 20%,#ffd98220 60%,#7c360c38 90%,#5d2a13 91%,#c17a37 92% 94%,#713416 95% 97%,#b1622e 98%),
+  repeating-linear-gradient(90deg,#8f421a 0 .13cqw,#ffc671 .14cqw .3cqw,#db893a .32cqw,#efa455 1.6cqw,#d7873b 2.1cqw)
+}
+.timber:after{left:63.5%;width:36.5%;clip-path:polygon(0 0,55% 0,55% 36%,83% 36%,83% 56%,92% 56%,92% 36%,100% 36%,100% 100%,0 100%)}
+.timber{position:absolute;inset:0}
+.timber{background:linear-gradient(#a45824,#d87e37 25%,#f9ad59 49%,#c16c30 52%,#b96732 56%,#ee9c4a 59%,#ed9f49) right 46.875% / 16.6% 4% no-repeat}
+#furniture :is(.cupboard,.pegboard,.quilt):before{content:"";position:absolute;inset:0;background:url(assets/cottage.png) var(--cut) no-repeat}
+#furniture .quilt:before{clip-path:polygon(0 0,9% 0,10% 12%,33% 3%,52% 3%,72% 10%,77% 2%,87% 0,88% 36%,100% 69%,100% 100%,18% 100%,0 70%)}
+#furniture .cupboard:before{clip-path:polygon(0 5%,13% 5%,18% 0,83% 0,88% 5%,100% 5%,100% 100%,0 100%)}
+#furniture .pegboard:before{clip-path:polygon(4% 0,93% 0,93% 57%,100% 57%,100% 100%,0 100%,0 57%,4% 57%)}
+#furniture>.fishcase span .animal{width:100%!important;height:100%!important}
+#furniture>.fishcase .plinth svg{width:1em!important;height:1em!important}
+#room.editing #resident{opacity:.22}
+#room.editing #furniture{background:linear-gradient(90deg,#ffffdf24 1px,transparent 1px),linear-gradient(#ffffdf24 1px,transparent 1px);background-size:5% 7.5%}
+#room.editing #furniture>button:not(.door){touch-action:none;cursor:grab;outline:2px dashed #fff6c5b0}
+#room.editing #furniture>button.picked{outline:3px solid #fff187;z-index:2;filter:drop-shadow(0 0 7px #ffb727)}
+#homeBar .houseTitle{display:flex;gap:6px}
+#homeBar .arrangeBar{margin:auto;pointer-events:auto;padding:5px}
+#homeBar .arrangeBar button{padding:5px 9px}
+.arrangeBar select,.filters>*{min-width:0;background:#fffbec;border:2px solid #d69d5e;border-radius:7px;padding:6px;color:var(--ink);font:inherit;font-size:14px}
+@media(max-width:670px){
+  #homeBar .houseStats{display:none}
+  #homeBar .houseTitle{position:static;translate:none}
+  #homeBar .arrangeBar{max-width:100%;font-size:13px}
+  #homeBar .arrangeBar button{padding:5px}
+  .arrangeBar select{width:35vw}
+}
+@media(orientation:portrait){#homeBar .houseTitle [data-act=bed]{display:none}}
+
+/* Exhibits */
+.museumLink{display:flex;width:100%;padding:7px 10px;background:#1f776f;color:#fff3bd;border-radius:8px;margin-bottom:10px;font-size:14px}
+#panel:has(.museum){width:min(960px,96vw);max-height:94dvh}
+.museum .hallBar,.hallTitle,.hallTabs,.filters{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.hallBar>b{color:#20655b}
+.hallTabs{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.hallTabs button,.pending,.seal{background:#f6d89b;border-radius:7px;font-size:14px;padding:6px}
+.seal,.hallTabs .current{color:#fff4d2;background:#286d69}
+article>.seal,article>.action,article>.pending{display:flex;margin:8px auto}
+.hallTitle span{font-size:13px}
+.panorama{overflow:auto;border:4px solid #593623;border-radius:13px;background:#0e3d55}
+.gallery{height:clamp(285px,49dvh,525px);min-width:540px}
+.gallery.habitat3{height:clamp(435px,65dvh,640px)}
+.gallery .aquatic{max-width:86px}
+.gallery .swimmer .animal{animation:none}
+.gallery :is(.swimmer,.prawn){animation-name:cruise}
+@keyframes cruise{0%,100%{transform:translateX(var(--span))}48%{transform:translateX(calc(-1 * var(--span)))}50%{transform:translateX(calc(-1 * var(--span))) scaleX(-1)}98%{transform:translateX(var(--span)) scaleX(-1)}}
+
+.gallery .aquatic.featured{z-index:3;animation-play-state:paused;filter:drop-shadow(0 0 6px #ffdd4b) drop-shadow(0 0 2px white)}
+.gallery .aquatic:hover{animation-play-state:paused}
+.gallery .onBed:before{content:"";position:absolute;left:13%;right:13%;bottom:3%;height:16%;border-radius:50%;background:radial-gradient(ellipse,#1b142a65,transparent 70%);pointer-events:none}
+.plants>span{position:absolute;translate:-50% -50%;width:22%}
+.plants .sprite{background-image:url(assets/habitats.png);width:100%!important;height:auto!important;aspect-ratio:1;filter:url(#terrain-alpha) drop-shadow(0 3px 4px #12285366)}
+.gallery .invite{position:absolute;top:45%;left:50%;translate:-50% -50%;background:#0f3947cf;padding:10px 18px;border:2px solid #b5fff3;border-radius:20px;color:white}
+.gallery .aeration{pointer-events:none}
+#placard{margin:8px 0;font-size:14px}
+.filters{flex-wrap:wrap;position:sticky;top:0;background:var(--butter);padding:5px 0;z-index:1}
+.filters>*{flex:1}
+.filters input{flex:2;font-size:16px}
+#directoryRows>.row{justify-content:space-between}
+#directoryRows>small{display:block;margin:8px 0}
+.identity{white-space:normal;text-align:left}
+.identity span small{font-size:12px}
+@media(max-width:660px){
+  .hallTabs{grid-template-columns:repeat(4,1fr)}
+  .filters input{flex-basis:100%}
+  #directoryRows .row{padding:5px;gap:4px}
+  #directoryRows button{font-size:13px;padding-inline:4px}
+  .identity{font-size:13px}
+  .hallTitle h3{font-size:16px}
+  .hallTitle span{font-size:11px}
+  .gallery{min-width:460px}
+  .gallery:has(.invite){min-width:0}
+}
+.oxygen{top:calc(var(--gap) + 102px);left:50%;translate:-50% 0;width:174px;height:28px;border-radius:16px;background:#183751;border:2px solid #173452;box-shadow:0 0 0 2px #d1faf1;overflow:hidden}
+.oxygen span{position:absolute;inset:0;background:linear-gradient(#50dede,#1283a6)}
+.oxygen.reserve span{background:#d55037}
+.oxygen b{position:relative;color:white;text-shadow:1px 1px 2px #112d46;font-size:14px}
+@media(orientation:portrait){
+  .oxygen{top:calc(var(--gap) + 135px);width:154px}
+}
+@media(max-height:560px){
+  .oxygen{top:62px;height:24px;width:142px}
+  .oxygen b{font-size:12px}
+}
+#voyage{width:min(620px,94vw,108dvh);border:4px solid var(--ink);background:#fff0c2;padding:8px;border-radius:15px;color:var(--ink);overflow:hidden;text-align:center;box-shadow:var(--shadow)}
+#voyage::backdrop{background:#072739bb;backdrop-filter:blur(4px)}
+#voyage canvas{display:block;width:100%;border-radius:8px;image-rendering:pixelated;margin-bottom:9px}
+#voyage button{position:absolute;top:16px;right:16px;font-size:14px}
+#voyage progress{width:90%;accent-color:#137d7a;height:10px}
+#voyage p{margin:0;font-size:14px}
+
+
+.fins{display:block;image-rendering:pixelated;pointer-events:none;background:none}
+.aquatic:has(.fins),.spot[data-state] .runner:has(.fins),.spot[data-state] .runner .fins,.aquatic .fins{animation:none!important}
+.gallery .aquatic.featured{outline:2px solid #fff1a1;border-radius:50%}
+@media(prefers-reduced-motion:reduce){.gallery .aquatic{animation:none!important}}
