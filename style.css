@@ -243,7 +243,7 @@ article a{display:block;margin-top:8px;color:#176a73;font-size:13px}
 
 
 .shell .animal{rotate:-20deg;filter:drop-shadow(0 3px 0 #a6532261);clip-path:polygon(0 0,100% 0,100% 65%,0% 81%)}
-.splash{position:absolute;translate:-50% -50%;pointer-events:none;width:56px;height:56px;z-index:3}
+.splash{position:absolute;translate:-50% -50%;pointer-events:none;width:76px;height:76px;z-index:3}
 .splash .animal{animation:catch .82s ease-in forwards;filter:drop-shadow(0 0 5px #fffec6)}
 .splash .spark{position:absolute;top:50%;left:50%;width:7px;height:7px;background:#fff6ad;box-shadow:0 2px #ec9d3d;animation:burst .6s ease-out forwards}
 .splash .spark:nth-of-type(2){rotate:60deg}
@@ -257,7 +257,6 @@ article a{display:block;margin-top:8px;color:#176a73;font-size:13px}
 /* Different atlas pages share the inventory, field and catch animation. */
 .coastal{background-image:url(assets/coastal.png)}
 .tropics{background-image:url(assets/tropics.png)}
-.ghostArt{background:none;flex-shrink:0}
 .spot .sprite.habitat{background-image:url(assets/habitats.png);filter:url(#terrain-alpha) drop-shadow(0 3px 1px #16373e52)!important}
 .spot.spent{pointer-events:none;display:flex;align-items:center;justify-content:center;opacity:.58}
 .peek,.runner,.shoal,.glint{position:absolute;display:flex;align-items:center;justify-content:center}
@@ -305,7 +304,6 @@ article a{display:block;margin-top:8px;color:#176a73;font-size:13px}
   #paper .tabs:has([data-act="tab:限定"]){grid-template-columns:repeat(4,1fr)}
   .pagination{font-size:13px}
   .grid button{line-height:1.2}
-  .grid .ghostArt{width:34px;height:34px}
 }
 @media(prefers-reduced-motion:reduce){.runner .animal,.glint,.shoal{animation:none!important}}
 
@@ -325,14 +323,6 @@ article a{display:block;margin-top:8px;color:#176a73;font-size:13px}
 #scene{--unit:clamp(45px,12vmin,136px)}
 #seabed{position:absolute;inset:0;pointer-events:none;isolation:isolate}
 .terrain{background-image:url(assets/terrain.png)}
-.deposit,.shelf-shadow,.grit{position:absolute;translate:-50% -50%}
-.deposit{width:calc(var(--unit)*var(--size));aspect-ratio:1;line-height:0}
-.deposit .terrain{width:100%!important;height:100%!important}
-.shelf-shadow{width:calc(var(--unit)*2.45);aspect-ratio:1.4;background:radial-gradient(ellipse,#57423194,transparent 68%)}
-.shelf-shadow.marine{background:radial-gradient(ellipse,#074c6cc7,#00789950 42%,transparent 70%)}
-.shelf-shadow.muddy{background:radial-gradient(ellipse,#45301db5,transparent 71%)}
-.grit{width:4px;height:3px;border-radius:50%;background:#9c612f70;box-shadow:0 1px #fff1bd9c,6px 1px #a453304d,4px -4px #fffee863}
-.grit.marine{background:#003a5c63;box-shadow:0 1px #acfff899,6px 1px #007b975c,4px -4px #baffee6e}
 .night #seabed{filter:brightness(.8) saturate(.9)}
 .spot:not(.cage){width:clamp(60px,10vmin,110px);height:clamp(57px,9vmin,101px)}
 .spot .substrate{position:absolute;display:flex;align-items:center;justify-content:center;transform:rotate(var(--tilt)) scaleX(var(--flip));filter:brightness(var(--light))}
@@ -378,8 +368,6 @@ article a{display:block;margin-top:8px;color:#176a73;font-size:13px}
 .spot.trail .substrate{mask-image:radial-gradient(ellipse,black 29%,transparent 69%);opacity:.73}
 .spot.rock .stone .sprite{scale:1.11}
 .spot[data-state=rest] .runner{pointer-events:none}
-#seabed .deposit{filter:saturate(.9)}
-.under #seabed{opacity:.89}
 
 #scene{inset:0 auto auto 0;touch-action:none;will-change:transform;overflow:hidden}
 #scene.panning,#scene.panning *{cursor:grabbing}
@@ -413,9 +401,11 @@ article a{display:block;margin-top:8px;color:#176a73;font-size:13px}
 .under #land::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,transparent 38%,#00497e61 90%)}
 #chart.free b{white-space:nowrap}
 
-#tideland,#fins,#wake{display:none}
+#fins,#wake{display:none}
 #scene #land:is([data-site="1"],[data-site="2"]){background-image:none!important}
-#land:is([data-site="1"],[data-site="2"],[data-site="6"]) #tideland{display:block;width:100%;height:100%;image-rendering:pixelated}
+#land[data-site="2"]{z-index:-2}
+#land[data-site="2"]~#sea{z-index:-1}
+#land canvas,#tideland{display:block;width:100%;height:100%;image-rendering:pixelated}
 .under #body.finned{background:none}
 .under .finned #fins{display:block;width:100%;height:100%;image-rendering:pixelated}
 #player.wading:before{opacity:0}
@@ -485,7 +475,7 @@ article a{display:block;margin-top:8px;color:#176a73;font-size:13px}
 .tankLine{position:absolute;left:2.5%;right:2.5%;top:70%;height:27%;display:flex;gap:1.4%}
 .fishcase{display:flex;flex:1;flex-direction:column;position:relative;min-width:0;gap:0;touch-action:pan-x;filter:drop-shadow(0 .65cqh .25cqh #4e210a66)}
 .fishcase:hover:not(:disabled){filter:brightness(1.1) drop-shadow(0 0 5px #fffdb4)}
-.waterbox{position:relative;isolation:isolate;display:block;overflow:hidden;container-type:inline-size;background:url(assets/aquariums.png) no-repeat;background-size:303% 202%;image-rendering:pixelated}
+.waterbox{position:relative;isolation:isolate;display:block;overflow:hidden;container-type:size;background:url(assets/aquariums.png) no-repeat;background-size:303% 202%;image-rendering:pixelated}
 .habitat0{background-position:.25% .5%}
 .habitat1{background-position:50% .5%}
 .habitat2{background-position:99.75% .5%}
@@ -529,7 +519,7 @@ article a{display:block;margin-top:8px;color:#176a73;font-size:13px}
 .aquatic.crawler{animation-name:amble}
 .aquatic.skipper{animation-name:hopMud}
 .aeration i{position:absolute;bottom:-10%;width:1.3%;aspect-ratio:1;border-radius:50%;border:1px solid #dfffffb0;box-shadow:inset 1px 1px #effbff99;animation:airUp 6s linear infinite}
-@keyframes airUp{0%{opacity:0}15%{opacity:.94}50%{translate:-1.7cqw 0}100%{bottom:100%;opacity:.3;scale:1.4}}
+@keyframes airUp{0%{opacity:0}15%{opacity:.94}50%{translate:-1.7cqw 0}100%{transform:translateY(-111cqh) scale(1.4);opacity:.3}}
 @keyframes patrol{
   0%,100%{transform:translateX(var(--span)) scaleX(.15)}
   4%{transform:translateX(var(--span))}
@@ -763,3 +753,31 @@ article>.seal,article>.action,article>.pending{display:flex;margin:8px auto}
 .aquatic:has(.fins),.spot[data-state] .runner:has(.fins),.spot[data-state] .runner .fins,.aquatic .fins{animation:none!important}
 .gallery .aquatic.featured{outline:2px solid #fff1a1;border-radius:50%}
 @media(prefers-reduced-motion:reduce){.gallery .aquatic{animation:none!important}}
+
+/* A live whelk braces its foot against the oyster bed. Keep the original
+   shell in the inventory and guide, where the aperture is useful for ID. */
+.rockWhelk{position:relative;display:block;width:100%;height:100%;pointer-events:none}
+.oysterShelf{display:flex;align-items:center;justify-content:center}
+.spot .oysterShelf .terrain{width:calc(var(--unit)*1.36)!important;height:calc(var(--unit)*1.36)!important}
+.oysterShelf .habitat{position:absolute;translate:27% 10%}
+.whelkSeat{position:absolute;top:21%;left:27%;width:32px;height:32px;rotate:calc(var(--tilt) * .5);clip-path:inset(0 0 30% 0);pointer-events:none}
+.whelkSeat.revealed{top:3%;left:12%;width:45px;height:45px;clip-path:none}
+.whelkSeat:not(.revealed) .rockWhelk b{display:none}
+.rockWhelk .animal{position:absolute;inset:0;width:100%!important;height:100%!important;transform:rotate(31deg) scaleY(.85);clip-path:polygon(0 0,100% 0,100% 54%,66% 76%,48% 95%,0 100%);filter:drop-shadow(0 2px #241c25)}
+.rockWhelk b{position:absolute;left:20%;top:64%;width:68%;height:15%;background:#b66837;border:1px solid #452f29;border-radius:72% 55% 40% 52%;box-shadow:inset 0 2px #f4b964,0 3px 1px #21191c9e}
+.rockWhelk b:before,.rockWhelk b:after{content:'';position:absolute;bottom:55%;right:0;width:6%;height:160%;background:#d2925b;box-shadow:-1px 0 #532e27;transform-origin:bottom;rotate:41deg}
+.rockWhelk b:after{rotate:-8deg;right:14%;height:120%}
+#game:has(>#cover:not([hidden])) :is(#scene,#house) *,#game.indoors #scene *,
+#scene .offscreen,#scene .offscreen *,#scene .offscreen:before,#scene .offscreen:after{animation-play-state:paused!important}
+
+.portraitArt{image-rendering:auto}
+.portraitArt.crabs{background-image:url(assets/crabs.webp)}
+.portraitArt.prawns{background-image:url(assets/prawns.webp)}
+.portraitArt.shells{background-image:url(assets/shells.webp)}
+.portraitArt.cowries{background-image:url(assets/cowries.webp)}
+.portraitArt.inshore{background-image:url(assets/inshore.webp)}
+.portraitArt.lagoon{background-image:url(assets/lagoon.webp)}
+.portraitArt.offshore{background-image:url(assets/offshore.webp)}
+.portraitArt.reefFish{background-image:url(assets/reefFish.webp)}
+.portraitArt.details{background-image:url(assets/details.webp);background-size:200% 200%}
+.portraitArt.sandcrab{background-image:url(assets/sandcrab.webp);background-size:contain}

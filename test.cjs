@@ -487,3 +487,13 @@ console.log('OK: frontal arm projection, alternating kicks, progressive immersio
   assert.throws(()=>renderHistory(feature+fix('2.4.1').slice(1)),/三级标题/)
   console.log('OK: grouped patch notes, latest version and build count')
 }
+
+vm.runInNewContext(['world','specimens'].map(name=>fs.readFileSync(__dirname+'/'+name+'.js','utf8')).join('\n')+`
+  const ids=Object.values(portraitSheets).flat().filter(i=>i!=null)
+  assert.equal(ids.length,portraits.size,'Duplicate species ID in portrait sheets')
+  assert.deepEqual(ids.sort((a,b)=>a-b),marineLife.filter(a=>a.id>=65).map(a=>a.id))
+  for(const [sheet,rows] of Object.entries(portraitSheets)){
+    assert.ok([4,16].includes(rows.length)&&sheetExists(sheet),'Missing portrait sheet '+sheet)
+  }
+  console.log('OK: all '+ids.length+' additional species have individually assigned portrait cells')
+`,{assert,console,sheetExists:sheet=>fs.existsSync(__dirname+'/assets/'+sheet+'.webp')})

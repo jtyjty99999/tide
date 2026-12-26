@@ -187,6 +187,97 @@ async function run(){
     await page.evaluate(()=>{s.time=900;draw();walk(20,15)})
     assert.ok(await page.evaluate(()=>Math.abs(py-15)<.01))
     console.log('OK: skip voyage, upgrade in water, air persistence, auto-return and wading')
+    const shell=await page.evaluate(()=>{
+      s=fresh();s.seed=20261226;s.lv.fill(3);s.sound=false;s.site=1
+      const rows=patch(s)
+      const p=rows.find(p=>p.id===21)||rows.find(p=>p.bed==='whelk')
+      Object.assign(p,{id:21,sign:'whelk',opened:false})
+      px=p.x;py=p.y
+      draw()
+      const i=rows.indexOf(p)
+      const node=spotNodes.get(i).node
+      draw()
+      if(spotNodes.get(i).node!==node||!node.querySelector('.whelkSeat:not(.revealed)'))throw Error('Whelk perch')
+      return i
+    })
+    const whelk=page.locator('.n'+shell)
+    await whelk.tap()
+    await whelk.locator('.whelkSeat.revealed').waitFor()
+    await whelk.tap()
+    await page.waitForFunction(i=>patch(s)[i].gone,shell)
+    assert.equal(await whelk.locator('.rockWhelk').count(),0)
+    await page.evaluate(i=>{
+      const visit=n=>{
+        s.site=n;s.air=airSupply(s,n)
+        px=landing(n).x;py=landing(n).y
+        draw()
+        if(coastCache.size>4||Array.from(coastCache.values()).reduce((sum,cv)=>sum+coastPixels(cv),0)>5*1024*1024)throw Error('Terrain limit')
+        if(el('tideland')!==coastCache.get(n))throw Error('Terrain swap')
+        return el('tideland')
+      }
+      const rock=el('tideland')
+      const marsh=visit(2)
+      if(!marsh.mud?.isConnected)throw Error('Mud missing')
+      if(visit(1)!==rock||!patch(s)[i].gone||document.querySelector('.n'+i+' .rockWhelk'))throw Error('Revived harvested shell')
+      if(!drop(s,49,55))throw Error('Drop')
+      draw()
+      if(!document.querySelector('.spot.cage'))throw Error('Trap missing')
+      visit(2)
+      if(document.querySelector('.spot.cage'))throw Error('Stale trap')
+      const before=patch(s)
+      advance(s,180);draw()
+      if(el('tideland')!==marsh||patch(s)===before)throw Error('Tide invalidation')
+      advance(s,1440);draw()
+      if(el('tideland')===marsh||marsh.width!==0)throw Error('Day invalidation')
+      for(const id of [3,4,5,6,0,1,2,3,4,5,6,0]){
+        visit(id)
+        for(const [x,y] of [[0,0],[0,9999],[9999,9999],[9999,0],[725,501]]){
+          aimCamera(x,y)
+          const r=el('sea').getBoundingClientRect()
+          if(r.left>1||r.top>1||r.right<view.w-1||r.bottom<view.h-1)throw Error('Sea gap')
+        }
+      }
+    },shell)
+    console.log('OK: two-tap whelk, trap, terrain reuse, tide/day invalidation, cache bounds and panning')
+    await page.emulateMedia({reducedMotion:'no-preference'})
+    await page.evaluate(async()=>{
+      // Decode the exact styles used by the inventory and catch popup.
+      const tray=document.createElement('div')
+      tray.style.cssText='position:absolute;visibility:hidden;width:400px'
+      document.body.append(tray)
+      const urls=new Set(),seen=new Set()
+      for(const a of marineLife){
+        tray.innerHTML=animal(a.id,100)
+        const node=tray.firstElementChild
+        if(!node.matches('svg')){
+          const style=getComputedStyle(node)
+          const key=[style.backgroundImage,style.backgroundPosition,style.backgroundSize].join('|')
+          const url=style.backgroundImage.match(/^url\(["']?(.*?)["']?\)$/)?.[1]
+          if(!url||seen.has(key))throw Error('Duplicate or missing portrait '+a.name)
+          seen.add(key);urls.add(url)
+        }
+        if(a.group==='贝类')continue
+        const canvas=document.createElement('canvas')
+        canvas.width=canvas.height=52
+        const poses=new Set()
+        for(const t of [0,.25,.5,.75]){
+          strokePose(canvas,a.id,t)
+          const data=canvas.getContext('2d').getImageData(0,0,52,52).data
+          const alpha=data.filter((_,i)=>i%4===3)
+          if(alpha.filter(x=>x>100).length<80)throw Error('Empty pose '+a.name)
+          poses.add(alpha.join(','))
+        }
+        if(poses.size<2)throw Error('Frozen pose '+a.name)
+      }
+      tray.remove()
+      await Promise.all([...urls].map(async src=>{
+        const img=new Image()
+        img.src=src;await img.decode()
+        if(!img.naturalWidth)throw Error('Undecodable portrait')
+      }))
+      if(strokes.size>48)throw Error('Unbounded motion cache')
+    })
+    console.log('OK: unique field portraits, decoded sheets, moving silhouettes and motion cache')
     assert.deepEqual(errors,[])
   }finally{await browser.close()}
 }

@@ -21,13 +21,13 @@ function roamingArt(p){
   return shelter+extras+(kind==='rock'?'<b class="crack"></b>':'')+'<span class="runner">'+livingArt(p.id,size)+'</span>'+
     (['table','boxer'].includes(p.sign)?'<span class="feelers"></span>':'')
 }
-function bindAnimals(){
+function bindAnimals(nodes){
   actors=[]
   patch(s).forEach((p,i)=>{
     const kind=behaviour(p)
     if(!kind||!visible(s,p))return
     if(kind==='rock'&&p.opened&&!auto&&!['peek','dash'].includes(animals.get(p)?.mode))p.opened=false
-    const node=el('spots').querySelector('.n'+i)
+    const node=nodes.get(i)?.node
     if(!node)return
     let a=animals.get(p)
     if(!a){
@@ -37,8 +37,10 @@ function bindAnimals(){
       animals.set(p,a)
     }
     if(wearing(s,2)&&['dash','hide'].includes(a.mode))moveAnimal(a,'peek',0,0,380)
-    a.node=node;a.runner=node.querySelector('.runner')
-    a.body=a.runner.querySelector('.fins')
+    if(node!==a.node){
+      a.node=node;a.runner=node.querySelector('.runner')
+      a.body=a.runner.querySelector('.fins')
+    }
     a.cycle??=p.id*.367+i*.31
     actors.push(a)
     paintAnimal(a)
@@ -46,6 +48,7 @@ function bindAnimals(){
 }
 function paintAnimal(a){
   const {node,runner,mode,kind,p,x,y,side}=a
+  if(node.dataset.state===mode&&(mode==='hide'||mode==='rest'))return
   if(node.dataset.state!==mode)node.dataset.state=mode
   const buried=mode==='rest'||mode==='hide'
   const retreat=mode==='dash'&&kind!=='rock'?Math.max(0,a.age/a.duration-.72)/.28:0
@@ -55,7 +58,7 @@ function paintAnimal(a){
   const face=a.face??heading
   if(a.body)a.body.style.transform='scaleX('+face+')'
   runner.style.transform='translate('+x+'px,'+y+'px) rotate('+(a.tilt||0)+'deg) scale('+(a.body?1:face)*size+','+size+')'
-  if(a.body)strokePose(a.body,p.id,a.cycle)
+  if(a.body&&mode!=='hide'&&!(mode==='rest'&&kind==='rock'))strokePose(a.body,p.id,a.cycle)
   runner.hidden=mode==='hide'||mode==='rest'&&kind==='rock'
 }
 function moveAnimal(a,mode,x,y,duration){
@@ -63,11 +66,20 @@ function moveAnimal(a,mode,x,y,duration){
   if(x!==a.x)a.side=x>a.x?1:-1
   a.bow=Math.random()<.5?-1:1
 }
-function distanceTo(a){
-  const scene=el('scene'),node=a.node,scale=node.getBoundingClientRect().width/node.offsetWidth
-  return Math.hypot(node.offsetLeft+a.x*scale-px*scene.clientWidth/100,node.offsetTop+a.y*scale-py*scene.clientHeight/100)
+// Walking changes the camera translation, never the scale of a spot.
+let actorMetrics
+function measureActors(node){
+  const scene=el('scene'),width=scene.clientWidth,height=scene.clientHeight
+  actorMetrics={width,height,scale:node.getBoundingClientRect().width/node.offsetWidth,
+    reach:Math.min(126,Math.max(78,el('player').offsetWidth*.93))}
 }
-const reach=()=>Math.min(126,Math.max(78,el('player').offsetWidth*.93))
+function distanceTo(a){
+  if(!actorMetrics)measureActors(a.node)
+  const {width,height,scale}=actorMetrics
+  return Math.hypot((a.p.x==null?a.node.offsetLeft:a.p.x*width/100)+a.x*scale-px*width/100,
+    (a.p.y==null?a.node.offsetTop:a.p.y*height/100)+a.y*scale-py*height/100)
+}
+const reach=()=>actorMetrics?.reach??Math.min(126,Math.max(78,el('player').offsetWidth*.93))
 function flee(a){
   if(wearing(s,2)){
     moveAnimal(a,'peek',a.side*22,0,380)
@@ -96,8 +108,9 @@ function coax(a){
   if(mode==='roam')flee(a)
   notify('点正在移动的目标，或停下等它回来')
 }
-function updateAnimal(a,dt,automatic=false){
+function updateAnimal(a,dt,automatic=false,paintRoam=true){
   const {p,kind}=a
+  if(a.mode==='rest')return
   const group=species[p.id].group,crab=group==='蟹类',shrimp=group==='虾类'
   const oldX=a.x,oldY=a.y
   a.age+=dt
@@ -174,8 +187,11 @@ function updateAnimal(a,dt,automatic=false){
       else moveAnimal(a,'roam',a.x,a.y,100)
       break
   }
-  paintAnimal(a)
+  // Only skip a passive visual update. The simulation, interaction range
+  // and transitions still advance on every tick, including sudden escapes.
+  if(paintRoam||a.mode!=='roam'||a.node.dataset.state!=='roam')paintAnimal(a)
 }
+let nextRoamPaint=0
 // Use foreground frame time only. Menus and background tabs freeze both clocks.
 function tick(now){
   requestAnimationFrame(tick)
@@ -203,8 +219,11 @@ function tick(now){
       save()
     }
   }
+  const idle=!busy&&!auto&&!view.gesture&&Math.min(view.w,view.h)<560
+  const paintRoam=!idle||now>=nextRoamPaint
+  if(paintRoam)nextRoamPaint=idle?Math.max(now,nextRoamPaint)+46:now
   for(const a of actors){
     const x=a.p.x*view.width/100-view.x,y=a.p.y*view.height/100-view.y
-    if(x>-120&&x<view.w+120&&y>-120&&y<view.h+120||a.mode==='dash'||a.mode==='peek'||a.mode==='hide')updateAnimal(a,dt,auto)
+    if(x>-120&&x<view.w+120&&y>-120&&y<view.h+120||a.mode==='dash'||a.mode==='peek'||a.mode==='hide')updateAnimal(a,dt,auto,paintRoam)
   }
 }

@@ -59,10 +59,11 @@ function save(){
 function btn(action,html,cls='',title='',disabled=false){
   return `<button data-act="${action}" class="${cls}" ${title?'aria-label="'+title+'" title="'+title+'"':''} ${disabled?'disabled':''}>${html}</button>`
 }
+let lastHud
 function hud(){
   const site=sites[s.site],t=s.trap
   const nav=[['map','地图',7],['market','市场',9],['home','小屋',8],['book','图鉴',10],['medal','成就',11]]
-  el('hud').innerHTML=`
+  const content=`
     <div class="stats panel">
       ${btn('bag:charms',s.worn===null?'':provision(17+s.worn,27),'face','随身道具')}
       <div class="readout">
@@ -83,6 +84,7 @@ function hud(){
     ${btn('bag',sprite(6,48)+'<span>背包<small>'+count(s.bag)+' / '+cap(s)+'</small></span>','bag panel')}
     ${t?btn('trap',sprite(4,29)+'<span>'+sites[t.site].name+' · </span>'+(t.ready<=s.time?'可收笼':(t.ready-s.time)+' 分钟'),'trapinfo panel'):''}
   `
+  if(lastHud!==content){el('hud').innerHTML=content;lastHud=content}
   updateAir()
 }
 function draw(){
@@ -92,27 +94,82 @@ function draw(){
   el('land').style.cssText=background(s.site)
   el('land').dataset.site=s.site
   const first=s.time<540&&!count(s.found)&&s.site===0&&!auto&&px===landing(0).x&&py===landing(0).y
-  paintTideland();paintCoast();drawChart();waterMotion(performance.now())
-  el('spots').innerHTML=patch(s).map((p,i)=>{
-    const live=visible(s,p),empty=!live
-    if(empty&&['shine','ripple'].includes(p.bed))return ''
+  paintTideland();drawChart();waterMotion(performance.now())
+  renderSpots(first)
+  bindAnimals(spotNodes);hud();save()
+}
+// Each patch has a stable order. Keep live runners and CSS animation phases
+// when an unrelated interaction, inventory change or menu refreshes the HUD.
+const spotNodes=new Map()
+const spotObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+  for(const e of entries)e.target.classList.toggle('offscreen',!e.isIntersecting)
+},{rootMargin:'110px'}):null
+let renderedPatch
+function renderSpots(first){
+  const layer=el('spots'),rows=patch(s),locator=wearing(s,0)
+  const rebuild=rows!==renderedPatch
+  if(rebuild){
+    spotObserver?.disconnect()
+    spotNodes.clear()
+    layer.replaceChildren()
+    renderedPatch=rows
+  }
+  const batch=[]
+  let cursor=layer.firstElementChild
+  function update(i,key,html){
+    if(rebuild){
+      if(html){batch.push(html());spotNodes.set(i,{key})}
+      return
+    }
+    const old=spotNodes.get(i)
+    if(old&&old.key===key){cursor=old.node.nextElementSibling;return}
+    if(old){
+      spotObserver?.unobserve(old.node)
+      cursor=old.node.nextElementSibling
+      old.node.remove()
+      spotNodes.delete(i)
+    }
+    if(!html)return
+    const temp=document.createElement('template')
+    temp.innerHTML=html()
+    const node=temp.content.firstElementChild
+    layer.insertBefore(node,cursor)
+    spotObserver?.observe(node)
+    spotNodes.set(i,{key,node})
+  }
+  rows.forEach((p,i)=>{
+    const live=visible(s,p),submerged=wet(s,p)
+    if(!live&&['shine','ripple'].includes(p.bed))return update(i,null)
     const hint=first&&i===4&&s.tool===1
-    const text=live&&p.opened?species[p.id].name:bedNames[p.bed]||clues[p.sign]
-    const cls='spot '+(live?p.sign:p.bed)+' n'+i+(hint?' intro':'')+(p.checked||p.gone?' checked':'')
-    const v=p.variant
-    const pos=`left:${p.x}%;top:${p.y}%;--offset:-${i*.47}s;--tilt:${v%23-11}deg;--flip:${v%5<2?-1:1};--width:${.83+(v%17)/50};--light:${.83+(v%19)/60}`
-    if(wet(s,p))return `<span class="${cls} submerged" style="${pos}">${bedArt(p)}</span>`
-    const cue=live&&wearing(s,0)?'<span class="locator">'+icon('star',28)+'</span>':live&&windows[p.id]!=null?'<i class="rare-cue"></i>':''
-    return `<button aria-label="${text}" data-act="spot:${i}" class="${cls}" style="${pos}">
-    ${live?roamingArt(p):bedArt(p)}${cue}<span class="tip">${hint?'点击挖沙':text}</span></button>`
-  }).join('')+(s.trap?.site===s.site?btn('trap',sprite(4,65)+'<b class="bubbles"></b>','spot cage','查看地笼').replace('<button',`<button style="left:${s.trap.x}%;top:${s.trap.y}%"`):'')
-  bindAnimals();hud();save()
+    const key=[p.id,p.sign,p.bed,p.variant,p.x,p.y,live,p.opened,p.checked,p.gone,submerged,hint,live&&locator].join('/')
+    update(i,key,()=>{
+      const text=live&&p.opened?species[p.id].name:bedNames[p.bed]||clues[p.sign]
+      const cls='spot '+(live?p.sign:p.bed)+' n'+i+(hint?' intro':'')+(p.checked||p.gone?' checked':'')
+      const v=p.variant
+      const pos=`left:${p.x}%;top:${p.y}%;--offset:-${i*.47}s;--tilt:${v%23-11}deg;--flip:${v%5<2?-1:1};--width:${.83+(v%17)/50};--light:${.83+(v%19)/60}`
+      if(submerged)return `<span class="${cls} submerged" style="${pos}">${bedArt(p)}</span>`
+      const cue=live&&locator?'<span class="locator">'+icon('star',28)+'</span>':live&&windows[p.id]!=null?'<i class="rare-cue"></i>':''
+      return `<button aria-label="${text}" data-act="spot:${i}" class="${cls}" style="${pos}">
+      ${live?roamingArt(p):bedArt(p)}${cue}<span class="tip">${hint?'点击挖沙':text}</span></button>`
+    })
+  })
+  const trap=s.trap?.site===s.site?s.trap:null
+  update('trap',trap&&[trap.x,trap.y].join('/'),trap?()=>btn('trap',sprite(4,65)+'<b class="bubbles"></b>','spot cage','查看地笼').replace('<button',`<button style="left:${s.trap.x}%;top:${s.trap.y}%"`):null)
+  if(rebuild){
+    layer.innerHTML=batch.join('')
+    let node=layer.firstElementChild
+    for(const item of spotNodes.values()){
+      item.node=node
+      spotObserver?.observe(node)
+      node=node.nextElementSibling
+    }
+  }
 }
 function splash(p,won){
   const effect=document.createElement('div')
   effect.className='splash'
   effect.style.left=p.x+'%';effect.style.top=p.y+'%'
-  effect.innerHTML=(won?animal(p.id,55):'')+'<span class="spark"></span>'.repeat(4)
+  effect.innerHTML=(won?animal(p.id,76):'')+'<span class="spark"></span>'.repeat(4)
   el('scene').append(effect)
   setTimeout(()=>effect.remove(),850)
 }
@@ -278,7 +335,7 @@ function gather(i,hit=false){
       sound(result.won?'get':'fail')
       const scale=marker.getBoundingClientRect().width/marker.offsetWidth
       splash({id:p.id,x:x+(actor?.x||0)*scale*100/scene.clientWidth,y:y+(actor?.y||0)*scale*100/scene.clientHeight},result.won)
-      const msg=result.won?animal(p.id,36)+' '+a.name+badge(a)+(s.found[p.id]===1?' · 新图鉴':''):a.name+(wearing(s,2)?' 捕捉失败':' 逃走了')
+      const msg=result.won?animal(p.id,48)+' '+a.name+badge(a)+(s.found[p.id]===1?' · 新图鉴':''):a.name+(wearing(s,2)?' 捕捉失败':' 逃走了')
       notify(msg+(result.damage?' · 受伤 −'+result.damage+' 体力':''))
     }
     draw()
@@ -328,6 +385,7 @@ function closeMenu(){
   if(arranging)return finishLayout()
   if(el('panel').classList.contains('watching'))return zoomTank(false)
   if(!el('house').hidden)return menu==='home'?leaveHouse():showHouse()
+  clearAquarium()
   menu='';el('cover').hidden=true;draw()
 }
 function openMenu(id,section='',index=0,keepScroll=false){
@@ -414,7 +472,7 @@ const pages={
     `<div class="pagination">记录 ${list.filter(v=>s.found[v.id]).length} / ${list.length}
     ${list.length>12?btn('page:'+(list[start-12]?.id||0),'‹','turn','上一页',!page)+(page+1)+' / '+Math.ceil(list.length/12)+btn('page:'+(list[start+12]?.id||0),'›','turn','下一页',start+12>=list.length):tab==='限定'?'满足时段与装备才会出现':''}</div>
     <div class="book"><div class="grid">${list.slice(start,start+12).map(a=>btn('select:'+a.id,animal(a.id,45)+a.name+badge(a),(s.found[a.id]?'':'unknown ')+(selected===a.id?'active':''))).join('')}</div>
-    <article>${animal(a.id,72)}<h3>${a.name} ${badge(a)}</h3><i>${a.latin||'海岸珍藏'}</i>
+    <article>${animal(a.id,100)}<h3>${a.name} ${badge(a)}</h3><i>${a.latin||'海岸珍藏'}</i>
     ${a.latin?donationButton(a):""}<p>${a.note}</p>
     <div class="fieldSigns"><small>出没　${places.map(v=>v.name).join('、')}</small>
     <small>线索　${a.habit} · ${clues[a.sign]}</small><small>工具　${tools[a.tool].name} ${rank[a.need]} 级${site.dive?' · 潜具 '+rank[site.dive]:''}</small></div>
@@ -737,10 +795,11 @@ async function enterCoast(){
   const start=portable?75:5
   boot.progress(start,'正在铺设潮滩')
   const urls=new Set()
-  for(const node of document.querySelectorAll('#land,#body,#hud .sprite,#spots .sprite,#seabed .sprite')){
+  for(const node of document.querySelectorAll('#land,#body,#hud .sprite,#spots .sprite')){
     const url=getComputedStyle(node).backgroundImage.match(/^url\(["']?(.*?)["']?\)$/)?.[1]
     if(url)urls.add(url)
   }
+  if(reefSheet)urls.add(reefSheet.src)
   let ready=0
   const loading=Array.from(urls,src=>new Promise(resolve=>{
     const img=new Image()

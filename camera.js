@@ -8,6 +8,7 @@ function aimCamera(x,y){
   v.x=bound(x,0,v.width-v.w)
   v.y=bound(y,0,v.height-v.h)
   el('scene').style.transform='translate3d('+Math.round(-v.x)+'px,'+Math.round(-v.y)+'px,0)'
+  if(typeof syncSurf==='function')syncSurf()
   const box=el('windowBox'),pin=el('here')
   box.style.cssText=`left:${100*v.x/v.width}%;top:${100*v.y/v.height}%;width:${100*v.w/v.width}%;height:${100*v.h/v.height}%`
   pin.style.left=px+'%';pin.style.top=py+'%'
@@ -85,12 +86,13 @@ function drawChart(){
   trap.hidden=s.trap?.site!==s.site
   if(!trap.hidden){trap.style.left=s.trap.x+'%';trap.style.top=s.trap.y+'%'}
   if(v.follow)followPlayer()
+  else if(typeof syncSurf==='function')syncSurf()
 }
 function activateCamera(){
   sizeWorld()
   const scene=el('scene')
   window.addEventListener('resize',()=>{
-    sizeWorld();paintTideland();drawChart();waterMotion(performance.now())
+    actorMetrics=null;sizeWorld();paintTideland();drawChart();waterMotion(performance.now())
   })
   let moved=false
   document.addEventListener('pointerdown',e=>{

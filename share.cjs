@@ -10,31 +10,32 @@ fs.mkdirSync(out, { recursive: true })
 const files = ['beach', 'coasts', 'hero', 'angles', 'diver', 'items', 'species', 'habitats', 'coastal', 'tropics', 'terrain','cottage','aquariums','pacific','oceanlife','provisions']
 const phone = process.argv.includes('--mobile')
 const source = Object.fromEntries(files.map(name => [name, 'assets/'+name+'.png']))
+for(const sheet of ['crabs','prawns','shells','cowries','inshore','lagoon','offshore','reefFish','details','sandcrab'])source[sheet]='assets/'+sheet+'.webp'
 Object.assign(source,{shore:'mobile/assets/shore.png',seas:'mobile/assets/seas.png'})
 async function build(){
 const images = {}
 const codec=phone?require('sharp'):null
 for(const [name,file] of Object.entries(source)){
   const buf=fs.readFileSync(path.join(__dirname,file))
-  const bytes=phone?await codec(buf).webp({quality:90,alphaQuality:100,effort:5}).toBuffer():buf
+  const bytes=phone&&!file.endsWith('.webp')?await codec(buf).webp({quality:90,alphaQuality:100,effort:5}).toBuffer():buf
   images[name]=bytes.toString('base64')
 }
 // Put the first paint before the image data. Decode in separate parser
 // chunks so a slow connection can show progress between sprite sheets.
 const embed = `<script>
 const gameImages = {}
-function unpackImage(name,source,progress){
+function unpackImage(name,source,progress,type){
   const data=atob(source), bytes=new Uint8Array(data.length)
   for(let i=0;i<data.length;i++)bytes[i]=data.charCodeAt(i)
-  gameImages[name]=URL.createObjectURL(new Blob([bytes],{type:'image/${phone?'webp':'png'}'}))
+  gameImages[name]=URL.createObjectURL(new Blob([bytes],{type}))
   document.documentElement.style.setProperty('--img-'+name,'url('+gameImages[name]+')')
   boot.progress(progress,'正在装载海图和图鉴')
 }
 </script>`+Object.entries(images).map(([name,data],i)=>
-  `<script>unpackImage('${name}','${data}',${Math.round(2+73*(i+1)/Object.keys(images).length)})</script>`
+  `<script>unpackImage('${name}','${data}',${Math.round(2+73*(i+1)/Object.keys(images).length)},'image/${phone||source[name].endsWith('.webp')?'webp':'png'}')</script>`
 ).join('\n')
 function cssAssets(src){
-  return src.replace(/url\(assets\/(\w+)\.png\)/g, (_, name) => {
+  return src.replace(/url\(assets\/(\w+)\.(?:png|webp)\)/g, (_, name) => {
     if(!images[name])throw Error('Missing asset '+name)
     return 'var(--img-'+name+')'
   })
@@ -44,7 +45,7 @@ const result = read('index.html')
   .replace('<link rel="stylesheet" href="style.css">', () => '<style>'+cssAssets(read('style.css'))+'</style>')
   .replace('<link rel="stylesheet" href="mobile/mobile.css">', () => '<style>'+cssAssets(read('mobile/mobile.css'))+'</style>')
   .replace(/<script src="(\w+\.js)"><\/script>/g, (_, file) => {
-    if(!['world.js','graphics.js','motion.js','wildlife.js','camera.js','house.js','supplies.js','expansion.js','game.js'].includes(file))throw Error(file)
+    if(!['world.js','graphics.js','motion.js','wildlife.js','camera.js','house.js','supplies.js','specimens.js','expansion.js','game.js'].includes(file))throw Error(file)
     const code = cssAssets(read(file)).replace(/'assets\/(\w+)\.png'/g, (_, name) => 'gameImages.'+name)
     return '<script>\n'+code+'\n</script>\n'
   })

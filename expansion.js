@@ -29,139 +29,15 @@ function updateAir(){
   bar.lastChild.textContent='氧气 '+s.air+' / '+airSupply(s)+' 分钟'+(s.air<=30?' !':'')
 }
 
-// Small indexed illustrations, rendered once per species at native pixel size.
-const fieldIcons=new Map()
-function fieldAnimal(id,size){
-  if(!fieldIcons.has(id))fieldIcons.set(id,illustrate(species[id]).toDataURL())
-  return `<i class="sprite animal" aria-hidden="true" style="width:${size}px;height:${size}px;background-image:url(${fieldIcons.get(id)});background-size:contain"></i>`
-}
-function illustrate({art:k,color:c,group,id},phase=0){
-  const beat=Math.sin(phase),lag=Math.cos(phase)
-  const canvas=document.createElement('canvas')
-  canvas.width=canvas.height=52
-  const g=canvas.getContext('2d'),ink='#37263a',glow='#fff0bb',shade='#30122d61'
+function illustrate({art:k,color:c,group,id},phase=0,canvas,frame=0){
+  const g=canvas.getContext('2d')
+  // Paint once directly into a blank atlas cell, including clipped fins.
+  g.save()
+  g.translate(frame*52,0)
+  g.beginPath();g.rect(0,0,52,52);g.clip()
   g.lineJoin='round';g.lineCap='round'
-  function fill(col,line=ink,w=1.6){
-    if(col){g.fillStyle=col;g.fill()}
-    if(line){g.strokeStyle=line;g.lineWidth=w;g.stroke()}
-  }
-  function oval(x,y,w,h,col,line=ink,r=0){
-    g.beginPath();g.ellipse(x,y,w,h,r,0,Math.PI*2);fill(col,line)
-  }
-  function trace(points,col,line,w){
-    g.beginPath()
-    for(let j=0;j<points.length;j+=2)g.lineTo(points[j],points[j+1])
-    if(col)g.closePath()
-    fill(col,line,w)
-  }
-  const line=(pts,col,w)=>trace(pts,null,col,w)
-  function eye(x,y){
-    oval(x,y,3,3.3,'#fff8d8')
-    oval(x-.8,y+.4,1.8,2.2,ink,null)
-    oval(x-1.4,y-.7,.65,.8,'white',null)
-  }
-  if(group==='鱼类'){
-    const broad=['disc','tang','banner','clown','reef'].includes(k)
-    const h=broad?(k==='clown'?11:14):k==='stripe'?7:id%4+8
-    if(k==='eel'){
-      for(const [w,col] of [[10,ink],[7,c],[1.5,glow]])line([10,23,22,17+2*beat,32+2*lag,22,30-4*beat,34,40,37+4*lag,46+4*beat,30+6*lag],col,w)
-      oval(11,24,9,6,c);eye(9,22);line([3,26,12,26],ink,1.3)
-    }else{
-      const flat=k==='flat',shark=k==='shark'
-      const fin=k==='tang'&&id%2?'#ffca3e':c
-      // Foreshorten the tail at the edges of each stroke. Pectorals lag the caudal fin.
-      const tip=49-6*beat*beat
-      trace([31,25,tip,(shark?9:15)+beat*3,tip-3,26+beat*2,tip,37+beat*3,31,29],fin)
-      line([35,26,tip-1,19+beat*3],glow,.9)
-      line([35,27,tip-1,35+beat*3],shade,1.5)
-      trace([13,25,21,k==='banner'?1:shark?6:24-h,29,shark?18:24-h,36,26],c)
-      trace([14,29,25,31+h,28,30],fin)
-      oval(21,26,18,shark?6:h,c);g.save();g.clip()
-      oval(22,33+h*.43,23,h*.72,'#fff7cd8c',null)
-      if(k==='tang'){
-        line([6,23,17,16,25,20,41,24],ink,3)
-        oval(31,24,5,2,id%2?glow:'#e17c2f',null)
-        if(id%3===0)line([12,14,18,33],glow,3)
-      }else if(['clown','bars','disc','banner'].includes(k)){
-        for(let j=13;j<39;j+=k==='bars'?6:10){
-          line([j,9,j+5,28,j+1,45],shade,6)
-          line([j,9,j+5,28,j+1,45],k==='clown'||k==='banner'?glow:ink,3.4)
-        }
-      }else if(['spots','flat','shark'].includes(k)){
-        for(let j=0;j<16;j++)oval(13+(j*7)%26,15+(j*13)%19,1.7,1.5,j%3?shade:glow,null)
-      }else{
-        for(let j=0;j<(k==='stripe'?4:2);j++)line([14,22+j*3,39,24+j*1.8],j%2?shade:glow,1.5)
-      }
-      line([7,23-h*.4,16,28-h,26,28-h],'#ffffff91',2.2)
-      g.restore()
-      trace([16,27,25+lag*3,29+beat*2,20+lag*2,34+beat*3],fin,ink,1)
-      line([16,26,21+lag*2,29+beat*2],glow,1)
-      if([43,14,47].includes(id))for(let j=0;j<5;j++)trace([12+j*4,18,10+j*5,8+j%2*3,17+j*4,18],fin,ink,1)
-      eye(10,23);if(flat)eye(15,18)
-      line([3,28,8,29],ink,1.3)
-    }
-  }else if(group==='蟹类'){
-    for(const m of [-1,1]){
-      g.save();g.translate(26,25);g.scale(m,1)
-      for(let j=0;j<4;j++){
-        const cycle=phase+Math.PI*j+(m<0?Math.PI:0)
-        const stride=Math.sin(cycle)*m,lift=Math.max(0,Math.cos(cycle))
-        const x=21-j*1.65,y=1+j*4
-        const pts=[8,1,x+stride*1.5,y-lift*2,x-1+stride*3.4,y+6-lift*3]
-        line(pts,ink,4);line(pts,c,2)
-        if(k==='swimcrab'&&j===3)oval(pts[4]-1,pts[5]-1,5,3,c)
-      }
-      g.rotate(.08*beat*m)
-      line([8,4,19,-2,17,-8],ink,5)
-      line([8,4,19,-2,17,-8],c,3)
-      if(k==='fiddle'&&m===1)g.scale(1.09,1.45)
-      trace([12,-7,10,-13,13,-16,17,-11,20,-15,23,-9,19,-4],k==='fiddle'?glow:c)
-      g.restore()
-    }
-    oval(26,27,k==='spider'?10:15,10,c)
-    oval(26,32,11,3,shade,null);eye(19,18);eye(32,18)
-    for(let j=0;j<5;j++)oval(16+j*5,25+(j+id)%3,1.3,1,glow,null)
-  }else if(group==='虾类'){
-    for(let j=0;j<5;j++){
-      const phi=phase+j*2.45
-      const x=14+4*j
-      line([x,22,x-2+2*Math.sin(phi),34,x+2+3*Math.sin(phi),39-3*Math.max(0,Math.cos(phi))],ink,1.6)
-    }
-    for(const y of [6,11])line([12,21,3,y+5,15+beat,y+2*lag,30+lag*4,y+beat*4],c,1.7)
-    const curl=3*beat
-    trace([37+curl,32,45+curl,42-curl,33+curl*2,44,29+curl,38],c)
-    for(let j=5;j>=0;j--)oval(21+j*5-j*j*.38+curl*j*j/25,20+j*j*.58-lag*j*.35,7-j*.4,8-j*.62,[8,9,35,63].includes(id)&&j%2?glow:c)
-    oval(15,22,11,8,c);eye(8,20)
-    line([16,17,25,16,33,20],glow,1.6)
-    if(k==='lobster')line([11,22,3,16,6,7,18,3+beat*2,35+beat*6,4],glow,1.6)
-    if(k==='pistol')trace([13,28,21,32,16,40,5,41,10,36,4,35],c)
-  }else{
-    g.translate(26,26);g.rotate((id%5-2)*.22)
-    if(k==='spire'||k==='cone'){
-      trace([-11,15,-15,2,-9,-3,-11,-7,-6,-11,0,-23,6,-11,6,-6,12,-4,16,7,11,17,1,20],c)
-      for(let j=-2;j<=1;j++)line([-12+Math.abs(j)*3,j*6+3,11-Math.abs(j)*3,j*6],glow,2)
-      oval(5,10,6,9,shade)
-    }else{
-      const w=k==='razor'?7:k==='mussel'?11:18
-      const h=k==='razor'||k==='mussel'?21:k==='oyster'?12:15
-      oval(0,0,w,h,c);g.save();g.clip()
-      oval(0,-6,w+1,h,'#ffffff38',null)
-      if(['clam','fan','rib','oyster'].includes(k)){
-        for(let j=-5;j<=5;j++)line([0,-15,j*6,18],j%2?glow:shade,2)
-        for(const y of [0,5,10])line([-18,y-4,0,y+2,18,y-4],shade,1)
-      }else if(['moon','ear'].includes(k)){
-        for(let r=2;r<14;r+=4)oval(-4,-1,r,r-1,null,r===10?ink:glow)
-      }else if(k==='cowrie'){
-        for(let j=0;j<20;j++)oval(j*11%33-15,j*7%25-12,1.55,1.6,glow,null)
-        line([-17,0,-3,4,17,1],ink,2)
-      }else{
-        for(let j=-3;j<=3;j++)line(k==='chiton'?[-15,j*4,0,j*4-2,15,j*4]:[j*3,-17,j*4,15],shade,1.8)
-      }
-      oval(-w*.38,-h*.57,w*.32,1.8,'#ffffffad',null,-.45)
-      g.restore()
-    }
-  }
-  return canvas
+  drawSpecimen(g,id,group,k,c,phase)
+  g.restore()
 }
 
 // Each hall groups specimens by the same origin as the field guide.
@@ -401,6 +277,7 @@ const movingPalette={
 }
 const strokes=new Map()
 function livingArt(id,size){
+  if(id===21)return rockWhelk()
   if(species[id].group==='贝类'||reducedMotion())return animal(id,size)
   return `<canvas aria-hidden="true" class="animal fins" width="52" height="52" style="width:${size}px;height:${size}px"></canvas>`
 }
@@ -412,25 +289,49 @@ function strokePose(canvas,id,cycle){
   if(!strokes.has(id)){
     const sheet=document.createElement('canvas')
     sheet.width=52*16;sheet.height=52
+    // A 16-pose sheet costs 169 KiB. Keep at most 48 species (~8 MiB).
+    if(strokes.size>=48){
+      const oldest=strokes.keys().next().value
+      strokes.get(oldest).sheet.width=0
+      strokes.delete(oldest)
+    }
     strokes.set(id,{sheet,ready:new Set()})
   }
-  const {sheet,ready}=strokes.get(id)
+  const entry=strokes.get(id)
+  strokes.delete(id);strokes.set(id,entry)
+  const {sheet,ready}=entry
   if(!ready.has(frame)){
     const a=species[id]
     const [art,color]=(movingPalette[id]||'').split(' ')
-    const pose=illustrate(a.art?a:{...a,art,color:'#'+color},frame*Math.PI/8)
-    sheet.getContext('2d').drawImage(pose,frame*52,0)
-    pose.width=0
+    illustrate(a.art?a:{...a,art,color:'#'+color},frame*Math.PI/8,sheet,frame)
     ready.add(frame)
   }
   const ctx=canvas.getContext('2d')
-  ctx.clearRect(0,0,52,52)
+  ctx.globalCompositeOperation='copy'
   ctx.drawImage(sheet,frame*52,0,52,52,0,0,52,52)
 }
 
 let aquariumCast=[],lastSwim=0
-function bindAquarium(root){
+let tankResize,tankVisibility
+function clearAquarium(){
   aquariumCast=[]
+  tankResize?.disconnect();tankVisibility?.disconnect()
+  tankResize=tankVisibility=null
+}
+function bindAquarium(root){
+  clearAquarium()
+  if(!root.querySelector('.aquatic canvas'))return
+  const tanks=new Map()
+  for(const box of root.querySelectorAll('.waterbox')){
+    tanks.set(box,{unit:box.clientWidth/100,visible:true})
+  }
+  tankResize=new ResizeObserver(entries=>{
+    for(const e of entries)tanks.get(e.target).unit=e.contentRect.width/100
+  })
+  tankVisibility=new IntersectionObserver(entries=>{
+    for(const e of entries)tanks.get(e.target).visible=e.isIntersecting
+  })
+  for(const box of tanks.keys()){tankResize.observe(box);tankVisibility.observe(box)}
   for(const node of root.querySelectorAll('.aquatic')){
     const canvas=node.querySelector('canvas')
     if(!canvas)continue
@@ -440,7 +341,7 @@ function bindAquarium(root){
     const offset=-parseFloat(node.style.getPropertyValue('--delay'))
     const phase=offset%lap/lap
     const speed=kind==='swimmer'?(span<12?1.55:1):kind==='prawn'?.95:.94
-    const a={node,canvas,id,kind,span,lap:lap/speed,phase,cycle:offset}
+    const a={node,canvas,id,kind,span,tank:tanks.get(node.closest('.waterbox')),lap:lap/speed,phase,cycle:offset}
     aquariumCast.push(a)
     swimPose(a,0)
   }
@@ -491,10 +392,10 @@ function swimPose(a,dt){
   strokePose(canvas,id,a.cycle)
   const turn=(face<0?-1:1)*(.35+.65*Math.abs(face))
   canvas.style.transform=`scaleX(${turn.toFixed(3)})`
-  node.style.transform=`translate(${x.toFixed(3)}cqw,${y.toFixed(2)}%) rotate(${tilt.toFixed(2)}deg)`
+  node.style.transform=`translate(${(x*a.tank.unit).toFixed(2)}px,${y.toFixed(2)}%) rotate(${tilt.toFixed(2)}deg)`
 }
 function swimFrame(now){
-  if(!aquariumCast.length||now-lastSwim<33||reducedMotion())return
+  if(!aquariumCast.length||now-lastSwim<(Math.min(view.w,view.h)<560?49:33)||reducedMotion())return
   const dt=Math.min(.08,(now-lastSwim)/1000);lastSwim=now
-  for(const a of aquariumCast)swimPose(a,dt)
+  for(const a of aquariumCast)if(a.tank.visible)swimPose(a,dt)
 }

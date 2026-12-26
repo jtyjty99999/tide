@@ -366,7 +366,7 @@ const expeditions=[
     ["日本花棘石鳖","Liolophura japonica",386278,"ledge","chiton","94634a",1,71,"礁岸","背上八片壳板依次排列，能顺着不平的岩面弯曲。"],
     ["高野近方蟹","Hemigrapsus takanoi",389288,"rock","crab","976748",2,90,"礁岸","小型方蟹，雄蟹螯的掌部有绒毛，常躲在石下。"],
     ["平背蜞","Gaetice depressus",444753,"rock","crab","637968",0,46,"礁岸","甲壳扁平，能钻进潮间带的狭小缝隙。"],
-    ["日本大眼蟹","Macrophthalmus japonicus",367848,"pool","crab","899bc2",1,73,"礁岸","眼柄细长，背甲宽而扁，沿潮沟边的沙泥觅食。"],
+    ["日本大眼蟹","Macrophthalmus (Mareotis) japonicus",367848,"pool","crab","899bc2",1,73,"礁岸","眼柄细长，背甲宽而扁，沿潮沟边的沙泥觅食。"],
     ["日本长臂虾","Palaemon pacificus",220148,"pool","shrimp","e4b65a",1,61,"夜间","长长的额角向前伸，透明身体上可见细条纹。"],
     ["指鼓虾","Alpheus digitalis",514862,"pool","pistol","b7784f",2,99,"夜间","大螯明显，常在潮池边的石块下藏身。"],
     ["斑头六线鱼","Hexagrammos agrammus",279410,"kelp","bars","86ab65",0,36,"礁岸","体色多变，斑驳的花纹让它隐没在海藻之间。"],

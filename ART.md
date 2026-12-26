@@ -1,6 +1,6 @@
 # 潮间日记美术资源
 
-以下原创像素素材均由内置 image_gen 生成。游戏本地读取 PNG 图像，精灵定位通过 CSS 完成。潜水员以岸上角色为参考。应用图标由系统工具将角色图转成 ICNS。
+以下原创像素素材均由内置 image_gen 生成。游戏本地读取 PNG 和 WebP 图像，精灵定位通过 CSS 完成。潜水员以岸上角色为参考。应用图标由系统工具将角色图转成 ICNS。
 
 ## assets/beach.png
 
@@ -130,3 +130,89 @@ Row 3: a delicate shell wind chime; a miniature red and white lighthouse; a mini
 Row 4: playful brown sea otter figurine; small dark wooden ukulele; magical gold magnifying glass with star on lens; dark steel shield with blue enamel seashell on it; green feather pendant.
 Row 5: pair of winged yellow boots; fishing compass in a gold case; round orange timer; glowing pink pearl in open shell; a charming little miniature kitchen range with steaming soup pot, wooden cutting board, and spoons like a little furniture sprite.
 Precise alignment on 5 by 5 square grid, no objects touching, 25 items total.
+
+## v1.9.2 图鉴原画
+
+本轮使用内置 image_gen，参照 assets/oceanlife.png，透明底。每张图集独立生成，再用项目的 sharp 打包流程缩放为 WebP。下面保留实际美术提示词。提示词中的俗称、旧称和备选构图只供绘制，物种索引以 world.js 和 specimens.js 为准。以 null 标记未采用的图格。
+
+图鉴详情、背包、标本、捕获弹出图和收获消息通过 animal() 读取同一原画。地图上移动的小动物和缸中活动模型使用独立的 52 像素动作帧。用 node review-art.cjs mobile/Play.html 导出实际渲染结果。
+
+### 图集通用提示词
+
+Make a NEW square sprite atlas for a marine nature field guide in a cozy 16-bit pixel-art exploration game. Match the supplied oceanlife.png reference's fine handcrafted pixel clusters, crisp stepped strong dark-brown contour, rich natural anatomy, small bright highlights, mottled texture and warm reflected light. Replace every animal with the listed species. Each entry has its own silhouette, proportion, and surface pattern. Exactly 16 isolated illustrations arranged in a strict 4-column by 4-row invisible grid on TRANSPARENT background. Equal square cells, centers at 12.5%,37.5%,62.5%,87.5% of image width and height. Keep each complete animal centered INSIDE its own cell with clear transparent margin on ALL sides, maximum dimension 84% of its cell. No overlaps, no clipping. No labels, no grid lines or borders, no text, no water, no scenery, no background, no shadows cast outside specimens, no symbols. Only these 16 animals, order is left to right within each row.
+
+### assets/crabs.webp
+
+All crabs seen from above or slight frontal 3/4, with articulated legs and actual different claw shapes and carapace shapes. Cute yet anatomically realistic natural history sprites, not human-like faces.
+Row 1: 1 Scopimera globosa round pale sand-bubbler crab with inflated ball body and tiny feeding claws. 2 Hemigrapsus takanoi square mottled umber brush-clawed shore crab furry inner palms and barred legs. 3 Gaetice depressus extremely flattened olive gray angular shore crab, low frontal view, folded claws. 4 Macrophthalmus japonicus bluish wide rectangular sentinel crab with very long stalk eyes out to the sides.
+Row 2: 1 Gelasimus vocans orange male fiddler, HUGE raised orange-ivory claw on right, tiny left. 2 Tubuca dussumieri violet male fiddler with very long slim cream claw on left folded horizontally. 3 Austruca annulipes dark male fiddler white banded legs single oversized broad WHITE pincer on right. 4 Scylla serrata massive sea green serrated mud crab, thick heavy pincers, paddle hind legs.
+Row 3: 1 Scylla olivacea olive brown mud crab, orange thick claws extended sideways, last swimming legs. 2 Parasesarma plicatum deep maroon square mangrove crab fine ridged carapace, small claws curled inwards. 3 Chiromantes haematocheir dark square crab two bright scarlet claws prominently raised. 4 Ocypode ceratophthalmus pale golden ghost crab with two tall BLACK horned eyestalks and long sandy running legs.
+Row 4: 1 Neopetrolisthes maculatus white porcelain crab with burgundy dots two very flat broad claws and fans at mouth. 2 Trapezia guttata pale ivory trapezoidal coral guard crab red spots orange joints, large smooth outstretched claws. 3 Dungeness crab wide purple russet oval shell serrated edge, cream claw tips. 4 Cancer productus red rock crab very wide red heavy shell, massive red claws with BLACK tips.
+
+### assets/prawns.webp
+
+Draw shrimp in side view with head left, slim curved antennae inside each cell, distinct tail fans, translucent legs and segmented bodies. Last row includes two crabs.
+Row 1: 1 Mierspenaeopsis hardwickii hunched brown striped prawn upward rostrum. 2 Metapenaeus joyneri slender nearly transparent peach prawn with fine speckled shell and pink tail fan. 3 Alpheus japonicus orange-red pistol shrimp with one very large blunt red snapping claw. 4 Palaemon pacificus translucent long-snouted rockpool prawn, fine stripes, very fine golden legs.
+Row 2: 1 Alpheus digitalis rusty tan mottled burrowing shrimp one long outsized flattened snapping claw. 2 Metapenaeus ensis pale grey blue speckled shrimp with long blade shaped horn and russet tail. 3 Macrobrachium nipponense olive river prawn with two extremely elongated thin blue arms ending in pincers. 4 Stenopus tenuirostris blue-purple boxer shrimp with two huge banded red and white pincers and white antennae.
+Row 3: 1 Lysmata debelius vivid fire-red shrimp with white stocking legs, white dots on head and white antennae. 2 Thor amboinensis tiny humped caramel shrimp with big white ovals outlined in dark and tail held UP curling over back. 3 Panulirus ornatus ornate spiny lobster from above, turquoise with yellow abdominal dots, striped long legs, curved antennae no big claws. 4 Panulirus japonicus Japanese spiny lobster seen from above, brick red spiky head, thick antennae and segmented abdomen, no big claws.
+Row 4: 1 Pandalus platyceros red spot prawn ivory horizontal marks on head and large white spots on tail, long antennae. 2 Parribacus antarcticus top view speckled brown slipper lobster wide flat body, large shovel plates on head and round tail. 3 Loxorhynchus grandis large rusty spiny pear shaped spider CRAB very long legs with bits of algae top view. 4 Grapsus tenuicrustatus flat round maroon rock CRAB with yellow fine wavy lines and widely splayed powerful legs.
+
+### assets/shells.webp
+
+Shells and molluscs close up at varied natural angles; finely shaded, glossy and sculpted, intricate ribs, very distinct silhouettes.
+Row 1: 1 Mactra veneriformis sand-brown triangular clam elevated sharp peak. 2 Coelomactra antiquata wide ivory clam with thick white foot emerging. 3 Cyclina sinensis rounded dusty blue-green clam dense concentric growth lines. 4 Scapharca subcrenata fuzzy brown hairy ark clam with radiating raised ribs.
+Row 2: 1 Scapharca broughtonii large inflated cream and tawny ark clam prominent fan-like stout radiating ribs. 2 Mactra chinensis smooth warm beige clam with cream radial bands. 3 Solen strictus very long slender bamboo razor clam golden olive, diagonal. 4 Sinonovacula large thick straight razor clam shell amber and cream stripes open ends nearly vertical.
+Row 3: 1 Moerella iridescens delicate flattened rosy pink shell with fine pearly lines. 2 Bullacta exarata tan bubble snail with visible broad moist soft foot. 3 Magallana gigas very elongated craggy Pacific oyster, slate and ivory ridges. 4 Mytilus coruscus large dark indigo glossy thick pointed mussel and byssus tuft.
+Row 4: 1 Chlamys farreri coral pink fan scallop fluted radial ribs and unequal ears. 2 Chlorostoma rustica dark spiral conical topshell with russet weathered tip. 3 Reishia clavigera knobby whelk angled, thick conical charcoal and cream knobby whorls, orange-brown opening. 4 Cerithidea cingulata narrow pointed tower shell with many spiral rows of raised beads.
+
+### assets/cowries.webp
+
+Molluscs and shells. Glossy cowries like bottom right of style reference, each cowrie distinctly different. Keep natural textures.
+Row 1: 1 Chlorostoma/Omphalius nodular spiral turban shell olive fluted thick crown, pearly opening. 2 Japanese chiton oval brown maroon with eight overlapping armored plates and rough edge. 3 Geloina mangrove clam rounded triangular heavy olive-black with thick concentric growth ridges. 4 Hong Kong oyster oyster shell large irregular ragged white and purple ridges.
+Row 2: 1 Littoraria striped golden brown pointed mangrove periwinkle, dark oval aperture. 2 Tegillarca granosa reddish ivory blood cockle, strong radial granular ribs. 3 Drupella rough spiny pale ivory and mahogany coral snail vivid purple aperture. 4 Money cowrie Monetaria moneta underside horizontal cream glossy porcelain margins with long narrow curved toothed slit across center.
+Row 3: 1 Ring cowrie Monetaria annulus glossy ivory domed smooth shell distinct thin golden-orange oval ring on dorsal surface, white highlight. 2 Map cowrie Leporicypraea mappa glossy tan plump oval with very intricate brown map-like meandering maze of lines and pale irregular longitudinal central stripe, white glints. 3 Tonna galea large inflated cream barrel tun shell with broad spiral ribs and huge russet opening. 4 Haliotis fulgens green abalone irregular ear-shaped shell turquoise pearly interior and a row of small holes along one edge.
+Row 4: 1 Haliotis corrugata pink abalone with many surface folds and a row of holes along edge. 2 White star cowrie, shiny deep chestnut dome scattered white round pearl spots and pale tips, like bottom right reference. 3 Alternate view of ring cowrie dorsal side golden yellow ring, glossy cream shell on slight slant. 4 Alternate view of map cowrie intricate maze cream and chestnut lines with a pale jagged stripe over domed oval shiny shell on a slight slant.
+
+### assets/inshore.webp
+
+All fish facing LEFT, lateral except flatfish. Unique anatomy and identifying colors, not copies.
+Row 1: 1 Cynoglossus semilaevis long tongue sole, very flat asymmetrical tan tongue-shaped body continuous fin rim, both eyes together near left tip. 2 Lateolabrax spilonotus silver streamlined sea bass dark spots forked tail. 3 Hexagrammos agrammus elongated mottled olive greenling with long continuous dorsal fin. 4 Epinephelus bruneus robust dark brown grouper, irregular cloud patches and large lips round tail.
+Row 2: 1 Pagrus major red sea bream deep pink silvery body scattered blue pinpoints. 2 Toxotes jaculatrix archerfish silver triangular with bold black dorsal wedge bands upturned mouth. 3 Scatophagus argus green spotted scat very round flat yellow-green flank many black circular dots. 4 Planiliza macrolepis long streamlined silver grey mullet, two separate dorsal fins small mouth and forked tail.
+Row 3: 1 Paracanthurus hepatus royal blue tang with black curved palette marking and yellow tail. 2 Acanthurus leucosternon powder blue surgeonfish black face white throat bright yellow dorsal. 3 Zebrasoma velifer sailfin tang very tall sail-like dorsal and anal fins, vertical dark and cream bands. 4 Zanclus cornutus black white and yellow Moorish idol with extended curved dorsal filament.
+Row 4: 1 Chaetodon vagabundus white butterflyfish chevron fine diagonal stripes black eye band black caudal band. 2 Chaetodon lunulatus oval butterflyfish fine lavender diagonal lines, orange red anal fin yellow back. 3 Amphiprion polymnus dark saddleback clownfish with orange snout and white saddle patch. 4 Amphiprion frenatus tomato red clownfish only ONE white vertical stripe just behind eye.
+
+### assets/lagoon.webp
+
+All fish facing LEFT, lateral, no water. Every specimen carefully identifiable.
+Row 1: 1 Amphiprion perideraion pink skunk clownfish fine white line along back and one narrow vertical white cheek bar. 2 Chrysiptera cyanea electric sapphire blue damselfish. 3 Abudefduf sexfasciatus scissortail sergeant, white body with five vertical black bars, forked tail with two black edges. 4 Chaetodon ornatissimus ornate butterflyfish white with orange diagonal bands and black eye mask.
+Row 2: 1 Bolbometopon muricatum huge green bumphead parrotfish tall forehead with prominent bump, ivory beak. 2 Pseudocheilinus hexataenia tiny slender purple wrasse with six orange narrow horizontal lines green tail. 3 Variola louti coral spotted grouper with yellow edged crescent tail and blue dots. 4 Hemitaurichthys polylepis pyramid butterflyfish dark head white triangular side patch yellow dorsal and tail.
+Row 3: 1 Epinephelus lanceolatus juvenile giant grouper bold irregular yellow and black patches robust mouth. 2 Cromileptes altivelis humpback grouper tiny head arched white back with distinct black round spots. 3 Plectropomus leopardus long red coral trout many tiny blue spots. 4 Lutjanus erythropterus crimson snapper pointed mouth silvery pink with bright red fins.
+Row 4: 1 Gymnothorax nudivomer S curved moray eel dark brown with white dots vivid yellow open mouth. 2 Gymnothorax undulatus wavy undulating moray eel mottled cream and brown interlocking maze stripes. 3 Gymnothorax flavimarginatus sinuous greenish speckled moray yellow margins along continuous fin. 4 Priacanthus macracanthus red bigeye fish with a striking very large round eye and spiky dorsal fin.
+
+### assets/offshore.webp
+
+All fish facing LEFT, detailed natural lateral profiles with clear identifying field marks.
+Row 1: 1 Caranx sexfasciatus silver blue bigeye trevally large eye narrow caudal peduncle yellowish deeply forked tail. 2 Lutjanus bohar juvenile deep red snapper with two white spots high on back. 3 Lutjanus argentimaculatus copper reddish mangrove jack snapper, silver scales, dark tail. 4 Parupeneus multifasciatus banded goatfish, reddish black wide bars, two long white barbels hanging from chin.
+Row 2: 1 Bothus pantherinus leopard flounder flat broad asymmetrical sandy oval with dark rosettes, both eyes on one side. 2 Cookeolus japonicus red bigeye with huge eye and dramatically long pointed trailing fins. 3 Hypsypops rubicundus all vivid orange garibaldi damselfish with deep round body. 4 Hexagrammos decagrammus long mottled brown greenling with blue spots and long low dorsal.
+Row 3: 1 Sebastes mystinus blue rockfish, slate-blue with dark bands across face. 2 Sebastes caurinus copper rockfish coppery mottling with pale lateral stripe. 3 Sebastes miniatus vermilion rockfish vivid scarlet pale silver blotches. 4 Sebastes rastrelliger grass rockfish stocky, dark mottled kelp green and brown, broad blunt head.
+Row 4: 1 Sebastes serranoides sleek olive rockfish with light mottled dorsal patches and silver underside. 2 Sebastes auriculatus brown rockfish with dark spot immediately behind gill cover. 3 Brachyistius frenatus small narrow bronze kelp perch with darker line along back forked tail. 4 Triakis semifasciata California leopard shark silver body bold black saddle markings interspersed with black dots and long shark tail.
+
+### assets/reefFish.webp
+
+Species in natural color pattern, left-facing side views. Last two cells are intertidal shells.
+Row 1: 1 Heterodontus francisci horn shark sandy speckled blunt brow head, two dorsal fin spines. 2 Acanthurus achilles jet black surgeonfish with large orange red teardrop before tail. 3 Acanthurus olivaceus two-tone grey surgeonfish with narrow bright orange shoulder patch. 4 Acanthurus dussumieri warm blue grey surgeonfish, pale gold eye stripe, blue tail with dots.
+Row 2: 1 Acanthurus nigricans dark charcoal tang with white cheek blotch below eye yellow fin margins white tail. 2 Chaetodon multicinctus cream butterflyfish with multiple narrow bronze vertical bars. 3 Chaetodon quadrimaculatus white lower body butterflyfish with black back and two big white spots on visible side, yellow edging. 4 Dascyllus albisella juvenile Hawaiian dascyllus black rounded damselfish white forehead spot and large white spot on flank.
+Row 3: 1 Compsanthias hawaiiensis slender rose pink anthias with elegant forked tail. 2 Plectroglyphidodon fasciolatus olive brown stout damselfish several dusky bands on flank. 3 Centropyge loriculus red flame angelfish with black bands and electric blue fin margins. 4 Centropyge potteri Potter's angelfish orange with intricate fine curved blue lines and blue lower flank.
+Row 4: 1 Scarus psittacus turquoise emerald parrotfish with beak and pink bands at face. 2 Aphareus furca streamlined lavender steel blue jobfish long jaws very deeply forked tail. 3 Mactra quadrangularis triangular cream-brown clam with sharp raised apex and fine growth lines. 4 Batillaria attramentaria narrow tall tapering brown tower snail with many sculpted spiral whorls.
+
+### assets/details.webp（独立提示词）
+
+NEW sprite sheet for a natural-history tide pool field guide. Match the reference's cozy richly shaded 16-bit pixel art, finely stepped pixels, dark brown outline, bright points glinting on shell and anatomical detail. This time it must be exactly TWO columns by TWO rows, FOUR different species, equal quadrants of a square image, transparent background with a clear margin of at least 9% inside each cell. Each subject separate and complete. No text, labels, decoration, grid, shadows or scenery.
+Top left: Scylla serrata, giant green mud crab dorsal view head toward top. Broad strong blue-green shell, distinct sharp saw teeth along front side margins, pair of huge green pincers held OPEN and raised in front of its eyes with ivory points, intricately patterned polygon markings across the walking legs and claws, paddle shaped last pair of legs.
+Top right: Japanese spiny lobster Panulirus japonicus, SIDE view in three quarters, facing left, abdomen bending down and fan tail curling forward, vivid red-orange heavily spined head, dark streaked walking legs, two extremely long curved antennae arcing over the body staying inside quadrant. No big claws.
+Bottom left: Bullacta caurina, a single horizontal smooth thin oval translucent pale yellow-green marine bubble shell with fine growth lines, short low spire, wide opening with a flat pale soft fleshy foot slightly peeking out. No eyestalks, no tentacles.
+Bottom right: Lyncina vitellus, glossy deer cowrie, horizontal dorsal oblique view; elongated, inflated warm cinnamon-brown porcelain shell with MANY irregularly scattered large and small round white polka dot markings and subtly banded beige sides, a creamy thick pale lower lip, bright reflected white glint.
+
+### assets/sandcrab.webp（独立提示词）
+
+Create a SINGLE, completely original hand-pixeled game field guide sprite of one juvenile sand ghost crab Ocypode stimpsoni on transparent background. Match the small detailed pixel-art style and warm lighting of the reference oceanlife atlas, especially its one crab, but this is an individual ghost crab, not an atlas. A single whole crab, viewed from the front and slightly above. Broad squarish pale sandy cream carapace with fine tan sand-like speckles and ridges, two prominent rounded upright black stalk eyes with white glints and NO horns, two pale ivory claws of slightly unequal sizes, eight long angular running legs on the two sides spread open in a natural sidestepping pose. Four jointed walking legs on each side in addition to the two pincer arms. Natural crab anatomy, fine stepped dark warm brown outlines, carefully shaded ivory, light gold and warm sand palette, charming detailed Japanese 16-bit marine biology exploration game inventory icon, strong readable silhouette. Square, transparent, subject centered, 86% image width, all legs fully inside the frame with transparent padding, no external shadow, no text, no background, no panels.
