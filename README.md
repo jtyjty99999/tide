@@ -160,3 +160,11 @@
 直接试玩无需安装任何依赖。重新打包手机版需要 Node.js 和 sharp。执行 `npm install --no-save --package-lock=false sharp`，再运行 `node share.cjs --mobile`。脚本将地图、角色和图标编码成 WebP，并将 HTML、CSS 与脚本一起打包到 `mobile/Play.html` 和 `分享/潮间日记-手机试玩.html`。
 
 生成桌面版分享包需要 Node.js 和 Python 3，运行 `node share.cjs` 即可。脚本会在本地「分享」目录生成 Play.html 和 ZIP，不读取个人存档。
+
+## 电脑端海岸画面
+
+非触控主指针、视口至少 1000 × 560 的电脑会显示更宽的海岸。横屏且支持 WebGL 2 和浮点渲染时，每次切换原画由 `scenery.js` 计算一张宽高各为原图两倍的背景，沿用到原画发生变化。月牙湾输出 3172 × 1984，其余海岸输出 2244 × 2804。分辨率提升来自实时超分辨率处理，原画文件不变。手机、显卡不支持或加载失败时直接显示原画。
+
+`coastLayers.js` 移植自 [Anime4K Upscale CNN x2 S](https://github.com/bloc97/Anime4K/blob/master/glsl/Upscale/Anime4K_Upscale_CNN_x2_S.glsl)，文件头保留 MIT 许可。直接双击 index.html 时，浏览器会限制 WebGL 读取本地图片，因此 `desktop/textures/` 也存了一份可由脚本载入的相同图片。替换海岸原画后请运行 `node pack-textures.cjs` 同步这个目录，打包分享文件时会自动同步。静态网站和单文件版会直接使用自身的图片。
+
+洞口与沙痕的图格顺序和原画提示词见 [ART.md](ART.md)。运行 `node test.cjs` 可校验图格映射和本地背景副本。

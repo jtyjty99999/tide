@@ -260,3 +260,41 @@ A tall portrait 4:5 top-down 16-bit pixel art map for phone. Looking straight DO
 ### assets/coralHall.webp
 
 A single wide landscape 4:3 pixel art aquarium background. Front view through the glass, looking horizontally underwater into a spectacular gigantic tropical coral aquarium. No glass edges or frame, entire scene is underwater. Two dramatic vertical coral walls at the leftmost 20% and rightmost 20% with overhangs of salmon pink table coral, purple staghorns, sunlit yellow soft corals and red fan corals and tiny sponges, growing from stone shelves from bottom all the way to the top. Leave the middle 60% of the picture open clear beautiful gradient cyan-blue water with shafts of light streaming down from above and a few distant dark blue rock silhouettes. Thin white sand floor along bottom 10%. Crisp nostalgic 16-bit premium game pixel art, charmingly handcrafted. No fish, wildlife, characters, text or interface. Full bleed.
+
+## v1.9.4 · 潮滩与礁洞
+
+三张 4 × 4 透明图集用内置 image_gen 绘制，打包时转成 896 × 896 WebP，每格 224 像素。花蛤双孔和蛏子沙缝分别表现贝类水管在湿沙上留下的痕迹。蛏子的沙痕形状参考[华盛顿州鱼类与野生动物部门的辨识说明](https://wdfw.wa.gov/fishing/basics/digging-razor-clams)。游戏中适当放大了痕迹，方便在小屏幕上辨认。它们不能作为野外鉴定物种的依据。
+
+每行四种变体，按从上到下的顺序排列。
+
+| 图集 | 第一行 | 第二行 | 第三行 | 第四行 |
+| --- | --- | --- | --- | --- |
+| sandSigns | 花蛤双孔 | 蛏子沙缝 | 沙蟹洞 | 湿沙铲痕 |
+| mudDens | 红树林泥洞 | 树根下的洞口 | 黑石屿岩缝 | 海底沙坑 |
+| reefDens | 星砂礁珊瑚洞 | 蓝鲸湾深水岩洞 | 巨藻湾藻丛岩缝 | 熔岩角玄武岩洞 |
+
+### assets/sandSigns.webp
+
+A square transparent PNG game sprite atlas of small NATURAL INDENTATIONS in FLAT, warm, golden honey-colored beach sand at low tide. Exactly SIXTEEN independent sprites, four rows of FOUR sprites, on an invisible precisely aligned 4 by 4 grid. Each centered in its own square with ample transparent padding on all four sides. No contact or overlap. These are small ground decals that disappear into existing sand: show almost NO surrounding sand, only soft fading tiny sand grains, delicate broken rims. No bases, no thick outlines, no hills or cones. High bird's-eye view from 65 degrees above, looking DOWN, warm sunlight from top left. Detailed handcrafted 16-bit pixel art with visible sharp rich pixel clusters, for classic cozy beach exploration game. Credible very small natural traces, not cartoon icons. No animals, shells, seaweed, stones, horizon or labels.
+Row 1 across: 4 variations of the paired siphon marks of little burrowing clams at low tide. In EACH sprite TWO clearly separate tiny dark uneven oval pinholes, one slightly larger, very close together in a single shallow irregular wet sand dimple. Thin glint of water inside, tiny grains. Vary orientation. No dots outside the pair.
+Row 2 across: 4 variations on a single narrow dark elongated slit left by a razor clam in wet golden sand. Tiny irregular pinched waist, one is an hourglass shape, one is like a narrow keyhole, one a thin slit, one a short pinched fissure, slightly different angles. Pale wet reflective lip on one side.
+Row 3 across: 4 larger ghost crab burrow entrances on fine golden sand: a single deep shadowed slanting oval opening flush with the sand, with a thin sunlit lip and a sparse asymmetrical broken fan of tiny loose round sand pellets to one side, soft sand grains. Varied in shape and direction. Not raised piles or caves.
+Row 4 across: 4 variations of a small freshly dug patch of moist sand after a clam is dug out by a spade, shallow scoop scrape with damp dark amber sand, faint broken glints of water and small crumbs. NO objects. No text, no numbers, no background, no grid lines. Each row has a different task. Fill the entire canvas evenly with exactly 4 columns and 4 rows.
+
+### assets/mudDens.webp
+
+Square transparent PNG game sprite atlas. EXACTLY 4 columns by 4 rows, 16 individual detailed 16-bit cozy pixel-art nature sprites. A natural history field guide to small openings in wet silt and tidepools for a 3/4 top-down beach exploration game. Arrange on a strict invisible square grid, each isolated sprite centered in the middle 78% of its own square. Ample transparent space around every sprite. View looking DOWN from above, strong natural shadows, warm highlights on left edges of tiny mud crumbs, high quality crisp pixel clusters, no flat icons. No creatures, characters, labels or grid lines, NO thick outlines or tile bases. Each sprite must independently sit flush on top of the ground, no raised hills.
+Row 1: Four distinct small fiddler crab burrows in grey-brown wet mangrove silt, each a single deep tiny angled oval hole with a delicate broken wet lip, scattered beads of excavated mud, tiny reflective water specks, one has a single olive fallen leaf. No trees.
+Row 2: Four different small mangrove crab burrows tucked beneath a thin weathered reddish arching prop root crossing the mud. No chopped off stumps. A fallen leaf or pale little oyster clings to the side here and there.
+Row 3: Four different intertidal rocky crevices: a deep narrow shadowy gap between two or three flat, chipped warm dark-grey tidal rocks, one with ivory barnacles, another with indigo mussels, one with a tuft of green sea lettuce, one with tiny clustered grey oysters.
+Row 4: Four variations on slight irregular indentations in pale blue seabed sand where flatfish hide, subtle glimmering arcs of displaced grains, cool turquoise on the edges and muted peacock blue shadow in the center, low enough to lay flat on the seabed. Do not show any actual fish.
+Absolutely no animals, writing, backgrounds or grids. Keep the burrows dark, irregular, small, legible.
+
+### assets/reefDens.webp
+
+Create one square transparent PNG 16-bit pixel art sprite atlas. EXACTLY 4 columns × 4 rows of separate natural submarine rock crevices, 16 total, each centered inside its own evenly sized invisible square with generous transparent padding on every edge. In each sprite show an irregular dark crevice in the middle opening under a low ledge, viewed at a high 3/4 angle looking DOWN from above. Organic, premium painterly nostalgic pixel clusters. Intended to sit on a detailed seabed in a coastal exploration video game. Each entrance MUST be uniquely shaped. Vary the geology within each row: deeply slanting split, broad low shelf overhang, pair of boulders with narrow triangular fissure, open rubble grotto. Do NOT repeat round archways, domes or house silhouettes. Use natural uneven broken silhouettes, jewel-like bright sunlit edges, convincing hazy deep shadow in the cavity. NO floor tiles, no characters, fish, water surface, bubbles, text, frames, borders or grid.
+Row one: four distinct tropical coral reef limestone overhangs in warm turquoise and peach, some pink branching coral, a little orange or lilac plate coral encrusting the top edges.
+Row two: four different deep sea ledges, sharp navy blue slate with dim blue highlights, tiny purple vase sponges, delicate red sea fans or cobalt hydroids.
+Row three: four distinct crevices on green-blue granite rocks in a California kelp forest, a few deep ochre golden curled strips of kelp draping the crevices, burgundy crusts.
+Row four: four striking dark Hawaiian black-purple basalt volcanic fissures in ridged lava, jagged & striated stone splits, delicate golden finger coral, tiny pink patches of coralline algae. No flames or molten lava.
+Grid begins with the very first square at the top left, no page margins. Four sprites per row. Keep each isolated object within middle 82% of each square.

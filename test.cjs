@@ -1,6 +1,14 @@
 // Run with node test.cjs. No game save or browser required.
 const fs=require('node:fs'),vm=require('node:vm')
 const assert=require('node:assert/strict')
+// File:// uses a same-origin envelope. Make sure the downloaded repository
+// and HTTP game always use the same paintings, even after replacing an asset.
+const art=fs.readFileSync(__dirname+'/graphics.js','utf8')
+for(const [,name,ext] of art.matchAll(/url\(assets\/(\w+)\.(png|webp)\)/g)){
+  const packed=fs.readFileSync(__dirname+'/desktop/textures/'+name+'.js','utf8')
+  const bytes=Buffer.from(packed.split('base64,')[1].split("'")[0],'base64')
+  assert.ok(bytes.equals(fs.readFileSync(__dirname+'/assets/'+name+'.'+ext)),name)
+}
 vm.runInNewContext(fs.readFileSync(__dirname+'/world.js','utf8')+`
 {
   let s=fresh()
@@ -425,6 +433,21 @@ vm.runInNewContext(['world','graphics','wildlife'].map(name=>fs.readFileSync(__d
   assert.ok(calm.p.opened)
   const swimmer=actor(18);updateAnimal(swimmer,50);assert.equal(swimmer.mode,'roam')
   console.log('OK: rock crab escape, proximity, hiding, return after standing still')
+  for(const [bed,site,sheet,row] of [['hole',0,'sandSigns',0],['slit',0,'sandSigns',1],['ghost',0,'sandSigns',2],['crab',2,'mudDens',0],['roots',2,'mudDens',1],['mussel',1,'mudDens',2],['flat',4,'mudDens',3],['grotto',3,'reefDens',0],['grotto',4,'reefDens',1],['crevice',5,'reefDens',2],['basalt',6,'reefDens',3]]){
+    const art=new Set()
+    for(let variant=0;variant<4;variant++){
+      const p={bed,variant}
+      const cell=bedArt(p,site)
+      assert.ok(cell.includes(sheet)&&cell.includes('background-position:'+variant*100/3+'% '+row*100/3+'%'))
+      art.add(cell)
+      if(bed==='hole'||bed==='slit'){
+        assert.ok(bedArt({...p,checked:true},site).includes('dugSand'))
+        assert.ok(bedArt({...p,gone:true},site).includes('dugSand'))
+      }
+    }
+    assert.equal(art.size,4)
+  }
+  console.log('OK: terrain-specific openings, four variants per habitat and dug sand')
   s.site=2
   for(let seed=1;seed<=32;seed++){
     s.seed=seed;s.patches={}
@@ -453,10 +476,12 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/camera.js','utf8')+`
 const nodes={}
 const el=id=>nodes[id]??={style:{},classList:{toggle(){}}}
 const px=43,py=44,s={site:0}
+const matchMedia=()=>({matches:false})
 for(const [w,h] of [[320,568],[667,320],[1280,800]]){
   el('game').clientWidth=w;el('game').clientHeight=h
   view.follow=true;sizeWorld()
-  assert.ok(view.width>w*2&&view.height>h*2)
+  assert.ok(view.width>w&&view.height>h)
+  if(w<1000)assert.ok(view.width>w*2&&view.height>h*2)
   const original=[view.x,view.y]
   view.follow=false
   aimCamera(1e6,-100)
@@ -464,6 +489,14 @@ for(const [w,h] of [[320,568],[667,320],[1280,800]]){
   assert.equal(el('here').style.left,'43%')
   followPlayer()
   assert.deepEqual([view.x,view.y],original)
+}
+s.site=2
+for(const w of [1280,1440,1920,2560]){
+  el('game').clientWidth=w
+  el('game').clientHeight=900
+  sizeWorld()
+  assert.ok(view.width>w&&view.width<w*1.65)
+  assert.ok(Math.abs(view.height/view.width-1.25)<.001)
 }
 console.log('OK: scrolling world, camera bounds and player tracking')
 `,{assert,console})

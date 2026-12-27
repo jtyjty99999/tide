@@ -35,6 +35,7 @@ function recenter(){
   view.follow=true
   followPlayer()
 }
+const desktopCoast=(w,h)=>w>=1000&&h>=560&&!matchMedia('(pointer:coarse)').matches
 function sizeWorld(){
   const v=view
   v.glide=null
@@ -43,6 +44,11 @@ function sizeWorld(){
   const compact=Math.min(v.w,v.h)<560
   v.width=Math.round(Math.max(compact?1460:2840,v.w*2.05))
   v.height=Math.round(Math.max(compact?1830:1980,v.h*2.06))
+  // Display more of the painting on large screens without changing world coordinates.
+  if(desktopCoast(v.w,v.h)){
+    v.width=Math.round(s.site===0?Math.max(2380,v.w*1.62):Math.max(2060,v.w*1.34,v.h*1.05))
+    if(s.site===0)v.height=Math.round(Math.max(1640,v.h*1.64,v.width*.625))
+  }
   // Keep the portrait paintings in proportion even on a landscape display.
   if(s.site!==0)v.height=Math.round(v.width*1.25)
   const scene=el('scene')
@@ -63,6 +69,7 @@ function drawChart(){
     chart.dataset.coast=key
     chart.style.cssText=background(s.site,phase(s.time))
   }
+  refreshScenery()
   const trap=el('trapPin')
   trap.hidden=s.trap?.site!==s.site
   if(!trap.hidden){trap.style.left=s.trap.x+'%';trap.style.top=s.trap.y+'%'}

@@ -77,26 +77,35 @@ const bedNames={
   clean:'观察海绵',conch:'检查海草',flat:'检查沙底',barbel:'寻找翻沙痕',wreck:'查看沉船'
 }
 const terrain=(index,size)=>sprite(index,size,'terrain')
-function bedArt(p){
+function bedArt(p,site=s.site){
   const k=p.bed,v=p.variant
   let art=''
   switch(k){
     case 'whelk':art='<span class="oysterShelf">'+terrain(4+v%4,72)+sprite(10,46,'habitat')+'</span>';break
     case 'rock':art='<span class="stone">'+terrain(v%4,80)+'</span>';break
-    case 'ledge':case 'mussel':art=terrain(4+v%4,83);break
+    case 'ledge':art=terrain(4+v%4,83);break
+    case 'mussel':art=sprite(8+v%4,82,'mudDens ledgeGap');break
     case 'grass':case 'conch':art=terrain(15,72);break
     case 'pencil':case 'log':case 'oyster':
       art=sprite({pencil:1,log:2,oyster:3}[k],80,'forestFinds',2);break
-    case 'roots':
-      art=marshDepth(p.x,p.y,0)>0?sprite(0,80,'forestFinds',2):sprite(0,80,'tidalFinds rootsArt',2)
-      break
+    case 'roots':art=sprite(4+v%4,74,'mudDens rootDen');break
     case 'wreck':case 'tangle':case 'canopy':
       art=sprite({wreck:1,tangle:2,canopy:3}[k],80,'tidalFinds '+k+'Art',2);break
-    case 'crab':case 'ghost':art='<span class="den"></span>';break
-    case 'hole':case 'slit':art='<span class="mound"><b></b><b></b></span>';break
+    case 'crab':art=sprite(v%4,64,'mudDens mudBurrow');break
+    case 'ghost':art=sprite(8+v%4,68,'sandSigns sandBurrow');break
+    case 'hole':case 'slit':{
+      const dug=p.checked||p.gone
+      const row=dug?12:k==='slit'?4:0
+      art=sprite(row+v%4,64,'sandSigns '+(dug?'dugSand':k==='slit'?'razorSlit':'clamHoles'))
+      break
+    }
     case 'shell':art=animal(17,26);break
-    case 'flat':case 'barbel':art='<span class="silt"></span>';break
-    case 'basalt':art=sprite(v%3===0?5:7,72,'habitat');break
+    case 'flat':case 'barbel':art=sprite(12+v%4,70,'mudDens sandHollow');break
+    case 'grotto':case 'crevice':case 'basalt':{
+      const row=k==='basalt'?12:k==='crevice'?8:site===4?4:0
+      art=sprite(row+v%4,84,'reefDens')
+      break
+    }
     case 'bloom':art=sprite([0,2,3,2][v%4],72,'habitat');break
     case 'haven':art=sprite(v%3===0?1:14,72,'habitat');break
     case 'shine':case 'ripple':return ''
@@ -111,7 +120,7 @@ function signArt(p){
   const ground=bedArt(p)
   if(p.id===21)return ground+'<span class="whelkSeat '+(p.opened?'revealed':'')+'">'+rockWhelk()+'</span>'
   if(p.sign==='shine')return animal(p.id,31)+icon('star',19)+icon('star',11)
-  if(['hole','slit','trail'].includes(p.sign)&&!p.opened)return ground+'<i class="jet"></i>'
+  if(['hole','slit','trail'].includes(p.sign)&&!p.opened)return ground+'<i class="jet" style="--period:'+(4.1+(p.variant%23)*.13)+'s"></i>'
   if(p.sign==='mussel')return ground+'<span class="peek">'+animal(p.id,27)+animal(p.id,22)+'</span>'
   return ground+'<span class="peek '+(p.opened?'exposed':'')+'">'+animal(p.id,p.opened?46:22)+'</span>'
 }

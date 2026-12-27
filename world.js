@@ -577,8 +577,9 @@ function coastLayout(s){
           bank=marshSection(y)
           const {left,right}=bank
           const lo=Math.max(cx-18,left),hi=Math.min(cx+18,right)
-          if(hi<lo)continue
-          x=lo+(x-cx+15.5)/31*(hi-lo)
+          if(hi-lo<4)continue
+          // Leave room for the lip of the burrow at the base of the trees.
+          x=lo+2+(x-cx+15.5)/31*(hi-lo-4)
         }
         // Keep the first dig in easy reach, including short landscape phones.
         if(n===0&&!zone&&i===4){x=48+rand()*.8;y=44+rand()*.9}
@@ -611,7 +612,7 @@ function coastLayout(s){
         let score=-Math.max(0,3.9-d)*80-Math.max(0,gap-d)*6-.5*cluster-wrong*1.5
         score-=Math.max(0,5.6-centre)*15
         if(bank){
-          if(bed==='roots')score-=margin*4
+          if(bed==='roots')score-=Math.abs(margin-2.6)*5
           else score-=Math.max(0,3-margin)*3
           // Leave the creek clear of dry burrows even at low tide.
           if(bank.radius&&['roots','crab','pencil'].includes(bed)){

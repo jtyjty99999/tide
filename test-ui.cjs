@@ -48,6 +48,9 @@ async function run(){
     }
     assert.deepEqual(await page.evaluate(()=>[s.bag[0],menu,s.energy,s.gold,s.site,guide.open]),[1,'',96,120,0,false])
     assert.equal(await saved(),firstCatch)
+    assert.equal(await page.locator('#land canvas').count(),0)
+    assert.equal(await page.locator('.n4 .dugSand').count(),1)
+    assert.equal(await page.locator('.n4 .jet').count(),0)
     await open()
     assert.equal(await page.evaluate(()=>guide.open),false)
     await page.evaluate(()=>{command('go:1');s.energy=17;save()})
@@ -236,7 +239,7 @@ async function run(){
       }
       const rock=artwork()
       const marsh=visit(2)
-      if(!document.querySelector('.forestFinds'))throw Error('Missing mangrove clues')
+      if(!document.querySelector('.rootDen')||!document.querySelector('.mudBurrow'))throw Error('Missing mangrove clues')
       if(visit(1)!==rock||!patch(s)[i].gone||document.querySelector('.n'+i+' .rockWhelk'))throw Error('Revived harvested shell')
       if(!drop(s,49,55))throw Error('Drop')
       draw()
@@ -256,6 +259,9 @@ async function run(){
       if(px<44||px>57)throw Error('Walked through tree')
       for(const id of [3,4,5,6,0,1,2,3,4,5,6,0]){
         visit(id)
+        const expected=['.sandBurrow','.ledgeGap','.rootDen','.reefDens','.reefDens','.reefDens','.reefDens'][id]
+        const sample=el('spots').querySelector(expected)
+        if(!sample||getComputedStyle(sample).backgroundImage==='none')throw Error('Missing trace '+id)
         for(const [x,y] of [[0,0],[0,9999],[9999,9999],[9999,0],[725,501]]){
           aimCamera(x,y)
           const r=el('sea').getBoundingClientRect()
@@ -310,6 +316,47 @@ async function run(){
       if(strokes.size>48)throw Error('Unbounded motion cache')
     })
     console.log('OK: unique field portraits, decoded sheets, moving silhouettes and motion cache')
+    const wide=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:2})
+    wide.on('pageerror',err=>errors.push(err.message))
+    await wide.goto(entry)
+    await wide.waitForSelector('#launch',{state:'detached'})
+    await wide.locator('#skipGuide').click()
+    await wide.evaluate(()=>{
+      s.seed=20261226;s.time=420;s.patches={};draw()
+      const crab=actors.find(a=>a.p.bed==='ghost'&&a.kind==='burrow')
+      const lip=crab?.node.querySelector('.sandBurrow')
+      if(!lip)throw Error('Missing occupied sand burrow')
+      flee(crab)
+      for(const state of ['hide','peek']){
+        updateAnimal(crab,crab.duration+1)
+        if(crab.mode!==state||crab.runner.hidden!==(state==='hide'))throw Error('Unexpected crab state '+crab.mode)
+        if(!lip.isConnected||!lip.getClientRects().length||lip!==crab.node.querySelector('.sandBurrow'))throw Error('Burrow disappeared')
+      }
+    })
+    console.log('OK: sand burrow stays in place as its crab retreats and reappears')
+    const supported=await wide.evaluate(()=>{
+      const gl=document.createElement('canvas').getContext('webgl2')
+      return !!(gl&&(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float')))
+    })
+    if(supported){
+      const ready=async n=>wide.waitForFunction(n=>{
+        const c=el('land').querySelector('canvas')
+        return c&&!c.hidden&&c.dataset.coast.startsWith(n+'/')&&c.width===2244&&c.height===2804
+      },n,{timeout:8000})
+      await wide.evaluate(()=>{s.site=2;s.time=420;draw()})
+      await ready('2/0')
+      await wide.evaluate(()=>{advance(s,300);draw()})
+      await ready('2/2')
+      assert.equal(await wide.evaluate(()=>{
+        const c=el('land').firstChild
+        draw();aimCamera(190,420)
+        return c===el('land').firstChild&&!c.hidden&&el('land').childElementCount===1
+      }),true)
+      await wide.setViewportSize({width:720,height:450})
+      await wide.locator('#land canvas').waitFor({state:'hidden'})
+      console.log('OK: desktop 2x scenery, tide change, reuse, and compact fallback')
+    }
+    await wide.close()
     assert.deepEqual(errors,[])
   }finally{await browser.close()}
 }
