@@ -203,6 +203,7 @@ function showHouse(){
   el('cover').hidden=true
   el('house').inert=false
   el('house').hidden=false
+  soundscape.sync()
   el('game').classList.add('indoors')
   paintRoom()
   if(first){

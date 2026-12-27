@@ -41,12 +41,19 @@ function cssAssets(src){
     return 'var(--img-'+name+')'
   })
 }
+const tracks={}
+for(const name of ['beach','rock','grove','reef','deep','kelp','lava','home','market','museum','surf','water','creek']){
+  const match=read('sound/'+name+'.js').match(/^document\.currentScript\.mp3='([A-Za-z0-9+/=]+)'\s*$/)
+  if(!match)throw Error('Invalid soundtrack '+name)
+  tracks[name]=match[1]
+}
 const result = read('index.html')
+  .replace('<!-- portable-sound -->',()=>'<script>const gameSound='+JSON.stringify(tracks)+'</script>')
   .replace('<!-- portable-images -->',()=>embed)
   .replace('<link rel="stylesheet" href="style.css">', () => '<style>'+cssAssets(read('style.css'))+'</style>')
   .replace('<link rel="stylesheet" href="mobile/mobile.css">', () => '<style>'+cssAssets(read('mobile/mobile.css'))+'</style>')
   .replace(/<script src="(\w+\.js)"><\/script>/g, (_, file) => {
-    if(!['world.js','graphics.js','coastLayers.js','scenery.js','motion.js','wildlife.js','camera.js','house.js','supplies.js','specimens.js','expansion.js','game.js'].includes(file))throw Error(file)
+    if(!['world.js','graphics.js','coastLayers.js','scenery.js','motion.js','wildlife.js','camera.js','house.js','supplies.js','specimens.js','expansion.js','soundscape.js','game.js'].includes(file))throw Error(file)
     const code = cssAssets(read(file)).replace(/'assets\/(\w+)\.png'/g, (_, name) => 'gameImages.'+name)
     return '<script>\n'+code+'\n</script>\n'
   })

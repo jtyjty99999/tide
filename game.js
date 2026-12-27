@@ -12,23 +12,10 @@ try{unread=localStorage.getItem(readKey)!==releaseVersion}catch{}
 let auto=false,busy=false,timer,menu='',tab='',selected=0,px=s.position?.x??landing(s.site).x,py=s.position?.y??landing(s.site).y,achieved=medals.map(m=>!!m[2](s))
 const guide=el('guide'),guideTarget=el('guideTarget')
 let guideReturn=null
-let audio
 function sound(type='tap'){
-  if(!s.sound||!window.AudioContext)return
+  const audio=soundscape.wake()
+  if(!audio)return
   try{
-    if(!audio){
-      audio=new AudioContext()
-      const noise=audio.createBuffer(1,audio.sampleRate*5,audio.sampleRate)
-      let last=0
-      const data=noise.getChannelData(0)
-      for(let i=0;i<data.length;i++){
-        last=.94*last+(Math.random()-.5)*.1
-        data[i]=last*(.26+.17*Math.sin(i/data.length*Math.PI*2))
-      }
-      const wave=audio.createBufferSource();wave.buffer=noise;wave.loop=true
-      wave.connect(audio.destination);wave.start()
-    }
-    if(audio.state==='suspended')audio.resume()
     const notes={tap:[480],get:[560,740,988],dig:[150,100],fail:[240,160],sell:[660,880,1100]}
     notes[type].forEach((f,i)=>{
       const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.085
@@ -96,7 +83,7 @@ function draw(){
   const first=s.time<540&&!count(s.found)&&s.site===0&&!auto&&px===landing(0).x&&py===landing(0).y
   drawChart();waterMotion(performance.now())
   renderSpots(first)
-  bindAnimals(spotNodes);hud();save()
+  bindAnimals(spotNodes);hud();soundscape.sync();save()
 }
 // Each patch has a stable order. Keep live runners and CSS animation phases
 // when an unrelated interaction, inventory change or menu refreshes the HUD.
@@ -406,6 +393,7 @@ function openMenu(id,section='',index=0,keepScroll=false){
   if(menu!==id)el('messages').replaceChildren()
   const old=keepScroll?el('paper')?.scrollTop||0:0
   menu=id;tab=section;selected=index
+  soundscape.sync()
   el('cover').hidden=false
   el('house').inert=true
   el('panel').innerHTML=`<header><h2 id="heading">${headings[id]}</h2>${['market','map','bag','tank'].includes(id)?money(s.gold):''}${btn('close',icon('close',17),'mini','关闭')}</header><div id="paper">${pages[id]()}</div>`
@@ -513,6 +501,7 @@ const pages={
   },
   help(){
     return `<div class="guide"><h3>海边的一天</h3>
+      <div class="summary">${action('music','配乐 · '+(s.music?'开':'关'))}${action('ambience','环境音 · '+(s.ambience?'开':'关'))}<small>${s.sound?'点按可单独切换，操作音效不受影响。':'当前已静音，回到海边点喇叭可恢复声音。'}</small></div>
       ${guide.showModal?'<div class="summary">'+action('replayGuide','重温新手引导')+'<small>在练习中体验完整的一天，不影响存档。</small></div>':''}
       <p>点主界面上的版本号查看更新记录。当前版本 ${releaseVersion}。</p>
       <p>拖动画面、滚轮或方向键可查看周围。点击空地走过去，点小地图回到角色。白框表示视野，红点是你，金点是地笼。<br>点击冒泡的双孔挖沙。同一片礁滩里只有少数石头下藏着蟹。留意缝边的细小动静，翻石后赶紧点横跑的蟹。空查用时 2 分钟，不扣体力。走动会惊动附近的鱼虾和沙蟹，站在洞边不动，等它们探头再点。</p><p>点桌珊瑚放下诱饵，点水草拨开叶片，观察藤壶旁的螺尖。图鉴里的「限定」列出 16 种只在特定时段、海域和装备等级下出现的生物。</p>
@@ -538,9 +527,14 @@ function command(key,hit=false){
   if(key==='recenter'){recenter();return}
   if(busy&&key!=='sound')cancelWalk()
   const [cmd,arg]=key.split(':'),i=+arg
+  if(cmd==='music'||cmd==='ambience'){
+    s[cmd]=!s[cmd]
+    soundscape.wake()
+    return refresh()
+  }
   if(cmd==='sound'){
     s.sound=!s.sound
-    if(!s.sound)audio?.suspend();else sound()
+    if(!s.sound)soundscape.pause();else sound()
     save();hud();return
   }
   sound()
@@ -678,8 +672,8 @@ document.addEventListener('keydown',e=>{
 })
 document.addEventListener('visibilitychange',()=>{
   lastFrame=0
-  if(document.hidden){stop();hud();audio?.suspend()}
-  else if(s.sound)audio?.resume()
+  if(document.hidden){stop();hud();soundscape.pause()}
+  else soundscape.resume()
 })
 activateCamera();draw();surf();requestAnimationFrame(tick)
 
@@ -713,6 +707,7 @@ function enterPractice(replay){
   if(replay){
     s=fresh()
     s.sound=guideReturn.state.sound
+    s.music=guideReturn.state.music;s.ambience=guideReturn.state.ambience
     px=landing(0).x;py=landing(0).y
     tracks=[]
     view.site=-1

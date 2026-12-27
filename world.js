@@ -225,7 +225,7 @@ function fresh(){
   const zero=()=>Array(species.length).fill(0)
   return {version:7,air:null,donations:zero(),layout:defaultLayout(),food:meals.map(()=>0),souvenirs:sites.map(()=>false),charms:sites.map(()=>false),worn:null,
     tanks:aquariums.map(a=>a.price?null:[]),seed:Math.floor(Math.random()*4294967296),time:420,energy:100,gold:120,lv:[1,1,1,0,1,0,1],bag:zero(),found:zero(),show:zero(),site:0,tool:1,
-    visits:[0],patches:{},trap:null,night:0,sales:0,caged:0,sound:true}
+    visits:[0],patches:{},trap:null,night:0,sales:0,caged:0,sound:true,music:true,ambience:true}
 }
 function restore(data){
   const state=fresh()

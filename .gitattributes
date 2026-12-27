@@ -1,1 +1,2 @@
 desktop/textures/*.js -diff linguist-generated=true
+sound/*.js -diff linguist-generated=true
