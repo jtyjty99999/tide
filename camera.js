@@ -43,44 +43,25 @@ function sizeWorld(){
   const compact=Math.min(v.w,v.h)<560
   v.width=Math.round(Math.max(compact?1460:2840,v.w*2.05))
   v.height=Math.round(Math.max(compact?1830:1980,v.h*2.06))
+  // Keep the portrait paintings in proportion even on a landscape display.
+  if(s.site!==0)v.height=Math.round(v.width*1.25)
   const scene=el('scene')
   scene.style.width=v.width+'px';scene.style.height=v.height+'px'
   if(v.follow)followPlayer()
   else aimCamera(oldX*v.width-v.w/2,oldY*v.height-v.h/2)
 }
 function drawChart(){
-  const v=view,canvas=el('coastChart'),ctx=canvas.getContext('2d')
+  const v=view
   if(v.site!==s.site){
     v.follow=true;v.glide=null;v.site=s.site
+    sizeWorld()
     el('player').style.left=px+'%';el('player').style.top=py+'%'
   }
-  const portrait=portraitShore()
-  const key=landscapeSeed(s)+'-'+phase(s.time)+'-'+portrait
-  if(canvas.dataset.coast!==key){
-    canvas.dataset.coast=key
-    ctx.fillStyle=['#efc286','#d5bc90','#ba9567','#31acb5','#276492','#168a74','#4e8dd9'][s.site]
-    ctx.fillRect(0,0,144,110)
-    if(s.site<3){
-      for(let x=0;x<144;x+=2){
-        const y=110*waterline(s.site,phase(s.time),x/144,portrait)
-        ctx.fillStyle='#c1efe0';ctx.fillRect(x,0,2,Math.max(0,y+3))
-        ctx.fillStyle='#32a7b6';ctx.fillRect(x,0,2,Math.max(0,y))
-      }
-    }
-    if(s.site===6){
-      ctx.fillStyle='#243c57'
-      for(const {x,y,r} of lavaRidges(patch(s),landscapeSeed(s))){
-        ctx.beginPath();ctx.ellipse(x*1.44,y*1.1,r*1.35,r*.85,0,0,Math.PI*2);ctx.fill()
-      }
-    }
-    for(const p of patch(s)){
-      if(['ripple','shine','slit','hole','barbel','flat'].includes(p.bed))continue
-      const x=p.x*1.44,y=p.y*1.1
-      ctx.fillStyle=['#ae894a','#556174','#446f3d','#146576','#0e435f','#475734','#252947'][s.site]
-      ctx.beginPath();ctx.ellipse(x,y,s.site?5:2,s.site?3.6:1.5,0,0,Math.PI*2);ctx.fill()
-      ctx.fillStyle=['#fff0bd','#98918b','#84ae51','#ffad84','#6093b0','#aec863','#e9b44c'][s.site]
-      ctx.fillRect(x-2,y-2,3,2)
-    }
+  const chart=el('coastChart')
+  const key=[s.site,phase(s.time),portraitShore()].join('/')
+  if(chart.dataset.coast!==key){
+    chart.dataset.coast=key
+    chart.style.cssText=background(s.site,phase(s.time))
   }
   const trap=el('trapPin')
   trap.hidden=s.trap?.site!==s.site
@@ -92,7 +73,7 @@ function activateCamera(){
   sizeWorld()
   const scene=el('scene')
   window.addEventListener('resize',()=>{
-    actorMetrics=null;sizeWorld();paintTideland();drawChart();waterMotion(performance.now())
+    actorMetrics=null;sizeWorld();drawChart();waterMotion(performance.now())
   })
   let moved=false
   document.addEventListener('pointerdown',e=>{

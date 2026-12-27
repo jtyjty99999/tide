@@ -321,9 +321,7 @@ article a{display:block;margin-top:8px;color:#176a73;font-size:13px}
 
 /* Terrain and loose stones share a silhouette, regardless of occupancy. */
 #scene{--unit:clamp(45px,12vmin,136px)}
-#seabed{position:absolute;inset:0;pointer-events:none;isolation:isolate}
 .terrain{background-image:url(assets/terrain.png)}
-.night #seabed{filter:brightness(.8) saturate(.9)}
 .spot:not(.cage){width:clamp(60px,10vmin,110px);height:clamp(57px,9vmin,101px)}
 .spot .substrate{position:absolute;display:flex;align-items:center;justify-content:center;transform:rotate(var(--tilt)) scaleX(var(--flip));filter:brightness(var(--light))}
 .substrate .sprite:not(.animal){width:calc(var(--unit)*var(--width)*.8)!important;height:calc(var(--unit)*var(--width)*.8)!important}
@@ -396,16 +394,16 @@ article a{display:block;margin-top:8px;color:#176a73;font-size:13px}
 }
 
 .footTarget{position:absolute;width:35px;height:15px;border:2px solid #fff6ca;translate:-50% -50%;border-radius:50%;animation:disturb .65s both;box-shadow:0 1px #29293b77;pointer-events:none}
-#land[data-site="3"]{background-size:302% 290%!important;background-position:12.6% 88%!important}
-#land[data-site="4"]{background-size:295% 276%!important;background-position:88% 89%!important}
 .under #land::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,transparent 38%,#00497e61 90%)}
 #chart.free b{white-space:nowrap}
 
 #fins,#wake{display:none}
-#scene #land:is([data-site="1"],[data-site="2"]){background-image:none!important}
-#land[data-site="2"]{z-index:-2}
-#land[data-site="2"]~#sea{z-index:-1}
-#land canvas,#tideland{display:block;width:100%;height:100%;image-rendering:pixelated}
+.sprite.tidalFinds{background-image:url(assets/tidalFinds.webp);background-size:200% 214%}
+.sprite.canopyArt{background-size:200% 200%;background-position-y:92%!important}
+.sprite.forestFinds{background-image:url(assets/forestFinds.webp);background-size:200% 200%}
+#land[data-site="2"]~#spots .substrate{scale:.88}
+#scene:is(.phase1,.phase2) #land[data-site="2"]~#spots .substrate{opacity:.66;filter:saturate(.68) hue-rotate(28deg)}
+#scene:is(.phase1,.phase2) #land[data-site="2"]~#spots .rootsArt{opacity:.58}
 .under #body.finned{background:none}
 .under .finned #fins{display:block;width:100%;height:100%;image-rendering:pixelated}
 #player.wading:before{opacity:0}
@@ -576,11 +574,9 @@ article a{display:block;margin-top:8px;color:#176a73;font-size:13px}
 
 /* Pacific expedition and harbour supplies */
 .sprite.oceanlife{background-image:url(assets/oceanlife.png)}
-#scene #land:is([data-site="5"],[data-site="6"]){background-image:url(assets/pacific.png)!important}
 .habitat5,.habitat6{background-image:url(assets/pacific.png);background-size:202% 202%;background-position:0% 100%}
 .habitat6{background-position:100% 100%}
-#land[data-site="5"]~#spots :is(.canopy,.tangle) .habitat{scale:1.38;rotate:12deg}
-#land[data-site="6"]~#spots .substrate{scale:1.22}
+.under .spot .substrate{scale:.92}
 .provision{clip-path:inset(4% 2% 2%);background-image:url(assets/provisions.png);background-size:500% 500%;image-rendering:pixelated}
 .face{position:relative}
 .face .provision{position:absolute;right:-5px;bottom:-6px;background-color:#fff1bf;border:2px solid #613820;border-radius:50%}
@@ -698,7 +694,7 @@ article>.seal,article>.action,article>.pending{display:flex;margin:8px auto}
 .hallTitle span{font-size:13px}
 .panorama{overflow:auto;border:4px solid #593623;border-radius:13px;background:#0e3d55}
 .gallery{height:clamp(285px,49dvh,525px);min-width:540px}
-.gallery.habitat3{height:clamp(435px,65dvh,640px)}
+.gallery.habitat3{background:url(assets/coralHall.webp) center/100% 100%;height:clamp(435px,65dvh,640px)}
 .gallery .aquatic{max-width:86px}
 .gallery .swimmer .animal{animation:none}
 .gallery :is(.swimmer,.prawn){animation-name:cruise}
@@ -707,8 +703,6 @@ article>.seal,article>.action,article>.pending{display:flex;margin:8px auto}
 .gallery .aquatic.featured{z-index:3;animation-play-state:paused;filter:drop-shadow(0 0 6px #ffdd4b) drop-shadow(0 0 2px white)}
 .gallery .aquatic:hover{animation-play-state:paused}
 .gallery .onBed:before{content:"";position:absolute;left:13%;right:13%;bottom:3%;height:16%;border-radius:50%;background:radial-gradient(ellipse,#1b142a65,transparent 70%);pointer-events:none}
-.plants>span{position:absolute;translate:-50% -50%;width:22%}
-.plants .sprite{background-image:url(assets/habitats.png);width:100%!important;height:auto!important;aspect-ratio:1;filter:url(#terrain-alpha) drop-shadow(0 3px 4px #12285366)}
 .gallery .invite{position:absolute;top:45%;left:50%;translate:-50% -50%;background:#0f3947cf;padding:10px 18px;border:2px solid #b5fff3;border-radius:20px;color:white}
 .gallery .aeration{pointer-events:none}
 #placard{margin:8px 0;font-size:14px}

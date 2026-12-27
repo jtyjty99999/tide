@@ -56,8 +56,7 @@ noscript{position:fixed;z-index:50;background:#fff4cf;border-radius:12px;padding
     --shadow:0 3px #502f21,0 5px #60330b33
   }
   #hud{inset:var(--st) var(--sr) var(--sb) var(--sl);width:auto;height:auto}
-  #land[data-site]{background-image:url(assets/seas.png)!important}
-  #land[data-site="0"]{background-image:url(assets/shore.png)!important;background-size:100% 121%!important}
+  #land[data-site="0"],#coastChart[data-coast^="0/"]{background-image:url(assets/shore.png)!important;background-size:100% 121%!important}
   #spots{overflow:visible}
   #player{width:clamp(72px,min(24vw,12dvh),130px)}
   .panel{border-width:2px;border-radius:10px}

@@ -91,10 +91,10 @@ function draw(){
   checkWater()
   const scene=el('scene')
   scene.className=(dark(s.time)?'night ':'')+(s.site>=3?'under ':'')+'phase'+phase(s.time)
-  el('land').style.cssText=background(s.site)
+  el('land').style.cssText=background(s.site,phase(s.time))
   el('land').dataset.site=s.site
   const first=s.time<540&&!count(s.found)&&s.site===0&&!auto&&px===landing(0).x&&py===landing(0).y
-  paintTideland();drawChart();waterMotion(performance.now())
+  drawChart();waterMotion(performance.now())
   renderSpots(first)
   bindAnimals(spotNodes);hud();save()
 }
@@ -185,6 +185,10 @@ function cancelWalk(){
 function walk(x,y,then,faceX=x){
   if(busy)cancelWalk()
   el('spots').querySelector('.intro')?.classList.remove('intro')
+  if(s.site===2){
+    y=bound(y,7,91)
+    x=marshX(x,y)
+  }
   if(tooDeep(x,y)){
     if(!then)notify('水太深了，别再往里走啦！等退潮再来')
     y=safeY(x)
@@ -206,6 +210,7 @@ function walk(x,y,then,faceX=x){
     const pos=path(f)
     px=pos.x*100/w;py=pos.y*100/h
     py=Math.max(py,safeY(px))
+    if(s.site===2)px=marshX(px,py)
     player.style.left=px+'%';player.style.top=py+'%'
     if(view.follow)followPlayer()
     else{el('here').style.left=px+'%';el('here').style.top=py+'%'}
@@ -258,6 +263,10 @@ function examine(marker,done){
   const spacing=Math.min(size*.41,scene.clientWidth*.115)
   function approachCost(side){
     const tx=marker.offsetLeft-side*spacing
+    if(s.site===2){
+      const x=tx*100/scene.clientWidth
+      if(marshX(x,marker.offsetTop*100/scene.clientHeight)!==x)return Infinity
+    }
     if(tx<scene.clientWidth*.065||tx>scene.clientWidth*.97)return Infinity
     let score=Math.abs(tx-px*scene.clientWidth/100)
     for(const node of el('spots').querySelectorAll('.rock,.ledge,.log,.roots,.grotto,.table')){
@@ -420,7 +429,7 @@ function inventory(mode){
 const pages={
   museum:museumView,
   map(){
-    return `<p>选择海域后乘车或乘船前往，票价含返程。市场和小屋可随时免费打开。</p>${action("museum","参观海洋博物馆")}<p>潜水时，等待也耗氧。氧气用完会自动回月牙湾。</p>`+sites.map(a=>{
+    return `<p>选择海域后乘车或乘船前往，票价含返程。市场和小屋可随时免费打开。</p>${action("museum","参观海洋博物馆")}<p>潜水时，等待也耗氧。回小屋可免费补满氧气，耗尽后会自动回月牙湾。</p>`+sites.map(a=>{
       const here=s.site===a.id,locked=s.lv[5]<a.dive
       return `<div class="row place"><div class="thumb" style="${background(a.id)}"></div><div><b>${a.name} · ${a.type}</b> <small>已记录 ${a.ids.filter(i=>species[i].latin&&s.found[i]).length} / ${a.ids.filter(i=>species[i].latin).length} 种</small><small>${a.region}　${a.boat} ${a.fare? a.fare+' 金币':'免费'}</small><small>${a.hint}</small>${a.dive?'<small>生物售价 +'+diveBonus[a.id]+'%'+(locked?'':' · 满瓶 '+airSupply(s,a.id)+' 分钟')+'</small>':''}</div>
         ${locked?action('gear:5','需潜具 '+rank[a.dive],false,'gold'):action('go:'+a.id,here?'所在地':s.gold<a.fare?'金币不足':a.dive?'潜水':'出发',here||s.gold<a.fare)}</div>`
@@ -477,7 +486,7 @@ const pages={
     <div class="fieldSigns"><small>出没　${places.map(v=>v.name).join('、')}</small>
     <small>线索　${a.habit} · ${clues[a.sign]}</small><small>工具　${tools[a.tool].name} ${rank[a.need]} 级${site.dive?' · 潜具 '+rank[site.dive]:''}</small></div>
     ${limited?'<div class="window">'+windowLabel(selected)+'<br>'+tip+
-      (eligible&&s.site===site.id&&!current?action('wait:'+wait,s.air!=null&&wait>=s.air?'等候将返岸':'等到出没'):'')+'</div>':''}
+      (eligible&&s.site===site.id&&!current?action('wait:'+wait,el('house').hidden&&s.air!=null&&wait>=s.air?'等候将返岸':'等到出没'):'')+'</div>':''}
     <small>基础成功率　${chance(s,a)}%　${money(sellPrice(s,a))}</small>
     <small>${seen?'累计收获 '+seen+' 件 · 背包 '+s.bag[selected]+' 件':'尚未收获'} ${a.hurt?' · 当心受伤':''}</small>${a.url?'<a href="'+a.url+'" target="_blank" rel="noopener noreferrer">查阅物种资料 ↗</a>':''}</article></div>`
   },
@@ -608,7 +617,8 @@ function command(key,hit=false){
       checkWater()
       notify('新的一天，体力已恢复');return closeMenu()
     case 'wait':
-      advance(s,i)
+      if(el('house').hidden)advance(s,i)
+      else advanceClock(s,i)
       if(s.air===0){checkWater();return closeMenu()}
       if(menu==='trap'){save();return openMenu('trap')}
       notify(clock(s.time)+' · '+stages[phase(s.time)]+'，'+(dark(s.time)?'夜行生物更活跃':'天光明亮'))
@@ -616,7 +626,7 @@ function command(key,hit=false){
     case 'drop':{
       const x=px+(px>50?-1:1)*60/view.width*100
       if(tooDeep(x,py))return notify('水太深了，请回到浅水处下笼')
-      if(drop(s,x,py)){notify('地笼已投放 · '+clock(s.trap.ready)+' 可收笼');return closeMenu()}
+      if(drop(s,s.site===2?marshX(x,py):x,py)){notify('地笼已投放 · '+clock(s.trap.ready)+' 可收笼');return closeMenu()}
       return
     }
     case 'haul':{
@@ -799,7 +809,6 @@ async function enterCoast(){
     const url=getComputedStyle(node).backgroundImage.match(/^url\(["']?(.*?)["']?\)$/)?.[1]
     if(url)urls.add(url)
   }
-  if(reefSheet)urls.add(reefSheet.src)
   let ready=0
   const loading=Array.from(urls,src=>new Promise(resolve=>{
     const img=new Image()

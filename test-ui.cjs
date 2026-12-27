@@ -175,6 +175,19 @@ async function run(){
     assert.equal(await page.evaluate(()=>s.air),180)
     await tap('market');await tap('buy:5');await tap('close')
     assert.equal(await page.evaluate(()=>s.air),240)
+    await page.evaluate(()=>{s.air=1;s.energy=2})
+    await tap('home')
+    assert.deepEqual(await page.evaluate(()=>[s.site,s.air,s.energy]),[3,240,2])
+    await tap('leave')
+    assert.deepEqual(await page.evaluate(()=>[s.site,s.air]),[3,240])
+    await page.evaluate(()=>{s.site=4;s.air=1;draw()})
+    await tap('home')
+    assert.equal(await page.evaluate(()=>s.air),195)
+    await tap('bed');await tap('sleep')
+    assert.deepEqual(await page.evaluate(()=>[menu,s.site,s.air,s.energy,clock(s.time)]),['home',4,195,100,'07:00'])
+    await tap('leave')
+    assert.deepEqual(await page.evaluate(()=>[s.site,s.air]),[4,195])
+    console.log('OK: home refills air on entry and overnight, preserving shallow and deep dive locations')
     await page.evaluate(()=>{s.air=1;save()})
     await open()
     assert.equal(await page.evaluate(()=>s.air),1)
@@ -206,18 +219,24 @@ async function run(){
     await whelk.tap()
     await page.waitForFunction(i=>patch(s)[i].gone,shell)
     assert.equal(await whelk.locator('.rockWhelk').count(),0)
-    await page.evaluate(i=>{
+    await page.evaluate(async i=>{
+      const urls=new Set()
+      const artwork=()=>{
+        const image=getComputedStyle(el('land')).backgroundImage
+        if(!image.startsWith('url(')||image!==getComputedStyle(el('coastChart')).backgroundImage)throw Error('Missing or stale coast painting')
+        urls.add(image.slice(4,-1).replaceAll('"',''))
+        return image
+      }
       const visit=n=>{
         s.site=n;s.air=airSupply(s,n)
         px=landing(n).x;py=landing(n).y
         draw()
-        if(coastCache.size>4||Array.from(coastCache.values()).reduce((sum,cv)=>sum+coastPixels(cv),0)>5*1024*1024)throw Error('Terrain limit')
-        if(el('tideland')!==coastCache.get(n))throw Error('Terrain swap')
-        return el('tideland')
+        if(n&&Math.abs(view.height/view.width-1.25)>.002)throw Error('Stretched scenery')
+        return artwork()
       }
-      const rock=el('tideland')
+      const rock=artwork()
       const marsh=visit(2)
-      if(!marsh.mud?.isConnected)throw Error('Mud missing')
+      if(!document.querySelector('.forestFinds'))throw Error('Missing mangrove clues')
       if(visit(1)!==rock||!patch(s)[i].gone||document.querySelector('.n'+i+' .rockWhelk'))throw Error('Revived harvested shell')
       if(!drop(s,49,55))throw Error('Drop')
       draw()
@@ -226,9 +245,15 @@ async function run(){
       if(document.querySelector('.spot.cage'))throw Error('Stale trap')
       const before=patch(s)
       advance(s,180);draw()
-      if(el('tideland')!==marsh||patch(s)===before)throw Error('Tide invalidation')
+      const flood=artwork()
+      if(flood===marsh||patch(s)===before)throw Error('Tide invalidation')
+      const shape=patch(s).map(p=>p.x).join()
       advance(s,1440);draw()
-      if(el('tideland')===marsh||marsh.width!==0)throw Error('Day invalidation')
+      if(artwork()!==flood||patch(s).map(p=>p.x).join()===shape)throw Error('Day invalidation')
+      advance(s,360);draw()
+      if(artwork()!==marsh)throw Error('Low tide')
+      walk(10,41)
+      if(px<44||px>57)throw Error('Walked through tree')
       for(const id of [3,4,5,6,0,1,2,3,4,5,6,0]){
         visit(id)
         for(const [x,y] of [[0,0],[0,9999],[9999,9999],[9999,0],[725,501]]){
@@ -237,8 +262,15 @@ async function run(){
           if(r.left>1||r.top>1||r.right<view.w-1||r.bottom<view.h-1)throw Error('Sea gap')
         }
       }
+      if(urls.size!==8)throw Error('Missing coast state '+urls.size)
+      await Promise.all([...urls].map(async src=>{
+        const img=new Image()
+        img.src=src
+        await img.decode()
+        if(!img.naturalWidth)throw Error('Blank coast image')
+      }))
     },shell)
-    console.log('OK: two-tap whelk, trap, terrain reuse, tide/day invalidation, cache bounds and panning')
+    console.log('OK: two-tap whelk, trap, all coast paintings, forest paths, tide/day invalidation and panning')
     await page.emulateMedia({reducedMotion:'no-preference'})
     await page.evaluate(async()=>{
       // Decode the exact styles used by the inventory and catch popup.

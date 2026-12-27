@@ -7,11 +7,11 @@ const read = name => fs.readFileSync(path.join(__dirname, name), 'utf8')
 const version = require('./release.cjs')()
 const out = path.join(__dirname, '分享')
 fs.mkdirSync(out, { recursive: true })
-const files = ['beach', 'coasts', 'hero', 'angles', 'diver', 'items', 'species', 'habitats', 'coastal', 'tropics', 'terrain','cottage','aquariums','pacific','oceanlife','provisions']
+const files = ['beach', 'hero', 'angles', 'diver', 'items', 'species', 'habitats', 'coastal', 'tropics', 'terrain','cottage','aquariums','pacific','oceanlife','provisions']
 const phone = process.argv.includes('--mobile')
 const source = Object.fromEntries(files.map(name => [name, 'assets/'+name+'.png']))
-for(const sheet of ['crabs','prawns','shells','cowries','inshore','lagoon','offshore','reefFish','details','sandcrab'])source[sheet]='assets/'+sheet+'.webp'
-Object.assign(source,{shore:'mobile/assets/shore.png',seas:'mobile/assets/seas.png'})
+for(const sheet of ['crabs','prawns','shells','cowries','inshore','lagoon','offshore','reefFish','details','sandcrab','rockShore','mangrove','mangroveFlood','forestFinds','tidalFinds','starReef','whaleBay','kelpForest','lavaCape','coralHall'])source[sheet]='assets/'+sheet+'.webp'
+Object.assign(source,{shore:'mobile/assets/shore.png'})
 async function build(){
 const images = {}
 const codec=phone?require('sharp'):null

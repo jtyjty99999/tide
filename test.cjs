@@ -315,6 +315,18 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/world.js','utf8')+`
   assert.ok(buy(journey,5))
   assert.equal(journey.air,245)
   assert.equal(airSupply(journey,3),300)
+  for(const site of [0,2,3,4,5,6]){
+    const home=restore({...journey,site,air:1,energy:3})
+    const before=home.time
+    patch(home)
+    assert.ok(restAtHome(home))
+    assert.equal(home.site,site)
+    assert.equal(home.air,airSupply(home))
+    assert.equal(home.energy,100)
+    assert.equal(home.time,before-before%1440+1860)
+    assert.deepEqual(home.patches,{})
+    assert.equal(restore(home).air,home.air)
+  }
   advance(journey,260)
   assert.equal(restore(journey).air,0)
   assert.equal(haul(journey).length,0)
@@ -413,23 +425,34 @@ vm.runInNewContext(['world','graphics','wildlife'].map(name=>fs.readFileSync(__d
   assert.ok(calm.p.opened)
   const swimmer=actor(18);updateAnimal(swimmer,50);assert.equal(swimmer.mode,'roam')
   console.log('OK: rock crab escape, proximity, hiding, return after standing still')
-  s.site=6;s.seed=333
-  const rows=patch(s),seed=landscapeSeed(s),ridges=lavaRidges(rows,seed)
-  for(const p of rows.filter(p=>p.bed!=='shine')){
-    assert.ok(ridges.some(r=>r.x===p.x&&r.y===p.y))
-    assert.ok(ridges.some(r=>Math.hypot(r.x-p.x,r.y-p.y)<4&&r.x!==p.x))
+  s.site=2
+  for(let seed=1;seed<=32;seed++){
+    s.seed=seed;s.patches={}
+    const rows=patch(s)
+    for(const {x,y} of rows)assert.equal(marshX(x,y),x)
+    assert.ok(rows.some(p=>p.band>0)&&rows.some(p=>!p.band))
+    const legacy=JSON.parse(JSON.stringify(s))
+    legacy.version=6
+    legacy.position={x:10,y:40}
+    legacy.patches[2][0].gone=true
+    const moved=restore(legacy)
+    assert.ok(moved.position.x>40&&patch(moved)[0].gone)
+    assert.deepEqual(patch(moved).map(p=>p.x),rows.map(p=>p.x))
   }
-  const cleared=rows.map(p=>({...p,id:null,checked:true,gone:true}))
-  assert.deepEqual(lavaRidges(cleared,seed),ridges)
-  assert.notDeepEqual(lavaRidges(rows,seed+1),ridges)
-  console.log('OK: volcanic ridges anchor to beds, independent of residents and harvesting')
+  assert.ok(marshDepth(49,55,0)<0&&marshDepth(49,55,2)>0)
+  assert.ok(marshDepth(74,64,0)>0&&marshDepth(13,44,2)<0)
+  s.site=6;s.seed=333
+  const volcanic=coastLayout(s)
+  assert.deepEqual(coastLayout(s),volcanic)
+  assert.notDeepEqual(coastLayout({...s,seed:334}),volcanic)
+  console.log('OK: mangrove access, creek depth, migration and daily volcanic beds')
 `,{assert,console,matchMedia:()=>({matches:false}),document:{getElementById:()=>({clientWidth:400,clientHeight:600,offsetWidth:80})}})
 
 // Pan and resize a fake viewport without moving the player in world space.
 vm.runInNewContext(fs.readFileSync(__dirname+'/camera.js','utf8')+`
 const nodes={}
 const el=id=>nodes[id]??={style:{},classList:{toggle(){}}}
-const px=43,py=44
+const px=43,py=44,s={site:0}
 for(const [w,h] of [[320,568],[667,320],[1280,800]]){
   el('game').clientWidth=w;el('game').clientHeight=h
   view.follow=true;sizeWorld()
@@ -459,7 +482,7 @@ for(const dx of [0,-180,180]){
 const kick=kickPose(Math.PI/2,1),reverse=kickPose(3*Math.PI/2,1)
 assert.ok(kick[0].ankle[1]<reverse[0].ankle[1]&&kick[1].ankle[1]>reverse[1].ankle[1])
 assert.notEqual(kick[0].flex,reverse[0].flex)
-for(const site of [0,1,2]){
+for(const site of [0,1]){
   const edge=waterline(site,0,.43,true)
   assert.ok(waterline(site,2,.43,true)>edge)
   assert.equal(immersion(edge,edge+.01),0)

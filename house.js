@@ -195,8 +195,10 @@ function paintRoom(){
   bindAquarium(roomLayer)
 }
 function showHouse(){
-  checkWater()
   const first=el('house').hidden
+  checkWater()
+  const refill=first&&s.air!=null&&s.air<airSupply(s)
+  if(refill)s.air=airSupply(s)
   stop();menu='home'
   el('cover').hidden=true
   el('house').inert=false
@@ -206,7 +208,8 @@ function showHouse(){
   if(first){
     el('messages').replaceChildren()
     centerRoom(roomState.x)
-    if(el('interior').scrollWidth>el('interior').clientWidth+10)notify('左右滑动看房间，点水族箱近看')
+    if(refill)notify('已补满氧气 · '+s.air+' 分钟')
+    else if(el('interior').scrollWidth>el('interior').clientWidth+10)notify('左右滑动看房间，点水族箱近看')
   }
   save()
 }

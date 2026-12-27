@@ -216,12 +216,14 @@ function roomPosition(key,x,y){
 }
 function restAtHome(s){
   if(!s.layout.bed)return false
-  advance(s,1440-s.time%1440+420);s.energy=100
+  advanceClock(s,1440-s.time%1440+420)
+  s.air=airSupply(s)
+  s.energy=100
   return true
 }
 function fresh(){
   const zero=()=>Array(species.length).fill(0)
-  return {version:6,air:null,donations:zero(),layout:defaultLayout(),food:meals.map(()=>0),souvenirs:sites.map(()=>false),charms:sites.map(()=>false),worn:null,
+  return {version:7,air:null,donations:zero(),layout:defaultLayout(),food:meals.map(()=>0),souvenirs:sites.map(()=>false),charms:sites.map(()=>false),worn:null,
     tanks:aquariums.map(a=>a.price?null:[]),seed:Math.floor(Math.random()*4294967296),time:420,energy:100,gold:120,lv:[1,1,1,0,1,0,1],bag:zero(),found:zero(),show:zero(),site:0,tool:1,
     visits:[0],patches:{},trap:null,night:0,sales:0,caged:0,sound:true}
 }
@@ -252,6 +254,18 @@ function restore(data){
   if(!(data.version>=3)){
     saved.patches={}
     if(saved.trap)Object.assign(saved.trap,{x:44,y:51})
+  }
+  if(!(data.version>=7)){
+    // Keep every catch and searched bed, but move old locations off the new trees.
+    if(saved.patches[2]){
+      const freshRows=coastLayout({...saved,site:2})
+      saved.patches={...saved.patches,2:saved.patches[2].map((p,i)=>{
+        const {x,y,band}=freshRows[i]||p
+        return {...p,x,y,band}
+      })}
+    }
+    if(saved.site===2&&saved.position)saved.position={...saved.position,x:marshX(saved.position.x,saved.position.y)}
+    if(saved.trap?.site===2)saved.trap={...saved.trap,x:marshX(saved.trap.x,saved.trap.y)}
   }
   return saved
 }
@@ -498,7 +512,36 @@ expeditions.forEach((records,site)=>{
 const marineLife=species.filter(a=>a.latin)
 const originSite=species.map(a=>sites.find(site=>site.ids.includes(a.id)).id)
 
-const landing=site=>site===0?{x:43,y:44}:{x:49,y:55}
+const landing=site=>site===0?{x:43,y:44}:site===2?{x:51,y:44}:{x:49,y:55}
+// Navigation data sampled from the painting. Each row describes the open
+// mud between tree stands: y, left and right bank, creek centre, half-width.
+const marshBanks=[
+  [5,19,26,22,0],[12,11,29,21,0],[16,12,46,43,3],[20,10,40,36,4],
+  [23,15,49,40,5],[26,31,49,46,3],[30,34,47,45,3],[34,43,57,53,5],
+  [38,47,59,58,3],[42,46,55,52,0],[46,41,56,51,0],[49,36,53,49,0],
+  [53,37,60,60,0],[55,40,90,84,3],[58,42,90,86,4],[61,38,84,79,4],
+  [64,41,80,74,4],[66,17,80,74,4],[69,9,84,76,4],[73,17,83,68,5],
+  [77,21,81,61,3],[81,23,94,56,5],[85,44,94,56,6],[89,67,91,69,4],[95,68,89,73,4]
+]
+function marshSection(y){
+  let i=1
+  while(i<marshBanks.length-1&&y>marshBanks[i][0])i++
+  const a=marshBanks[i-1],b=marshBanks[i]
+  const t=Math.max(0,Math.min(1,(y-a[0])/(b[0]-a[0])))
+  const at=k=>a[k]+(b[k]-a[k])*t
+  return {left:at(1),right:at(2),creek:at(3),radius:at(4)}
+}
+function marshX(x,y){
+  const {left,right}=marshSection(y)
+  return Math.min(right,Math.max(left,x))
+}
+function marshDepth(x,y,level){
+  const {left,right,creek,radius}=marshSection(y)
+  if(x<left||x>right)return -.1
+  const channel=Math.max(0,radius-Math.abs(x-creek))
+  const flood=level===2?.094:level===1?.042:0
+  return flood||channel?flood+channel*.018:-.02
+}
 const dailyLayouts=new Map()
 // Five banks share one continuous world. The middle bank straddles the
 // landing, two follow the shore, the others extend offshore and inland.
@@ -508,7 +551,8 @@ function coastLayout(s){
   if(cached?.seed===seed)return cached.rows.map(p=>({...p}))
   const rand=randomStream(seed),rows=[]
   const [water,land]=shores[n]
-  const banks=[n===0?[43,46]:[49,53],[20,73],[78,29],[24,26],[76,75]]
+  const start=landing(n)
+  const banks=n===2?[[49,55],[30,73],[48,36],[26,19],[72,70]]:[n===0?[43,46]:[49,53],[20,73],[78,29],[24,26],[76,75]]
   for(const [zone,[cx,cy]] of banks.entries()){
     let channel=water?water.split(' '):[],back=land.split(' ')
     if(!under&&zone===3){
@@ -527,6 +571,15 @@ function coastLayout(s){
       let best=-Infinity,point
       for(let k=0;k<60;k++){
         let x=cx+(rand()-.5)*31,y=cy+(rand()-.5)*30
+        let bank
+        if(n===2){
+          if(y<12||y>85)continue
+          bank=marshSection(y)
+          const {left,right}=bank
+          const lo=Math.max(cx-18,left),hi=Math.min(cx+18,right)
+          if(hi<lo)continue
+          x=lo+(x-cx+15.5)/31*(hi-lo)
+        }
         // Keep the first dig in easy reach, including short landscape phones.
         if(n===0&&!zone&&i===4){x=48+rand()*.8;y=44+rand()*.9}
         if(n===0&&zone===2&&bed==='grass'&&i===3){
@@ -542,7 +595,8 @@ function coastLayout(s){
           }
         }
         if(x<7||x>93||y<12||y>85)continue
-        const height=y+.76*x
+        const margin=bank?Math.min(x-bank.left,bank.right-x):0
+        const height=bank?104+margin-Math.max(0,bank.radius+6-Math.abs(bank.creek-x))*2:y+.76*x
         const wrong=under||coastWater?0:Math.max(0,73-height)
         let d2=400
         for(const a of rows){
@@ -553,10 +607,24 @@ function coastLayout(s){
         const d=Math.sqrt(d2)
         const cluster=Math.min(...centres.map(([u,v])=>Math.hypot(x-u,y-v)))
         const gap=under||n===1?4.6:5.2
-        const centre=Math.hypot(x-banks[0][0],y-banks[0][1])
+        const centre=n===2?Math.hypot(x-start.x,y-start.y):Math.hypot(x-banks[0][0],y-banks[0][1])
         let score=-Math.max(0,3.9-d)*80-Math.max(0,gap-d)*6-.5*cluster-wrong*1.5
         score-=Math.max(0,5.6-centre)*15
+        if(bank){
+          if(bed==='roots')score-=margin*4
+          else score-=Math.max(0,3-margin)*3
+          // Leave the creek clear of dry burrows even at low tide.
+          if(bank.radius&&['roots','crab','pencil'].includes(bed)){
+            score-=Math.max(0,bank.radius+2-Math.abs(bank.creek-x))*18
+          }
+        }
         if(['crab','ghost'].includes(bed))score-=Math.max(0,94-height)
+        // The painted lava shelves run diagonally between three sand channels.
+        if(n===6&&bed!=='shine'){
+          const diagonal=y+.56*x
+          const channel=Math.min(Math.abs(diagonal-24),Math.abs(diagonal-54),Math.abs(diagonal-98))
+          score-=Math.max(0,4.5-channel)*8
+        }
         if(n===1&&bed==='rock')score-=Math.abs(height-90)*.4
         if(n===0&&!zone&&i!==4)score-=Math.max(0,4.2-Math.hypot(x-48.5,y-44.5))*15
         if(score>best){best=score;point={x,y,height}}
@@ -632,6 +700,10 @@ function offshore(s,p){return p.y<wadingLimit(s,p.x)-.001}
 function wet(s,p){return offshore(s,p)||p.band>0&&(phase(s.time)===2||phase(s.time)===1&&p.band===2)}
 function advance(s,minutes){
   if(s.air!=null)s.air=Math.max(0,s.air-minutes)
+  advanceClock(s,minutes)
+}
+// Time ashore still moves the tide and matures traps. Only a dive consumes air.
+function advanceClock(s,minutes){
   const before=Math.floor(s.time/180)
   s.time+=minutes
   if(Math.floor(s.time/180)!==before)s.patches={}

@@ -49,7 +49,7 @@ async function profile(){
       await page.waitForTimeout(2000)
       const e=await cpu()
       const data=await page.evaluate(()=>({
-        nodes:document.querySelectorAll('#seabed *').length,
+        terrainCanvases:document.querySelectorAll('#land canvas,#tideland').length,
         anim:document.getAnimations().filter(a=>a.playState==='running').length,...metrics
       }))
       const delta=k=>Math.round(1000*(e[k]-b[k]))

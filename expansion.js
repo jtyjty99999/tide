@@ -129,23 +129,7 @@ function museumView(){
     }).join('')
   }
   const bubbles=Array.from({length:15},(_,j)=>`<i style="left:${(j*31+8)%95}%;animation-delay:-${j*1.07}s;animation-duration:${5+j%4}s"></i>`).join('')
-  function growth(index,x,y,width,flip=1){
-    return `<span style="left:${x}%;top:${y}%;width:${width}%;transform:scaleX(${flip})">${sprite(index,72,'habitat')}</span>`
-  }
-  let decor=''
-  if(i===3){
-    // Overlapping ledges rise from the bottom, supporting fans and table coral.
-    for(let j=0;j<7;j++){
-      decor+=growth(7,j%2?1:-3,29+j*11,28,j%2?1:-1)
-      decor+=growth(7,j%2?101:98,41+j*10,26,j%2?-1:1)
-    }
-    decor+=growth(0,4,22,24)+growth(2,4,46,18)+growth(1,8,66,20)+
-      growth(3,94,32,22,-1)+growth(0,96,53,19,-1)+growth(2,95,77,18,-1)
-  }else{
-    const [left,right]=[[12,12],[5,4],[8,8],[],[15,7],[4,4],[7,2]][i]
-    decor=growth(left,5,81,21)+growth(right,95,79,25,-1)
-  }
-  const tank=`<div class="panorama"><div class="waterbox gallery habitat${i}"><div class="plants">${decor}</div><span class="aeration">${bubbles}</span>${school(swimming,false)}${school(benthic,true)}${live.length?'':btn('museumList','捐赠第一位住客 ›','invite')}</div></div>`
+  const tank=`<div class="panorama"><div class="waterbox gallery habitat${i}"><span class="aeration">${bubbles}</span>${school(swimming,false)}${school(benthic,true)}${live.length?'':btn('museumList','捐赠第一位住客 ›','invite')}</div></div>`
   const labels=live.map(id=>btn('exhibit:'+id,species[id].name,'tenant')).join('')
   return bar+title+tank+'<div id="placard" class="row"><div>'+ (live.length?'点缸里的生物或下方名字，看看它的习性。':'这里等待第一位住客。去捐赠名录看看背包里有哪些生物可以入馆。')+'</div></div><div class="tenants">'+labels+'</div></div>'
 }
@@ -260,7 +244,7 @@ function sail(from,to){
   frame(start)
 }
 function airWarning(){
-  return s.air==null?'':'<p>氧气剩余 '+s.air+' 分钟。等待也会耗氧，耗尽后自动返回月牙湾。</p>'
+  return !el('house').hidden||s.air==null?'':'<p>氧气剩余 '+s.air+' 分钟。等待也会耗氧，耗尽后自动返回月牙湾。</p>'
 }
 
 // Moving versions of the original field guide illustrations.
