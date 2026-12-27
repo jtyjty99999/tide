@@ -1,0 +1,82 @@
+// Optional third argument is a directory for local visual checks.
+const {chromium}=require('playwright')
+const {pathToFileURL}=require('node:url')
+const assert=require('node:assert/strict')
+async function run(){
+  const browser=await chromium.launch({channel:'chrome'})
+  try{
+    const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true})
+    page.setDefaultTimeout(6500)
+    const errors=[]
+    page.on('pageerror',e=>errors.push(e.message))
+    const open=async()=>{
+      await page.goto(pathToFileURL(process.argv[2]||__dirname+'/index.html').href)
+      await page.waitForSelector('#launch',{state:'detached'})
+    }
+    const shot=async name=>{
+      if(!process.argv[3])return
+      await page.waitForTimeout(300)
+      await page.screenshot({path:process.argv[3]+'/'+name+'.png'})
+    }
+    const tap=act=>page.locator('[data-act="'+act+'"]:visible').last().tap()
+    const dismiss=()=>page.locator('#daily button').tap()
+    await open()
+    await page.locator('#skipGuide').tap()
+    await page.evaluate(()=>{
+      const original=measure
+      let roll=.5
+      measure=(id,time)=>original(id,time,()=>roll)
+      keep(s,0);keep(s,0);sell(s,0,1)
+      s.time=818;keep(s,8,true);keep(s,4,true)
+      s.time=973;roll=.0062;keep(s,0)
+      s.time=1124;roll=.004;keep(s,64)
+      s.time=1234;roll=.65;keep(s,32)
+      measure=original
+      draw()
+    })
+    await tap('bag')
+    await page.locator('.personal summary').first().tap()
+    await shot('bag')
+    await tap('protect:5')
+    assert.ok(await page.evaluate(()=>!s.individuals.find(r=>r.serial===5).locked))
+    await tap('protect:5')
+    await tap('detail:0')
+    await tap('tab:星标')
+    await page.locator('.fieldLog').scrollIntoViewIfNeeded()
+    await shot('notes')
+    assert.ok((await page.locator('.fieldLog').innerText()).includes('16:13'))
+    await tap('close')
+    await page.evaluate(()=>{s.time=1439;elapsed=minuteMs})
+    await page.waitForSelector('#daily[open]')
+    await shot('day')
+    assert.deepEqual(await page.evaluate(()=>[s.lastReport.day,s.lastReport.stars.length,s.lastReport.trap,s.today.day]),[1,2,2,2])
+    await dismiss()
+    await tap('time');await tap('reviewDay');await dismiss();await tap('close')
+    await open()
+    assert.deepEqual(await page.evaluate(()=>[daily.open,s.reports.length,s.individuals.filter(r=>r.locked).length]),[false,0,2])
+    await tap('map')
+    await page.evaluate(()=>{s.time=2879})
+    await tap('go:1')
+    await page.locator('#voyage button').tap()
+    await dismiss()
+    assert.deepEqual(await page.evaluate(()=>[s.lastReport.day,menu,s.site,s.reports.length]),[2,'',1,0])
+    await tap('home')
+    await tap('bed');await tap('sleep')
+    assert.deepEqual(await page.evaluate(()=>[day(s.time),clock(s.time),daily.open]),[3,'07:00',false])
+    await shot('room')
+    await page.locator('#homeBar [data-act=jukebox]').tap()
+    await tap('listen:1')
+    await shot('songs')
+    await tap('close')
+    await tap('leave')
+    await tap('market');await tap('tab:sell');await tap('sellBio')
+    assert.deepEqual(await page.evaluate(()=>s.individuals.map(r=>r.serial)),[5,6])
+    await tap('close');await tap('home');await tap('bed');await tap('sleep')
+    await dismiss()
+    await page.setViewportSize({width:1280,height:800})
+    await shot('wide')
+    assert.deepEqual(errors,[])
+    console.log('OK: starred catches, timestamps, protection, midnight, review, reload, voyage, rest, music and sale')
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

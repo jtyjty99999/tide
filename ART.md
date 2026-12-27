@@ -298,3 +298,9 @@ Row two: four different deep sea ledges, sharp navy blue slate with dim blue hig
 Row three: four distinct crevices on green-blue granite rocks in a California kelp forest, a few deep ochre golden curled strips of kelp draping the crevices, burgundy crusts.
 Row four: four striking dark Hawaiian black-purple basalt volcanic fissures in ridged lava, jagged & striated stone splits, delicate golden finger coral, tiny pink patches of coralline algae. No flames or molten lava.
 Grid begins with the very first square at the top left, no page margins. Four sprites per row. Keep each isolated object within middle 82% of each square.
+
+## v1.11.0 · 小屋音乐盒
+
+内置 image_gen 绘制的透明留声机家具，打包资源为 `assets/gramophone.webp`。
+
+Create a single transparent background game inventory furniture sprite. One compact, antique seaside tabletop gramophone, chunky cute true 16-bit pixel art matching a cozy fishing village RPG. Three-quarter overhead view seen from slightly above and from the front. An enormous flared scalloped brass trumpet horn opens toward the viewer on the upper left, glints of soft gold highlights and golden amber interior with deep ochre throat; bent pipe enters the back right. Small dark teal vinyl record with coral red center on a polished cherry wood rectangular base with ivory corner plates and gold handle. The cutely carved cabinet has a small gold scallop shell emblem on its front. Expressive dark brown 2 pixel thick outline, strong recognizable silhouette, compact proportions like a 64 by 64 game object, crisp intentional stair-stepped pixel art clusters, restricted flat color palette. Warm sunny light from upper left. Centered in the square with 6% padding all around. This is an isolated small object for an in-game room. No text, no letters, no scenery, no tabletop, no musical notes, no shadow halo, no frame or tile. Outside it fully transparent.

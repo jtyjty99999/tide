@@ -47,7 +47,7 @@ function donationButton(a){
   const id=a.id
   return s.donations[id]?btn('exhibit:'+id,'已捐赠 · 看展 ›','seal'):
     canDonate(s,id)?action('donate:'+id,'捐赠 1 只') :
-    btn('detail:'+id,s.found[id]?'背包暂无':'未捐赠 · 待捕获','pending','查看图鉴与出没地点')
+    btn(s.bag[id]?'bag':'detail:'+id,s.bag[id]?'已保护 · 去背包解锁':s.found[id]?'背包暂无':'未捐赠 · 待捕获','pending','查看图鉴与出没地点')
 }
 function museumCommand(cmd,i){
   switch(cmd){

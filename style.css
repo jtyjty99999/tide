@@ -783,3 +783,73 @@ article>.seal,article>.action,article>.pending{display:flex;margin:8px auto}
 .portraitArt.reefFish{background-image:url(assets/reefFish.webp)}
 .portraitArt.details{background-image:url(assets/details.webp);background-size:200% 200%}
 .portraitArt.sandcrab{background-image:url(assets/sandcrab.webp);background-size:contain}
+
+/* Individual field notes */
+.catchNote{line-height:1.6}
+.catchNote b,.catchNote small{color:#ffdc83}
+.catchNote small{display:block;font-variant-numeric:tabular-nums}
+.special,.row .special{color:#a44611;font-size:inherit}
+.personal,.fieldLog{font-size:14px;line-height:1.6;background:#fffae9;border:2px solid #e6bb7b;border-radius:10px}
+.personal{margin:-2px 5px 10px;padding:0 10px;border-radius:0 0 10px 10px}
+.personal summary,.fieldLog summary{color:#1b7164;cursor:pointer;padding:7px 0}
+.personal>div,.fieldLog div,.dayStar{display:flex;align-items:center;gap:8px;border-top:1px dashed #dbb372;padding:8px 0}
+.personal>div{justify-content:space-between}
+.personal small,.fieldLog small,.dayStar small,.musicIntro small{display:block;color:#845335;font-weight:500}
+.personal button{font-size:14px;padding:6px 10px;min-width:74px}
+.fieldLog{padding:10px 12px;margin:12px 0;text-align:left}
+.fieldLog div{flex-wrap:wrap;gap:1px 8px;padding:5px 0}
+.fieldLog strong,.fieldLog div b{color:#16685f}
+.fieldLog>small{margin-bottom:4px}
+.fieldLog div small{margin:0 0 0 auto}
+.fieldLog details{margin-top:6px;border-top:1px dashed #dbb372}
+.fieldLog summary{color:#a44611}
+
+/* Home record player */
+.phonograph{display:block;background:center /contain no-repeat url(assets/gramophone.webp)}
+.gramophone .phonograph{position:absolute;inset:0 0 14%;filter:drop-shadow(0 4px 2px #552e2073)}
+.musicIntro{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:10px}
+.musicIntro .phonograph{width:82px;height:76px}
+.trackNo{display:grid;place-items:center;color:#ffe1a0;background:#325858;border:3px double #ffd384;box-shadow:0 1px 1px #85461d;width:42px;height:42px;border-radius:50%}
+.track.focus .trackNo{background:#953f22;font-size:22px}
+.track .action:disabled{opacity:.8}
+@media(max-width:380px){#homeBar .panel{padding:5px 6px 7px;font-size:13px}}
+
+/* End-of-day journal */
+#daily{padding:0;width:min(484px,94vw);max-width:96vw;max-height:89%;color:var(--ink);border:3px solid var(--edge);border-radius:17px;background:#fff1c9;box-shadow:var(--rim),var(--shadow);overflow:hidden;text-align:center}
+#daily[open]{display:flex;flex-direction:column;animation:pop .18s ease}
+#daily::backdrop{background:#082c42a8}
+#daily header{background:#176d68;color:#fff5cb;padding:14px 8px 24px;border-bottom:3px solid #df993f;box-shadow:inset 0 3px #46998a}
+#daily header small{letter-spacing:2px;color:#c8f6de}
+#daily h2{font-size:24px}
+.dayStats{margin:-17px 16px 0;background:#fffbe3;display:grid;grid-template-columns:repeat(3,1fr);border:2px solid #92582e;border-radius:10px;padding:9px 0;box-shadow:0 3px #eeb46b}
+.dayStats>div+div{border-left:1px dashed #d3a665}
+.dayStats strong{font-size:clamp(17px,5vw,23px);display:block;color:#126961}
+.dayStats small,.dayPaper h3 small{font-size:13px;font-weight:500;color:#835339}
+.dayPaper{overflow:auto;overscroll-behavior:contain;padding:0 16px 4px;margin-top:8px;text-align:left}
+.dayLedger{display:flex;justify-content:space-around;flex-wrap:wrap;gap:3px 8px;padding:8px 0;font-size:14px;border-bottom:1px dashed #c59254}
+.dayPaper h3{display:flex;align-items:baseline;gap:2px 10px;flex-wrap:wrap;margin:12px 0 6px;font-size:16px}
+.dayStar{color:#974a17;border:0;padding:0;font-size:15px}
+.dayList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:6px}
+.dayList>div{display:flex;align-items:center;background:#fff9e2;border:1px solid #e1b575;border-radius:8px;gap:4px;padding:4px 6px;font-size:14px}
+.dayList b{margin-left:auto;color:#18726a}
+.dayList em{font-size:11px;color:white;font-style:normal;background:#b3491d;border-radius:4px;padding:1px 3px;margin-left:3px;white-space:nowrap}
+.quietDay{text-align:center;margin:20px 0 12px}
+#daily footer{padding:12px 16px 18px}
+#daily button{min-width:55%}
+@media(max-height:485px){
+  #daily header{padding:4px}
+  #daily header small{display:none}
+  #daily h2{font-size:18px}
+  .dayStats{padding:1px 0;margin:5px 16px 0}
+  .dayStats strong{font-size:16px}
+  #daily footer{padding:6px 12px 12px}
+}
+.shelf .display{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.shelf .display small{font-size:13px;padding:0 4px}
+.catchRow small{overflow-wrap:anywhere}
+@media(max-width:470px){
+  .dayList>div{font-size:13px;gap:3px;padding:4px}
+  .dayList em{font-size:10px}
+  .tabs:has([data-act="tab:星标"]){display:grid;grid-template-columns:repeat(5,1fr)}
+  .summary:has([data-act="sellBio"]){flex-wrap:wrap}
+}

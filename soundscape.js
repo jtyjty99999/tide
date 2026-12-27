@@ -65,7 +65,8 @@ const soundscape=(()=>{
     if(document.hidden)return
     const scene=menu==='market'||menu==='museum'?menu:!el('house').hidden?'home':coasts[s.site]
     const ambience=scene==='grove'?'creek':scene==='rock'||scene==='beach'?'surf':coasts.indexOf(scene)>=3?'water':''
-    replace(score,s.music?scene:'',.48)
+    const track=scene==='home'&&s.layout.jukebox&&s.visits.includes(s.song)?coasts[s.song]:scene
+    replace(score,s.music?track:'',.48)
     replace(bed,s.ambience?ambience:'',ambience==='water' ? .15 : .19)
   }
   function wake(){

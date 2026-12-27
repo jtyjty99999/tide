@@ -75,7 +75,7 @@ function roomControls(){
   const bar=el('homeBar')
   if(!arranging){
     bar.innerHTML=btn('leave','‹ 回海边','action')+
-      '<div class="houseTitle">'+btn('arrange','布置','panel')+btn('bed','休息','panel')+btn('museum','博物馆','panel')+'</div>'+
+      '<div class="houseTitle">'+btn('arrange','布置','panel')+btn('jukebox','音乐盒','panel')+btn('bed','休息','panel')+btn('museum','博物馆','panel')+'</div>'+
       '<span class="houseStats panel">'+icon('heart',18)+s.energy+money(s.gold)+'</span>'+
       '<div class="houseDock">'+[['cabinet','标本柜'],['tank:0','水族箱'],['kitchen','厨房'],['rack','工具架'],['bed','休息']].map(([act,name])=>btn(act,name,'panel')).join('')+'</div>'
     return
@@ -178,7 +178,9 @@ function paintRoom(){
     const css=`left:${left}%;top:${top}%;width:${w}%;height:${h}%;--cut:${x*100/(100-w)}% ${y*100/(100-h)}% / ${10000/w}% ${10000/h}%`
     return btn(key,html,cls+(arranging===key?' picked':''),title).replace('<button',`<button style="${css}"`)
   }
+  soundscape.sync()
   roomLayer.innerHTML='<div class="timber"></div>'+btn('leave','<b>出门</b>','door')+
+    piece('jukebox','<span class="phonograph"></span><b>音乐盒</b>','gramophone')+
     piece('cabinet','<span>'+mementos.concat(specimens.map(a=>animal(a.id,56))).slice(0,8).join('')+'</span><b>标本柜 · '+(specimens.length+mementos.length)+'</b>','cupboard')+
     piece('kitchen',provision(24,90)+'<b>厨房</b>','kitchenette')+
     piece('rack','<span>'+gear.map(a=>sprite(a.id,48)).join('')+'</span><b>工具架</b>','pegboard')+
@@ -239,18 +241,18 @@ function tankView(){
   if(!tab)tab=list.length?'watch':'stock'
   html+=tabs([['watch','观赏'],['stock','放养 · '+count(ready.map(v=>s.bag[v.id]))],['take','取回']])
   if(tab==='stock'){
-    html+=ready.map(v=>`<div class="row">${animal(v.id,45)}<div><b>${v.name} × ${s.bag[v.id]}</b><small>${badge(v)} ${v.group}</small></div>
-      ${action('stock:'+v.id,list.length>=tankLimit?'已满':'放入一只',list.length>=tankLimit)}</div>`).join('')||
+    html+=ready.flatMap(v=>tankSlots(v.id).map((r,j)=>'<div class="row">'+animal(v.id,45)+'<div><b>'+v.name+'</b><small>'+recordLine(r)+'</small></div>'+
+      action('stock:'+v.id+(j?':'+(r?.serial||0):''),list.length>=tankLimit?'已满':'放入一只',list.length>=tankLimit)+'</div>')).join('')||
       `<p>背包里没有适合这口缸的生物。去${sites[i].name}找找${sites[i].ids.filter(id=>fitsTank(i,id)).slice(0,3).map(id=>species[id].name).join('、')}吧。</p>`
   }else if(!list.length){
     html+='<p>缸里还没有住客。点「放养」从背包里选一只吧。</p>'
   }else{
     const residents=[...new Set(list)]
     if(tab==='take'){
-      html+=residents.map(id=>`<div class="row">${animal(id,45)}<div><b>${species[id].name} × ${list.filter(n=>n===id).length}</b></div>
-        ${action('take:'+id,free(s)?'取回一只':'背包已满',!free(s),'gold')}</div>`).join('')
+      html+=list.map((id,j)=>'<div class="row">'+animal(id,45)+'<div><b>'+species[id].name+'</b><small>'+recordLine(s.tankNotes[i][j])+'</small></div>'+
+        action('take:'+id+(list.indexOf(id)===j?'':':'+j),free(s)?'取回一只':'背包已满',!free(s),'gold')+'</div>').join('')
     }else{
-      html+='<div class="tenants">'+residents.map(id=>btn('inhabitant:'+id,animal(id,37)+species[id].name,'tenant')).join('')+'</div><p id="tankNote">点名字了解它的习性。</p>'
+      html+='<div class="tenants">'+residents.map(id=>btn('inhabitant:'+id,animal(id,37)+(s.tankNotes[i].some(r=>r?.id===id&&r.star)?'★ ':'')+species[id].name,'tenant')).join('')+'</div><p id="tankNote">点名字了解它的习性。</p>'
     }
   }
   return html+'</div>'

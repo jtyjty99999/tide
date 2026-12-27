@@ -36,6 +36,7 @@ function notify(msg){
 }
 function save(){
   if(guideReturn)return
+  if(s.reports.length&&!daily.open)queueMicrotask(()=>showReport())
   s.position={x:px,y:py}
   try{localStorage.setItem(cacheKey,JSON.stringify(s));storageOK=true}
   catch{if(storageOK)notify('无法写入存档，请检查本地存储权限');storageOK=false}
@@ -331,7 +332,7 @@ function gather(i,hit=false){
       sound(result.won?'get':'fail')
       const scale=marker.getBoundingClientRect().width/marker.offsetWidth
       splash({id:p.id,x:x+(actor?.x||0)*scale*100/scene.clientWidth,y:y+(actor?.y||0)*scale*100/scene.clientHeight},result.won)
-      const msg=result.won?animal(p.id,48)+' '+a.name+badge(a)+(s.found[p.id]===1?' · 新图鉴':''):a.name+(wearing(s,2)?' 捕捉失败':' 逃走了')
+      const msg=result.won?encounter(a,s.individuals.at(-1)):a.name+(wearing(s,2)?' 捕捉失败':' 逃走了')
       notify(msg+(result.damage?' · 受伤 −'+result.damage+' 体力':''))
     }
     draw()
@@ -376,7 +377,7 @@ function autoNext(){
   }
   gather(i)
 }
-const headings={museum:'海洋博物馆',kitchen:'小屋厨房',map:'出海地图',market:'海港市场',cabinet:'标本与珍藏',bed:'休息',rack:'工具架',tank:'水族箱',book:'潮间图鉴',medal:'我的成就',bag:'我的背包',trap:'我的地笼',time:'潮汐时钟',help:'潮间日记',updates:'更新记录'}
+const headings={jukebox:'海岸音乐盒',museum:'海洋博物馆',kitchen:'小屋厨房',map:'出海地图',market:'海港市场',cabinet:'标本与珍藏',bed:'休息',rack:'工具架',tank:'水族箱',book:'潮间图鉴',medal:'我的成就',bag:'我的背包',trap:'我的地笼',time:'潮汐时钟',help:'潮间日记',updates:'更新记录'}
 function closeMenu(){
   if(arranging)return finishLayout()
   if(el('panel').classList.contains('watching'))return zoomTank(false)
@@ -406,15 +407,20 @@ function refresh(){save();openMenu(menu,tab,selected,true)}
 const action=(cmd,label,disabled=false,cls='')=>btn(cmd,label,'action '+cls,'',disabled)
 const tabs=options=>'<div class="tabs">'+options.map(([key,label])=>btn('tab:'+key,label,tab===key?'active':'')).join('')+'</div>'
 const owned=()=>species.filter(a=>s.bag[a.id])
-const sumSell=()=>owned().reduce((v,a)=>v+(a.latin?s.bag[a.id]*sellPrice(s,a):0),0)
+const sumSell=()=>owned().reduce((v,a)=>v+(a.latin?expendable(s,a.id)*sellPrice(s,a):0),0)
 function inventory(mode){
   return (owned().length?owned().map(a=>{
-    const i=a.id
-    return `<div class="row">${animal(i,54)}<div><b>${a.name} × ${s.bag[i]}</b><small>${badge(a)} ${a.group} · 单价 ${sellPrice(s,a)} 金币</small></div>
-      ${mode==='home'?action('mount:'+i,s.show[i]?'已陈列':a.latin?'制成标本':'放入展柜',s.show[i]>0):mode==='sell'?action('sell:'+i,'卖一个')+action('all:'+i,'全卖 '+money(sellPrice(s,a)*s.bag[i]),false,'gold'):action('detail:'+i,'查看图鉴')}</div>`
+    const i=a.id,n=expendable(s,i),locked=s.bag[i]-n,items=bagRecords(s,i)
+    const control=mode==='home'?action('mount:'+i,s.show[i]?'已陈列':a.latin?'制成标本':'放入展柜',s.show[i]>0||!n):
+      mode==='sell'?action('sell:'+i,'卖一个',!n)+action('all:'+i,'全卖 '+money(sellPrice(s,a)*n),!n,'gold'):action('detail:'+i,'查看图鉴')
+    return '<div class="row catchRow">'+animal(i,54)+'<div><b>'+(items.some(r=>r.star)?'<span class="special">★ </span>':'')+a.name+' × '+s.bag[i]+'</b>'+
+      '<small>'+badge(a)+' '+a.group+' · 单价 '+sellPrice(s,a)+' 金币'+(locked?' · 已保护 '+locked+' 只':'')+'</small>'+
+      (a.latin&&items.length<s.bag[i]?'<small>旧藏 '+(s.bag[i]-items.length)+' 只 · 未测量</small>':'')+
+      (items.length?'<small>'+recordLine(items.at(-1))+'</small>':'')+'</div>'+control+'</div>'+bagDetails(a,mode)
   }).join(''):'<div class="empty">'+sprite(15,72)+'背包还是空的，去海边看看吧。</div>')
 }
 const pages={
+  jukebox:jukeboxView,
   museum:museumView,
   map(){
     return `<p>选择海域后乘车或乘船前往，票价含返程。市场和小屋可随时免费打开。</p>${action("museum","参观海洋博物馆")}<p>潜水时，等待也耗氧。回小屋可免费补满氧气，耗尽后会自动回月牙湾。</p>`+sites.map(a=>{
@@ -429,7 +435,7 @@ const pages={
       const i=a.id,lv=s.lv[i],gold=price(s,i)
       return `<div id="gear${i}" class="row ${i===selected?'focus':''}">${sprite(i,48)}<div><b>${a.name}　${rank[lv]}</b><small>${a.desc}${i===5&&lv<3?'<br>下一级满瓶 · 浅潜 '+[180,240,300][lv]+' 分钟'+(lv?'，深潜 '+[0,195,255][lv]+' 分钟':''):''}</small></div>
       ${action('buy:'+i,lv===3?'已满级':(lv?'升级 ':'购买 ')+money(gold),lv===3||s.gold<gold,'gold')}</div>`
-    }).join(''):`<div class="summary">一键售卖会保留珍藏 ${action('sellBio','卖出全部生物 '+money(sumSell()),!sumSell())}</div>`+inventory('sell'))
+    }).join(''):`<div class="summary">一键售卖保留珍藏和保护个体 ${action('sellBio','卖出未保护生物 '+money(sumSell()),!sumSell())}</div>`+inventory('sell'))
   },
   kitchen:kitchenView,
   bag(){
@@ -443,18 +449,18 @@ const pages={
   rack:rackView,
   bed(){
     if(!s.layout.bed)return '<p>床已收起，无法休息。把床摆回小屋就能恢复体力。</p>'+action('restoreBed','摆回床')
-    return `<div class="row rest">${sprite(8,72)}<div><b>第 ${day(s.time)} 天　体力 ${s.energy} / 100</b><small>睡到明早 07:00，恢复全部体力。</small></div>${action('sleep','休息一晚')}</div>`
+    return `<div class="row rest">${sprite(8,72)}<div><b>第 ${day(s.time)} 天　体力 ${s.energy} / 100</b><small>睡到${s.time%1440<420?"今天":"明天"}早上 07:00，恢复全部体力。</small></div>${action('sleep','休息一晚')}</div>`
   },
   cabinet(){
     if(!tab)tab='shelf'
     return tabs([['shelf','标本与珍藏 · '+(count(s.show)+count(s.souvenirs))],['make','制作与陈列']])+
-      (tab==='make'?'<p>每种可陈列一件，将消耗背包中的一件收获。</p>'+inventory('home'):
-      `<div class="shelf">${souvenirs.map((name,id)=>s.souvenirs[id]?'<div class="display souvenir">'+provision(10+id,60)+name+'<small>'+sites[id].name+'</small></div>':'').join('')}${species.filter(a=>s.show[a.id]).map(a=>btn('detail:'+a.id,animal(a.id,70)+a.name,'display')).join('')}${btn('tab:make','＋<small>添加展品</small>','display new')}</div>`)
+      (tab==='make'?'<p>每种可陈列一件。展开「挑选标本」可以指定个体，标本无法取回。</p>'+inventory('home'):
+      `<div class="shelf">${souvenirs.map((name,id)=>s.souvenirs[id]?'<div class="display souvenir">'+provision(10+id,60)+name+'<small>'+sites[id].name+'</small></div>':'').join('')}${species.filter(a=>s.show[a.id]).map(a=>btn('detail:'+a.id,animal(a.id,70)+a.name+(s.mounts[a.id]?'<small>'+recordLine(s.mounts[a.id])+'<br>'+stamp(s.mounts[a.id])+'</small>':''),'display')).join('')}${btn('tab:make','＋<small>添加展品</small>','display new')}</div>`)
   },
   book(){
     if(!tab)tab='全部'
     const list=species.filter(a=>tab==='全部'||a.group===tab||
-      tab==='本地'&&sites[s.site].ids.includes(a.id)||tab==='限定'&&windows[a.id]!=null)
+      tab==='星标'&&s.records[a.id]?.stars.length||tab==='本地'&&sites[s.site].ids.includes(a.id)||tab==='限定'&&windows[a.id]!=null)
     if(!list.some(a=>a.id===selected))selected=list[0].id
     const a=species[selected],seen=s.found[selected],limited=windows[selected]!=null
     const places=sites.filter(v=>v.ids.includes(a.id)),site=places[0]
@@ -465,22 +471,23 @@ const pages={
     const area=limited?patch(s).find(p=>p.id===a.id&&!p.gone):null
     const tip=!eligible?'升级装备后才能发现':site.id!==s.site?'前往'+site.name:
       !current?'下一次出没 '+clock(s.time+wait):area?'留意'+['中部','西南侧','东北侧','西北侧','东南侧'][area.zone]+'的微光':'本轮已结束'
-    return btn('museumList','海洋博物馆 · 已捐 '+count(s.donations)+' / '+marineLife.length+'　捐赠名录 ›','museumLink')+tabs(['全部','本地','限定','贝类','蟹类','虾类','鱼类','珍藏'].map(k=>[k,k]))+
+    return btn('museumList','海洋博物馆 · 已捐 '+count(s.donations)+' / '+marineLife.length+'　捐赠名录 ›','museumLink')+tabs(['全部','本地','限定','贝类','蟹类','虾类','鱼类','珍藏',...(Object.values(s.records).some(b=>b.stars.length)?['星标']:[])].map(k=>[k,k]))+
     `<div class="pagination">记录 ${list.filter(v=>s.found[v.id]).length} / ${list.length}
     ${list.length>12?btn('page:'+(list[start-12]?.id||0),'‹','turn','上一页',!page)+(page+1)+' / '+Math.ceil(list.length/12)+btn('page:'+(list[start+12]?.id||0),'›','turn','下一页',start+12>=list.length):tab==='限定'?'满足时段与装备才会出现':''}</div>
-    <div class="book"><div class="grid">${list.slice(start,start+12).map(a=>btn('select:'+a.id,animal(a.id,45)+a.name+badge(a),(s.found[a.id]?'':'unknown ')+(selected===a.id?'active':''))).join('')}</div>
+    <div class="book"><div class="grid">${list.slice(start,start+12).map(a=>btn('select:'+a.id,animal(a.id,45)+(s.records[a.id]?.stars.length?'★ ':'')+a.name+badge(a),(s.found[a.id]?'':'unknown ')+(selected===a.id?'active':''))).join('')}</div>
     <article>${animal(a.id,100)}<h3>${a.name} ${badge(a)}</h3><i>${a.latin||'海岸珍藏'}</i>
     ${a.latin?donationButton(a):""}<p>${a.note}</p>
     <div class="fieldSigns"><small>出没　${places.map(v=>v.name).join('、')}</small>
     <small>线索　${a.habit} · ${clues[a.sign]}</small><small>工具　${tools[a.tool].name} ${rank[a.need]} 级${site.dive?' · 潜具 '+rank[site.dive]:''}</small></div>
     ${limited?'<div class="window">'+windowLabel(selected)+'<br>'+tip+
       (eligible&&s.site===site.id&&!current?action('wait:'+wait,el('house').hidden&&s.air!=null&&wait>=s.air?'等候将返岸':'等到出没'):'')+'</div>':''}
+    ${fieldRecord(a)}
     <small>基础成功率　${chance(s,a)}%　${money(sellPrice(s,a))}</small>
     <small>${seen?'累计收获 '+seen+' 件 · 背包 '+s.bag[selected]+' 件':'尚未收获'} ${a.hurt?' · 当心受伤':''}</small>${a.url?'<a href="'+a.url+'" target="_blank" rel="noopener noreferrer">查阅物种资料 ↗</a>':''}</article></div>`
   },
   medal(){
-    return `<p>已获得 ${achieved.filter(Boolean).length} / ${medals.length} 枚　·　累计销售 ${money(s.sales)}</p>`+medals.map(([name,desc],i)=>
-      `<div class="row ${achieved[i]?'':'unknown'}">${sprite(11,43)}<div><b>${name}</b><small>${desc}</small></div><strong>${achieved[i]?'已达成':'未达成'}</strong></div>`).join('')
+    return `<p>已获得 ${achieved.filter(Boolean).length} / ${medals.length} 枚　·　累计销售 ${money(s.sales)}</p>`+medals.map(([name,desc,,progress],i)=>
+      `<div class="row ${achieved[i]?'':'unknown'}">${sprite(11,43)}<div><b>${name}</b><small>${desc}${progress?' · '+progress(s):''}</small></div><strong>${achieved[i]?'已达成':'未达成'}</strong></div>`).join('')
   },
   trap(){
     const t=s.trap
@@ -492,6 +499,7 @@ const pages={
   time(){
     const min=s.time%1440
     return `<div class="empty">${icon(dark(s.time)?'moon':'sun',54)}第 ${day(s.time)} 天　${clock(s.time)} · ${stages[phase(s.time)]}</div>
+      ${s.lastReport?action('reviewDay','翻看第 '+s.lastReport.day+' 天的结算'):''}
       ${airWarning()}<div class="cycle">${stages.map((v,i)=>'<div class="'+(phase(s.time)===i?'active':'')+'">'+v+'<small>'+clock(360+180*i)+' / '+clock(1080+180*i)+'</small></div>').join('')}</div>
       <p>每天两次低潮。涨潮后，靠海的沙孔和礁石会被淹没，退潮时重新露出。每次换潮都会出现新线索。白昼从 06:00 开始，18:00 入夜。</p>
       <div class="summary">${action('wait:60','等 1 小时')}${action('wait:'+(180-s.time%180),'等到'+stages[(phase(s.time)+1)%4])}${action('wait:'+(dark(s.time)?(1800-min)%1440:1080-min),dark(s.time)?'等到白天':'等到夜晚',false,'gold')}</div>`
@@ -523,7 +531,7 @@ function chooseTool(i){
   s.tool=i;draw();notify(sprite(i,28)+' '+tools[i].name+' '+rank[s.lv[i]]+' · '+tools[i].desc)
 }
 function command(key,hit=false){
-  if(menu==='voyage')return
+  if(menu==='voyage'||daily.open)return
   if(key==='recenter'){recenter();return}
   if(busy&&key!=='sound')cancelWalk()
   const [cmd,arg]=key.split(':'),i=+arg
@@ -546,6 +554,26 @@ function command(key,hit=false){
   if(auto){stop();draw()}
   if(['meal','souvenir','charm','wear','eat','cook'].includes(cmd))return supplyCommand(cmd,i)
   if(roomCommand(cmd,key)||museumCommand(cmd,i))return
+  if(cmd==='protect'){
+    const r=s.individuals.find(v=>v.serial===i)
+    if(!r)return
+    r.locked=!r.locked
+    const fold=el('paper').querySelector('[data-act="'+key+'"]')?.closest('details')
+    const y=el('paper').scrollTop
+    refresh()
+    if(fold)el('paper').querySelector('[data-act="'+key+'"]').closest('details').open=true
+    el('paper').scrollTop=y
+    notify(r.locked?'已保护，出售、烹饪与捐赠会跳过它':'已取消保护，可用于出售、烹饪和捐赠')
+    return
+  }
+  if(cmd==='listen'){
+    if(menu!=='jukebox'||!s.layout.jukebox||i!==-1&&!s.visits.includes(i))return
+    s.song=i===-1?null:i
+    s.sound=s.music=true
+    soundscape.wake()
+    return refresh()
+  }
+  if(cmd==='reviewDay')return showReport(true)
   if(cmd==='kitchen'&&el('house').hidden)showHouse()
   if(cmd==='home')return showHouse()
   if(cmd==='tank')return openMenu('tank','',i)
@@ -561,7 +589,7 @@ function command(key,hit=false){
       return openMenu('tank','stock',i)
     case 'stock':case 'take':{
       const adding=cmd==='stock'
-      if(!(adding?stockTank:retrieveTank)(s,selected,i))return
+      if(!(adding?stockTank:retrieveTank)(s,selected,i,key.split(':')[2]===undefined?undefined:Number(key.split(':')[2])))return
       sound('get');notify(species[i].name+(adding?' 已放养':' 已放回背包'))
       return openMenu('tank',adding?'watch':'take',selected)
     }
@@ -598,18 +626,18 @@ function command(key,hit=false){
       return refresh()
     case 'sellBio':case 'sell':case 'all':{
       const prev=s.gold
-      if(cmd==='sellBio')owned().filter(a=>a.latin).forEach(a=>sell(s,a.id,s.bag[a.id]))
-      else sell(s,i,cmd==='all'?s.bag[i]:1)
+      if(cmd==='sellBio')owned().filter(a=>a.latin).forEach(a=>sell(s,a.id,expendable(s,a.id)))
+      else sell(s,i,cmd==='all'?expendable(s,i):1)
       sound('sell');notify('售卖成功 + '+money(s.gold-prev));return refresh()
     }
     case 'mount':
-      if(!s.bag[i]||s.show[i])return
-      s.bag[i]--;s.show[i]++;sound('get');notify(species[i].name+' 已放入展柜')
+      if(!mountCatch(s,i,key.split(':')[2]===undefined?undefined:Number(key.split(':')[2])))return
+      sound('get');notify(species[i].name+' 已放入展柜')
       save();return openMenu('cabinet','shelf')
     case 'sleep':
       if(!restAtHome(s))return notify('床已收起，无法休息')
       checkWater()
-      notify('新的一天，体力已恢复');return closeMenu()
+      notify('早上好，体力已恢复');return closeMenu()
     case 'wait':
       if(el('house').hidden)advance(s,i)
       else advanceClock(s,i)
@@ -626,7 +654,7 @@ function command(key,hit=false){
     case 'haul':{
       if(s.trap&&offshore(s,s.trap))return notify('水太深了，退潮后再来收笼')
       const ids=haul(s)
-      if(ids.length){sound('get');notify('收笼 · '+ids.map(v=>species[v].name+badge(species[v])).join('、')+(s.trap?' · 其余留在笼中':''))}
+      if(ids.length){sound('get');notify('收笼 · '+s.individuals.slice(-ids.length).map(r=>species[r.id].name+' '+recordLine(r)).join('、')+(s.trap?' · 其余留在笼中':''))}
       return closeMenu()
     }
   }
@@ -663,7 +691,7 @@ document.addEventListener('click',e=>{
   }
 })
 document.addEventListener('keydown',e=>{
-  if(el("voyage").open||guide.open||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return
+  if(daily.open||el("voyage").open||guide.open||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return
   if(e.key==='Escape'){if(menu)closeMenu();else if(auto)command('auto');return}
   if(menu)return
   if(/^[1-6]$/.test(e.key))command('tool:'+(+e.key-1))
@@ -712,7 +740,7 @@ function enterPractice(replay){
     tracks=[]
     view.site=-1
     closeMenu()
-  }else s=JSON.parse(JSON.stringify(s))
+  }else {s=JSON.parse(JSON.stringify(s));s.individuals.forEach(r=>r.locked=false)}
 }
 function startGuide(replay=false){
   if(replay)enterPractice(true)

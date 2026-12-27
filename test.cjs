@@ -9,8 +9,11 @@ for(const [,name,ext] of art.matchAll(/url\(assets\/(\w+)\.(png|webp)\)/g)){
   const bytes=Buffer.from(packed.split('base64,')[1].split("'")[0],'base64')
   assert.ok(bytes.equals(fs.readFileSync(__dirname+'/assets/'+name+'.'+ext)),name)
 }
-vm.runInNewContext(fs.readFileSync(__dirname+'/world.js','utf8')+`
+vm.runInNewContext(['world','records'].map(name=>fs.readFileSync(__dirname+'/'+name+'.js','utf8')).join('\n')+`
 {
+  // These scenarios assume ordinary, sellable catches. See test-journal.cjs for stars.
+  const measureActual=measure
+  measure=(id,time)=>measureActual(id,time,()=>.5)
   let s=fresh()
   assert.equal(phase(s.time),0)
   assert.equal(free(s),12)
@@ -160,7 +163,7 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/world.js','utf8')+`
   }
   assert.deepEqual(species.filter(a=>!seen.has(a.id)).map(a=>a.name),[])
   assert.equal(count(restore(guild).donations),186)
-  assert.ok(medals.at(-1)[2](guild))
+  assert.ok(medals.find(m=>m[0]==='海洋馆长')[2](guild))
   for(const [id,start] of Object.entries(windows)){
     s=fresh();s.site=sites.find(v=>v.ids.includes(+id)).id;s.time=start*60
     s.lv.fill(3)
@@ -393,7 +396,7 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/motion.js','utf8')+`
 `,{assert,console})
 
 // Replay the movement state machine with explicit frame deltas.
-vm.runInNewContext(['world','graphics','wildlife'].map(name=>fs.readFileSync(__dirname+'/'+name+'.js','utf8')).join('\n')+`
+vm.runInNewContext(['world','records','graphics','wildlife'].map(name=>fs.readFileSync(__dirname+'/'+name+'.js','utf8')).join('\n')+`
   const s=fresh(),px=40,py=50
   let busy=true
   const notify=()=>{},sound=()=>{}

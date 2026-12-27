@@ -129,6 +129,11 @@ async function run(){
     assert.deepEqual(await page.evaluate(()=>[s.layout.bed,s.layout.cabinet,s.layout['tank:0']]),[pos,null,null])
     await page.setViewportSize({width:390,height:844})
     console.log('OK: store, replace, drag and persist furniture')
+    await page.evaluate(()=>{
+      const normal=measure
+      measure=(id,time)=>normal(id,time,()=>.5)
+      s.individuals.forEach(r=>r.locked=false)
+    })
     await page.evaluate(()=>{keep(s,0);sell(s,0,s.bag[0]);save()})
     await tap('book')
     assert.equal(await page.locator('[data-act="donate:0"]').count(),0)
@@ -187,6 +192,7 @@ async function run(){
     await tap('home')
     assert.equal(await page.evaluate(()=>s.air),195)
     await tap('bed');await tap('sleep')
+    await page.locator('#daily button').tap()
     assert.deepEqual(await page.evaluate(()=>[menu,s.site,s.air,s.energy,clock(s.time)]),['home',4,195,100,'07:00'])
     await tap('leave')
     assert.deepEqual(await page.evaluate(()=>[s.site,s.air]),[4,195])

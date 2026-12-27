@@ -125,16 +125,22 @@ function buyTank(s,tank){
   s.tanks[tank]=[]
   return true
 }
-function stockTank(s,tank,id){
+function stockTank(s,tank,id,serial){
   const residents=s.tanks[tank]
   if(!residents||residents.length>=tankLimit||!fitsTank(tank,id)||!s.bag[id])return false
-  s.bag[id]--
+  const item=removeCatch(s,id,serial??bagRecords(s,id)[0]?.serial)
+  if(item===false)return false
+  const notes=s.tankNotes[tank]
+  notes.length=residents.length
+  notes.push(item)
   residents.push(id)
   return true
 }
-function retrieveTank(s,tank,id){
-  const residents=s.tanks[tank],slot=residents?.indexOf(id)??-1
-  if(slot<0||free(s)<=0)return false
+function retrieveTank(s,tank,id,position){
+  const residents=s.tanks[tank],slot=position??residents?.indexOf(id)??-1
+  if(slot<0||residents?.[slot]!==id||free(s)<=0)return false
+  const [item]=s.tankNotes[tank].splice(slot,1)
+  if(item)s.individuals.push(item)
   s.bag[id]++
   residents.splice(slot,1)
   return true
@@ -184,25 +190,26 @@ function eat(s,i){
 function cook(s,fish,shrimp){
   const hasFish=fish!==null,hasShrimp=shrimp!==null
   if(!hasFish&&!hasShrimp)return false
-  if(hasFish&&(!s.bag[fish]||species[fish]?.group!=='鱼类'))return false
-  if(hasShrimp&&(!s.bag[shrimp]||species[shrimp]?.group!=='虾类'))return false
+  if(hasFish&&(!expendable(s,fish)||species[fish]?.group!=='鱼类'))return false
+  if(hasShrimp&&(!expendable(s,shrimp)||species[shrimp]?.group!=='虾类'))return false
   const dish=hasFish?(hasShrimp?9:7):8
-  if(hasFish)s.bag[fish]--
-  if(hasShrimp)s.bag[shrimp]--
+  if(hasFish)removeCatch(s,fish)
+  if(hasShrimp)removeCatch(s,shrimp)
   s.food[dish]++
   return dish
 }
 function canDonate(s,id){
-  return !!species[id]?.latin&&s.found[id]>0&&!s.donations[id]&&s.bag[id]>=1
+  return !!species[id]?.latin&&s.found[id]>0&&!s.donations[id]&&expendable(s,id)>=1
 }
 function donate(s,id){
   if(!canDonate(s,id))return false
-  s.bag[id]--
+  s.gifts[id]=removeCatch(s,id)
   s.donations[id]=1
   return true
 }
 // Coordinates are top left corners in percent of the room, independent of screen size.
 const roomItems={
+  jukebox:['音乐盒',34.5,48,10,19],
   cabinet:['标本柜',17.2,13.5,20.6,31.4],kitchen:['厨房',43,29,14,18],
   rack:['工具架',63.5,13.6,19.5,31.4],bed:['床',83.5,25,16.4,24],
   ...Object.fromEntries([5,2,1,0,3,4,6].map((id,j)=>['tank:'+id,[aquariums[id].name,1.5+j*14,70,13,27]]))
@@ -216,16 +223,20 @@ function roomPosition(key,x,y){
 }
 function restAtHome(s){
   if(!s.layout.bed)return false
-  advanceClock(s,1440-s.time%1440+420)
+  const now=s.time%1440
+  advanceClock(s,(now<420?0:1440)-now+420)
   s.air=airSupply(s)
   s.energy=100
   return true
 }
 function fresh(){
   const zero=()=>Array(species.length).fill(0)
-  return {version:7,air:null,donations:zero(),layout:defaultLayout(),food:meals.map(()=>0),souvenirs:sites.map(()=>false),charms:sites.map(()=>false),worn:null,
+  const state={version:8,serial:0,individuals:[],records:{},tankNotes:sites.map(()=>[]),mounts:{},gifts:{},
+    today:null,reports:[],lastReport:null,song:null,air:null,donations:zero(),layout:defaultLayout(),food:meals.map(()=>0),souvenirs:sites.map(()=>false),charms:sites.map(()=>false),worn:null,
     tanks:aquariums.map(a=>a.price?null:[]),seed:Math.floor(Math.random()*4294967296),time:420,energy:100,gold:120,lv:[1,1,1,0,1,0,1],bag:zero(),found:zero(),show:zero(),site:0,tool:1,
     visits:[0],patches:{},trap:null,night:0,sales:0,caged:0,sound:true,music:true,ambience:true}
+  state.today=blankDay(state)
+  return state
 }
 function restore(data){
   const state=fresh()
@@ -267,6 +278,8 @@ function restore(data){
     if(saved.site===2&&saved.position)saved.position={...saved.position,x:marshX(saved.position.x,saved.position.y)}
     if(saved.trap?.site===2)saved.trap={...saved.trap,x:marshX(saved.trap.x,saved.trap.y)}
   }
+  if(!data.today)saved.today=null
+  restoreJournal(saved)
   return saved
 }
 const medals=[
@@ -287,7 +300,7 @@ const medals=[
   ['远洋图鉴','记录 62 种生物',s=>marineLife.filter(a=>s.found[a.id]).length>=62],
   ['开馆纪念','向海洋博物馆捐赠第一个品种',s=>count(s.donations)>0],
   ['七海之友','每个展厅都有捐赠记录',s=>sites.every(site=>site.ids.some(id=>s.donations[id]))],
-  ['海洋馆长','集齐海洋博物馆全部 186 种生物',s=>count(s.donations)===marineLife.length]
+  ['海洋馆长','集齐海洋博物馆全部 186 种生物',s=>firstEdition.every(a=>s.donations[a.id])]
 ]
 function inWindow(s,id){
   return windows[id]==null||Math.floor(s.time%1440/180)*3===windows[id]
@@ -706,7 +719,7 @@ function advance(s,minutes){
 // Time ashore still moves the tide and matures traps. Only a dive consumes air.
 function advanceClock(s,minutes){
   const before=Math.floor(s.time/180)
-  s.time+=minutes
+  passMidnight(s,minutes)
   if(Math.floor(s.time/180)!==before)s.patches={}
 }
 function price(s,i){return tools[i].cost[s.lv[i]]}
@@ -734,9 +747,10 @@ function travel(s,i){
   s.air=airSupply(s)
   return true
 }
-function keep(s,id){
+function keep(s,id,fromTrap=false){
   if(!free(s))return false
   s.bag[id]++;s.found[id]++;if(dark(s.time))s.night++
+  recordCatch(s,id,fromTrap)
   return true
 }
 function sellPrice(s,a){
@@ -744,9 +758,10 @@ function sellPrice(s,a){
   return wearing(s,6)?Math.floor(base*1.2):base
 }
 function sell(s,id,qty){
-  if(!Number.isInteger(qty)||qty<=0||qty>s.bag[id])return
-  s.bag[id]-=qty
+  if(!Number.isInteger(qty)||qty<=0||qty>expendable(s,id))return
+  for(let n=0;n<qty;n++)removeCatch(s,id)
   const gold=qty*sellPrice(s,species[id])
+  tallyDay(s).income+=gold
   s.gold+=gold;s.sales+=gold
 }
 const effort=s=>wearing(s,3)?.5:1
@@ -786,7 +801,7 @@ function haul(s){
   if(s.air===0)return caught
   if(!t||t.site!==s.site||offshore(s,t)||t.ready>s.time)return caught
   while(free(s)&&t.loot.length){
-    const id=t.loot.shift();keep(s,id);caught.push(id);s.caged++
+    const id=t.loot.shift();keep(s,id,true);caught.push(id);s.caged++
   }
   if(!t.loot.length)s.trap=null
   return caught

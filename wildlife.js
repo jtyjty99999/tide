@@ -196,7 +196,7 @@ let nextRoamPaint=0
 function tick(now){
   requestAnimationFrame(tick)
   if(!document.hidden&&['tank','museum','home'].includes(menu))swimFrame(now)
-  if(document.hidden||menu||!lastFrame){lastFrame=now;return}
+  if(document.hidden||menu||daily.open||!lastFrame){lastFrame=now;return}
   const dt=now-lastFrame
   if(dt<32)return
   lastFrame=now

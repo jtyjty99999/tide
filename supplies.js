@@ -30,13 +30,13 @@ function charmView(){
 }
 function kitchenView(){
   const field=(group,key)=>{
-    const options=owned().filter(a=>a.group===group).sort((a,b)=>a.price-b.price)
+    const options=owned().filter(a=>a.group===group&&expendable(s,a.id)).sort((a,b)=>a.price-b.price)
     return `<label>${group}<select id="${key}" ${options.length?'':'disabled'}><option value="">${options.length?'不放':'背包里没有'+group}</option>
-      ${options.map(a=>`<option value="${a.id}">${a.name} × ${s.bag[a.id]} · ${rarityNames[a.rarity]} · ${sellPrice(s,a)} 金币</option>`).join('')}</select></label>`
+      ${options.map(a=>`<option value="${a.id}">${a.name} × ${expendable(s,a.id)} · ${rarityNames[a.rarity]} · ${sellPrice(s,a)} 金币</option>`).join('')}</select></label>`
   }
   return `<div class="galley">
     <div class="dishList">${meals.slice(7).map((m,i)=>`<div>${provision(m.id,60)}<b>${m.name}</b><small>${['鱼 × 1','虾 × 1','鱼和虾各 1'][i]}<br>体力 +${m.energy}</small></div>`).join('')}</div>
-    <p>从背包挑选食材。每种消耗一只，做好后装进饭盒。</p>
+    <p>受保护的个体不会用作食材。每种消耗一只，做好后装进饭盒。</p>
     ${field('鱼类','fishIn')}${field('虾类','prawnIn')}
     <div id="recipe"></div>
     <div class="supplyFoot">${action('bag:food','打开饭盒',false,'gold')}${action('cook','选择食材',true)}</div>

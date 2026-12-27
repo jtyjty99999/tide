@@ -82,6 +82,7 @@ boot.progress(2,'正在整理行囊')
   <div id="messages" role="status" aria-live="polite"></div>
   <div id="cover" hidden><section id="panel" class="panel" role="dialog" aria-modal="true" aria-labelledby="heading"></section></div>
 </main>
+<dialog id="daily" aria-labelledby="reportTitle"></dialog>
 <dialog id="voyage" aria-label="旅途"><canvas width="480" height="246"></canvas><h2></h2><p></p><progress max="1"></progress><button class="action">跳过 ›</button></dialog>
 <dialog id="guide" aria-label="第一次赶海">
   <button id="guideTarget" aria-describedby="guideText"></button>
@@ -91,7 +92,9 @@ boot.progress(2,'正在整理行囊')
     <progress id="guideProgress" aria-label="引导进度"></progress>
   </div>
 </dialog>
-<template id="releaseNotes" data-version="v1.10.0">
+<template id="releaseNotes" data-version="v1.11.0">
+<section><h3><b>v1.11.0</b>每一只都不同</h3><time>2026-12-27</time>
+<ul><li>186 种生物各有自己的尺寸范围。捕获时能看到鱼的体重和全长、螃蟹的甲宽、虾的体长，或贝螺的壳长与壳高。图鉴会记下大小纪录和捕获时间。</li><li>偶遇特大、超长或少见色型的个体时，背包会自动加星保护。可以选中这一只养进缸里或制成标本，也可以取消保护后出售、烹饪或捐赠。旧藏保留，尺寸不补填。</li><li>每过零点结算一次，看看今天带回了什么、新开了哪些图鉴、赚了多少金币。点时钟能重读上一次结算。凌晨回屋可以直接睡到当天早上。</li><li>小屋添了音乐盒。每到访一处海域，就能在家重听那里的配乐。</li><li>新增 14 项成就，包括七处海域、四类生物和七海全图鉴的青铜全收集，以及两项星标收藏成就。青铜保留首期名单，扩充图鉴也不会丢失进度。</li></ul></section>
 <section><h3><b>v1.10.0</b>听见七片海</h3><time>2026-12-27</time>
 <ul><li>七处海岸、小屋、海港市场和海洋博物馆各有一首配乐。换场景时音乐渐变，查看背包和图鉴时继续播放。</li><li>月牙湾和黑石屿能听见岸边浪声，白鹭滩能听见潮沟水声。潜入水下，浪声渐隐，身旁只剩水流与气泡。</li><li>点「？」可以分别开关配乐和环境音。主界面的喇叭仍能一键静音，切到后台时声音自动暂停。</li></ul></section>
 <section><h3><b>v1.9.0</b>七海博物馆</h3><time>2026-12-26</time>
@@ -120,7 +123,7 @@ boot.progress(2,'正在整理行囊')
 <section><h3><b>v1.0.0</b>第一次出海</h3><time>2026-12-23</time>
 <ul><li>从月牙湾出发，探索沙滩、礁石、红树林、珊瑚礁和深水区。可以手动赶海、自动采集，也可以下地笼。</li><li>去市场卖收获、升级装备，回小屋休息或陈列标本。解锁图鉴、珍藏和成就。</li></ul></section>
 </template>
-<script src="world.js"></script><script src="graphics.js"></script><script src="motion.js"></script><script src="wildlife.js"></script><script src="coastLayers.js"></script><script src="scenery.js"></script><script src="camera.js"></script><script src="house.js"></script><script src="supplies.js"></script><script src="specimens.js"></script><script src="expansion.js"></script><!-- portable-sound -->
-<script src="soundscape.js"></script><script src="game.js"></script>
+<script src="world.js"></script><script src="records.js"></script><script src="graphics.js"></script><script src="motion.js"></script><script src="wildlife.js"></script><script src="coastLayers.js"></script><script src="scenery.js"></script><script src="camera.js"></script><script src="house.js"></script><script src="supplies.js"></script><script src="specimens.js"></script><script src="expansion.js"></script><!-- portable-sound -->
+<script src="soundscape.js"></script><script src="journal.js"></script><script src="game.js"></script>
 </body>
 </html>
