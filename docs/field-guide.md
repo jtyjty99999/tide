@@ -132,3 +132,26 @@
 | 186 | 细纹方蟹 | [Grapsus tenuicrustatus](https://www.marinespecies.org/aphia.php?p=taxdetails&id=207529) | [prawns](../assets/prawns.webp) | 16 |
 | 187 | 雕纹扇虾 | [Parribacus antarcticus](https://www.marinespecies.org/aphia.php?p=taxdetails&id=210364) | [prawns](../assets/prawns.webp) | 14 |
 | 188 | 白星宝螺 | [Lyncina vitellus](https://www.marinespecies.org/aphia.php?p=taxdetails&id=530884) | [details](../assets/details.webp) | 4 |
+
+## 风起潮生
+
+v1.12.0 新增 14 种生物，共 200 种。点击学名查看资料。图鉴使用独立原画，表中天气和事件是游戏出现条件，不能推断现实中这些动物只在该时段出现。点纹斑竹鲨和虱目鱼在游戏中以幼鱼为主。
+
+海况表现参考 [NOAA 大潮](https://oceanservice.noaa.gov/facts/springtide.html)、[加州海带林与上升流](https://sanctuaries.noaa.gov/news/jan20/kelp-forest-restoration-greater-farallones-national-marine-sanctuary.html)、[澳大利亚博物馆的珊瑚产卵观察](https://australian.museum/blog-archive/amri-news/meagre-coral-spawning-following-the-2016-mass-bleaching/)和 [NOAA 生物发光资料](https://oceanexplorer.noaa.gov/ocean-fact/bioluminescence/)。游戏把自然周期压缩成七天，供玩家规划行程。
+
+| ID | 物种 | 参考 | 海域 | 条件 | weatherlife 图格 |
+|---:|---|---|---|---|---:|
+| 189 | 牙鲆 | [Paralichthys olivaceus](https://www.snhm.org.cn/cpjc/info.htm?eid=604) | 月牙湾 | 海雾 | 1 |
+| 190 | 日本鳀 | [Engraulis japonicus](https://www.qmcs.org.cn/cssainfo/15) | 月牙湾 | 银鳞归湾 | 2 |
+| 191 | 海湾扇贝 | [Argopecten irradians](https://www.moa.gov.cn/xw/bmdt/202106/P020210617329140415572.pdf#page=58) | 黑石屿 | 起风 | 3 |
+| 192 | 鲐 | [Scomber japonicus](https://www.ysfri.ac.cn/info/1107/51998.htm) | 黑石屿 | 鲐群洄游 | 4 |
+| 193 | 黄鳍棘鲷 | [Acanthopagrus latus](https://fishdb.sinica.edu.tw/mobi/species.php?science=Acanthopagrus+latus) | 白鹭滩 | 小雨 | 5 |
+| 194 | 虱目鱼 | [Chanos chanos](https://fishdb.sinica.edu.tw/taxon/381130-fishdb) | 白鹭滩 | 河口大潮 | 6 |
+| 195 | 条纹盖刺鱼 | [Pomacanthus imperator](https://fishdb.sinica.edu.tw/taxon/382302-fishdb) | 星砂礁 | 晴朗 | 7 |
+| 196 | 长吻管嘴鱼 | [Chelmon rostratus](https://fishdb.sinica.edu.tw/taxon/381604-fishdb) | 星砂礁 | 珊瑚排卵 | 8 |
+| 197 | 点纹斑竹鲨 | [Chiloscyllium punctatum](https://fishdb.sinica.edu.tw/taxon/383133-fishdb) | 蓝鲸湾 | 多云 | 9 |
+| 198 | 黄鳍金枪鱼 | [Thunnus albacares](https://fishdb.sinica.edu.tw/taxon/382501-fishdb) | 蓝鲸湾 | 暖流过境 | 10 |
+| 199 | 加州海兔 | [Aplysia californica](https://www.montereybayaquarium.org/animals-the-ocean/animals-a-to-z/sea-hare) | 巨藻湾 | 海雾 | 11 |
+| 200 | 太平洋沙丁鱼 | [Sardinops sagax](https://www.montereybayaquarium.org/animals-the-ocean/animals-a-to-z/pacific-sardine) | 巨藻湾 | 冷水上涌 | 12 |
+| 201 | 杜佩锦鱼 | [Thalassoma duperrey](https://www.waikikiaquarium.org/experience/animal-guide/fishes/wrasses/saddle-wrasse/) | 熔岩角 | 晴朗 | 13 |
+| 202 | 龟甲宝螺 | [Mauritia mauritiana](https://liuchiu-intertidal.pthg.gov.tw/index.php?eId=30&inter=ecosystem&tab=2) | 熔岩角 | 蓝色夜光潮 | 14 |

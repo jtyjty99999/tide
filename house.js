@@ -77,7 +77,7 @@ function roomControls(){
     bar.innerHTML=btn('leave','‹ 回海边','action')+
       '<div class="houseTitle">'+btn('arrange','布置','panel')+btn('jukebox','音乐盒','panel')+btn('bed','休息','panel')+btn('museum','博物馆','panel')+'</div>'+
       '<span class="houseStats panel">'+icon('heart',18)+s.energy+money(s.gold)+'</span>'+
-      '<div class="houseDock">'+[['cabinet','标本柜'],['tank:0','水族箱'],['kitchen','厨房'],['rack','工具架'],['bed','休息']].map(([act,name])=>btn(act,name,'panel')).join('')+'</div>'
+      '<div class="houseDock">'+[['cabinet','标本柜'],['tank:0','水族箱'],['kitchen','厨房'],['television','电视'],['calendar','日历'],['rack','工具架'],['bed','休息']].map(([act,name])=>btn(act,name,'panel')).join('')+'</div>'
     return
   }
   const list=Object.entries(roomItems).map(([id,[name]])=>`<option value="${id}" ${arranging===id?'selected':''}>${name}${s.layout[id]?'':' · 已收起'}</option>`).join('')
@@ -180,6 +180,8 @@ function paintRoom(){
   }
   soundscape.sync()
   roomLayer.innerHTML='<div class="timber"></div>'+btn('leave','<b>出门</b>','door')+
+    piece('television',forecastIcon(14,100)+'<b>电视</b>','forecastProp')+
+    piece('calendar',forecastIcon(15,90)+'<b>日历</b>','forecastProp')+
     piece('jukebox','<span class="phonograph"></span><b>音乐盒</b>','gramophone')+
     piece('cabinet','<span>'+mementos.concat(specimens.map(a=>animal(a.id,56))).slice(0,8).join('')+'</span><b>标本柜 · '+(specimens.length+mementos.length)+'</b>','cupboard')+
     piece('kitchen',provision(24,90)+'<b>厨房</b>','kitchenette')+

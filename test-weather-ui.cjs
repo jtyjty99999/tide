@@ -1,0 +1,77 @@
+const {chromium}=require('playwright')
+const {pathToFileURL}=require('node:url')
+const assert=require('node:assert/strict')
+async function check(){
+  const b=await chromium.launch({channel:'chrome'})
+  try{
+    const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+    p.setDefaultTimeout(4800)
+    const errors=[]
+    p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+    async function open(){
+      await p.goto(pathToFileURL(process.argv[2]||__dirname+'/index.html').href)
+      await p.waitForSelector('#launch',{state:'detached'})
+    }
+    const click=cmd=>p.locator('[data-act="'+cmd+'"]:visible').last().tap()
+    const shot=async name=>{
+      if(!process.argv[3])return
+      await p.waitForTimeout(330)
+      await p.screenshot({path:process.argv[3]+'/'+name+'.png'})
+    }
+    await open()
+    await p.locator('#skipGuide').tap()
+    await p.evaluate(()=>{s.seed=137;s.patches={};draw()})
+    await shot('start')
+    await click('home')
+    await shot('house')
+    await click('television')
+    await shot('tv')
+    assert.equal(await p.locator('.stations button').count(),7)
+    await click('channel:3')
+    await click('pinEvent:3')
+    await click('calendar:3')
+    await p.fill('#planMemo','去码头看渔船')
+    await click('addPlan:3')
+    assert.ok((await p.locator('.myPlans').textContent()).includes('去码头看渔船'))
+    await shot('calendar')
+    await click('date:9')
+    assert.ok((await p.locator('.rumour').innerText()).includes('消息'))
+    await click('date:3')
+    await click('close');await click('leave')
+    await open()
+    assert.equal(await p.evaluate(()=>s.plans.length),2)
+    await click('market');await click('gossip')
+    await click('talk:2')
+    assert.equal(await p.locator('[data-act="pinEvent:3"]').textContent(),'取消标记')
+    await click('talk:0');await click('pinEvent:1');await shot('talk')
+    await click('close');await click('home');await click('calendar')
+    assert.ok((await p.locator('#paper').innerText()).includes('银鳞归湾'))
+    await click('until:1');await click('leave')
+    assert.ok(await p.evaluate(()=>s.time===900&&currentEvent(0,s.time)))
+    await shot('event')
+    await click('time')
+    assert.ok((await p.locator('.coastNow').innerText()).includes('银鳞归湾'))
+    await click('close')
+    await p.evaluate(()=>command('detail:196'))
+    await p.locator('.weatherHint').scrollIntoViewIfNeeded()
+    assert.ok(!(await p.locator('.weatherHint').textContent()).includes('珊瑚排卵'))
+    await shot('hint')
+    await p.evaluate(()=>{s.diaryClues.push(196);refresh()})
+    assert.ok((await p.locator('.weatherHint').innerText()).includes('珊瑚排卵'))
+    await click('close')
+    await p.setViewportSize({width:1280,height:780})
+    await click('home');await shot('room');await click('leave')
+    for(let i=0;i<7;i++){
+      await p.evaluate(i=>{
+        const e=comingEvent(i,0)
+        s.time=e.start;s.site=i;s.lv.fill(3);s.air=airSupply(s);s.patches={}
+        draw()
+      },i)
+      assert.equal(await p.locator('.eventFlag').count(),1)
+      if(i===3||i===6)await shot('under'+i)
+    }
+    assert.deepEqual(errors,[])
+    console.log('OK: TV, pins, town note, reload, residents, event reminder, clue reveal and 7 effects')
+  }finally{await b.close()}
+}
+check().catch(e=>{console.error(e);process.exitCode=1})

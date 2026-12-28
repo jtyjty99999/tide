@@ -61,9 +61,10 @@ function hud(){
     </div>
     <div class="utils">${btn('sound',icon(s.sound?'sound':'mute',22),'mini panel',s.sound?'关闭声音':'开启声音')}${btn('help','?','mini panel','玩法帮助')}
       ${btn('updates',releaseVersion+(unread?'<i class="dot"></i>':''),'version panel','更新记录 '+releaseVersion+(unread?' · 有新内容':''))}</div>
-    ${btn('map',icon('pin',23)+site.name+'<span> · '+site.type+'</span>'+icon('down',13),'location panel','切换赶海地')}
+    ${btn('map',icon('pin',23)+site.name+'<span class="conditionNow"> · '+weatherName(s.site,s.time)+'</span>'+icon('down',13),'location panel','切换赶海地')}
     ${btn('time',`<span class="date">${icon(dark(s.time)?'moon':'sun',27)} 第 ${day(s.time)} 天 <b>${clock(s.time)}</b></span>
       <span class="tide">${icon('wave',22)}${stages[phase(s.time)]}<em>${clock((Math.floor(s.time/180)+1)*180)} ${stages[(phase(s.time)+1)%4]}</em></span><i>${icon('next',19)}</i>`,'time panel','查看潮汐与等待')}
+    ${eventFlag()}
     ${airGauge()}<nav>${nav.map(([a,label,id])=>btn(a,sprite(id,43)+label,'nav panel')).join('')}</nav>
     <div class="tools panel">${tools.slice(0,6).map(({name,id})=>btn('tool:'+id,
       `<small>${id+1}</small>${sprite(id,45)}<span>${name}</span>${!s.lv[id]?icon('lock',17):id===4&&t?'<b class="dot"></b>':''}`,
@@ -82,7 +83,7 @@ function draw(){
   el('land').style.cssText=background(s.site,phase(s.time))
   el('land').dataset.site=s.site
   const first=s.time<540&&!count(s.found)&&s.site===0&&!auto&&px===landing(0).x&&py===landing(0).y
-  drawChart();waterMotion(performance.now())
+  drawChart();waterMotion(performance.now());syncWeather()
   renderSpots(first)
   bindAnimals(spotNodes);hud();soundscape.sync();save()
 }
@@ -131,12 +132,12 @@ function renderSpots(first){
     const hint=first&&i===4&&s.tool===1
     const key=[p.id,p.sign,p.bed,p.variant,p.x,p.y,live,p.opened,p.checked,p.gone,submerged,hint,live&&locator].join('/')
     update(i,key,()=>{
-      const text=live&&p.opened?species[p.id].name:bedNames[p.bed]||clues[p.sign]
+      const text=live&&p.opened?species[p.id].name:(live&&species[p.id].condition?.trace)||bedNames[p.bed]||clues[p.sign]
       const cls='spot '+(live?p.sign:p.bed)+' n'+i+(hint?' intro':'')+(p.checked||p.gone?' checked':'')
       const v=p.variant
       const pos=`left:${p.x}%;top:${p.y}%;--offset:-${i*.47}s;--tilt:${v%23-11}deg;--flip:${v%5<2?-1:1};--width:${.83+(v%17)/50};--light:${.83+(v%19)/60}`
       if(submerged)return `<span class="${cls} submerged" style="${pos}">${bedArt(p)}</span>`
-      const cue=live&&locator?'<span class="locator">'+icon('star',28)+'</span>':live&&windows[p.id]!=null?'<i class="rare-cue"></i>':''
+      const cue=live&&locator?'<span class="locator">'+icon('star',28)+'</span>':live&&(windows[p.id]!=null||species[p.id].condition)?'<i class="rare-cue"></i>':''
       return `<button aria-label="${text}" data-act="spot:${i}" class="${cls}" style="${pos}">
       ${live?roamingArt(p):bedArt(p)}${cue}<span class="tip">${hint?'点击挖沙':text}</span></button>`
     })
@@ -377,7 +378,7 @@ function autoNext(){
   }
   gather(i)
 }
-const headings={jukebox:'海岸音乐盒',museum:'海洋博物馆',kitchen:'小屋厨房',map:'出海地图',market:'海港市场',cabinet:'标本与珍藏',bed:'休息',rack:'工具架',tank:'水族箱',book:'潮间图鉴',medal:'我的成就',bag:'我的背包',trap:'我的地笼',time:'潮汐时钟',help:'潮间日记',updates:'更新记录'}
+const headings={television:'海岸电视台',calendar:'赶海日历',gossip:'码头闲聊',jukebox:'海岸音乐盒',museum:'海洋博物馆',kitchen:'小屋厨房',map:'出海地图',market:'海港市场',cabinet:'标本与珍藏',bed:'休息',rack:'工具架',tank:'水族箱',book:'潮间图鉴',medal:'我的成就',bag:'我的背包',trap:'我的地笼',time:'潮汐时钟',help:'潮间日记',updates:'更新记录'}
 function closeMenu(){
   if(arranging)return finishLayout()
   if(el('panel').classList.contains('watching'))return zoomTank(false)
@@ -420,18 +421,19 @@ function inventory(mode){
   }).join(''):'<div class="empty">'+sprite(15,72)+'背包还是空的，去海边看看吧。</div>')
 }
 const pages={
+  television:tvView,calendar:plannerView,gossip:gossipView,
   jukebox:jukeboxView,
   museum:museumView,
   map(){
     return `<p>选择海域后乘车或乘船前往，票价含返程。市场和小屋可随时免费打开。</p>${action("museum","参观海洋博物馆")}<p>潜水时，等待也耗氧。回小屋可免费补满氧气，耗尽后会自动回月牙湾。</p>`+sites.map(a=>{
-      const here=s.site===a.id,locked=s.lv[5]<a.dive
-      return `<div class="row place"><div class="thumb" style="${background(a.id)}"></div><div><b>${a.name} · ${a.type}</b> <small>已记录 ${a.ids.filter(i=>species[i].latin&&s.found[i]).length} / ${a.ids.filter(i=>species[i].latin).length} 种</small><small>${a.region}　${a.boat} ${a.fare? a.fare+' 金币':'免费'}</small><small>${a.hint}</small>${a.dive?'<small>生物售价 +'+diveBonus[a.id]+'%'+(locked?'':' · 满瓶 '+airSupply(s,a.id)+' 分钟')+'</small>':''}</div>
+      const here=s.site===a.id,locked=s.lv[5]<a.dive,arrival=s.time+(here?0:travelMinutes[a.id])
+      return `<div class="row place"><div class="thumb" style="${background(a.id)}"></div><div><b>${a.name} · ${a.type}</b><small class="arriveForecast">${here?'现在':clock(arrival)+' 抵达'} · ${weatherPhrase(s,a.id,arrival)}</small><small>已记录 ${a.ids.filter(i=>species[i].latin&&s.found[i]).length} / ${a.ids.filter(i=>species[i].latin).length} 种</small><small>${a.region}　${a.boat} ${a.fare? a.fare+' 金币':'免费'}</small><small>${a.hint}</small>${a.dive?'<small>生物售价 +'+diveBonus[a.id]+'%'+(locked?'':' · 满瓶 '+airSupply(s,a.id)+' 分钟')+'</small>':''}</div>
         ${locked?action('gear:5','需潜具 '+rank[a.dive],false,'gold'):action('go:'+a.id,here?'所在地':s.gold<a.fare?'金币不足':a.dive?'潜水':'出发',here||s.gold<a.fare)}</div>`
     }).join('')
   },
   market(){
     if(!tab)tab='gear'
-    return tabs([['gear','装备商店'],['local','当地特产'],['sell','售卖收获']])+(tab==='local'?localShop():tab==='gear'?tools.map(a=>{
+    return btn('gossip','码头闲聊　·　打听自然事件 ›','museumLink')+tabs([['gear','装备商店'],['local','当地特产'],['sell','售卖收获']])+(tab==='local'?localShop():tab==='gear'?tools.map(a=>{
       const i=a.id,lv=s.lv[i],gold=price(s,i)
       return `<div id="gear${i}" class="row ${i===selected?'focus':''}">${sprite(i,48)}<div><b>${a.name}　${rank[lv]}</b><small>${a.desc}${i===5&&lv<3?'<br>下一级满瓶 · 浅潜 '+[180,240,300][lv]+' 分钟'+(lv?'，深潜 '+[0,195,255][lv]+' 分钟':''):''}</small></div>
       ${action('buy:'+i,lv===3?'已满级':(lv?'升级 ':'购买 ')+money(gold),lv===3||s.gold<gold,'gold')}</div>`
@@ -460,7 +462,7 @@ const pages={
   book(){
     if(!tab)tab='全部'
     const list=species.filter(a=>tab==='全部'||a.group===tab||
-      tab==='星标'&&s.records[a.id]?.stars.length||tab==='本地'&&sites[s.site].ids.includes(a.id)||tab==='限定'&&windows[a.id]!=null)
+      tab==='星标'&&s.records[a.id]?.stars.length||tab==='本地'&&sites[s.site].ids.includes(a.id)||tab==='限定'&&(windows[a.id]!=null||a.condition))
     if(!list.some(a=>a.id===selected))selected=list[0].id
     const a=species[selected],seen=s.found[selected],limited=windows[selected]!=null
     const places=sites.filter(v=>v.ids.includes(a.id)),site=places[0]
@@ -478,9 +480,10 @@ const pages={
     <article>${animal(a.id,100)}<h3>${a.name} ${badge(a)}</h3><i>${a.latin||'海岸珍藏'}</i>
     ${a.latin?donationButton(a):""}<p>${a.note}</p>
     <div class="fieldSigns"><small>出没　${places.map(v=>v.name).join('、')}</small>
-    <small>线索　${a.habit} · ${clues[a.sign]}</small><small>工具　${tools[a.tool].name} ${rank[a.need]} 级${site.dive?' · 潜具 '+rank[site.dive]:''}</small></div>
+    <small>线索　${a.habit} · ${a.condition?.trace||clues[a.sign]}</small><small>工具　${tools[a.tool].name} ${rank[a.need]} 级${site.dive?' · 潜具 '+rank[site.dive]:''}</small></div>
     ${limited?'<div class="window">'+windowLabel(selected)+'<br>'+tip+
       (eligible&&s.site===site.id&&!current?action('wait:'+wait,el('house').hidden&&s.air!=null&&wait>=s.air?'等候将返岸':'等到出没'):'')+'</div>':''}
+    ${weatherHint(a)}
     ${fieldRecord(a)}
     <small>基础成功率　${chance(s,a)}%　${money(sellPrice(s,a))}</small>
     <small>${seen?'累计收获 '+seen+' 件 · 背包 '+s.bag[selected]+' 件':'尚未收获'} ${a.hurt?' · 当心受伤':''}</small>${a.url?'<a href="'+a.url+'" target="_blank" rel="noopener noreferrer">查阅物种资料 ↗</a>':''}</article></div>`
@@ -499,6 +502,7 @@ const pages={
   time(){
     const min=s.time%1440
     return `<div class="empty">${icon(dark(s.time)?'moon':'sun',54)}第 ${day(s.time)} 天　${clock(s.time)} · ${stages[phase(s.time)]}</div>
+      ${coastReport()}
       ${s.lastReport?action('reviewDay','翻看第 '+s.lastReport.day+' 天的结算'):''}
       ${airWarning()}<div class="cycle">${stages.map((v,i)=>'<div class="'+(phase(s.time)===i?'active':'')+'">'+v+'<small>'+clock(360+180*i)+' / '+clock(1080+180*i)+'</small></div>').join('')}</div>
       <p>每天两次低潮。涨潮后，靠海的沙孔和礁石会被淹没，退潮时重新露出。每次换潮都会出现新线索。白昼从 06:00 开始，18:00 入夜。</p>
@@ -573,8 +577,9 @@ function command(key,hit=false){
     soundscape.wake()
     return refresh()
   }
+  if(['channel','date','pinEvent','addPlan','unplan','until','talk'].includes(cmd))return plannerCommand(cmd,i)
   if(cmd==='reviewDay')return showReport(true)
-  if(cmd==='kitchen'&&el('house').hidden)showHouse()
+  if(['kitchen','television','calendar'].includes(cmd)&&el('house').hidden)showHouse()
   if(cmd==='home')return showHouse()
   if(cmd==='tank')return openMenu('tank','',i)
   if(pages[cmd])return openMenu(cmd,arg)
@@ -692,6 +697,7 @@ document.addEventListener('click',e=>{
 })
 document.addEventListener('keydown',e=>{
   if(daily.open||el("voyage").open||guide.open||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return
+  if(e.target.matches('input,textarea,select'))return
   if(e.key==='Escape'){if(menu)closeMenu();else if(auto)command('auto');return}
   if(menu)return
   if(/^[1-6]$/.test(e.key))command('tool:'+(+e.key-1))

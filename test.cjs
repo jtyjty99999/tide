@@ -9,7 +9,7 @@ for(const [,name,ext] of art.matchAll(/url\(assets\/(\w+)\.(png|webp)\)/g)){
   const bytes=Buffer.from(packed.split('base64,')[1].split("'")[0],'base64')
   assert.ok(bytes.equals(fs.readFileSync(__dirname+'/assets/'+name+'.'+ext)),name)
 }
-vm.runInNewContext(['world','records'].map(name=>fs.readFileSync(__dirname+'/'+name+'.js','utf8')).join('\n')+`
+vm.runInNewContext(['weather','world','records'].map(name=>fs.readFileSync(__dirname+'/'+name+'.js','utf8')).join('\n')+`
 {
   // These scenarios assume ordinary, sellable catches. See test-journal.cjs for stars.
   const measureActual=measure
@@ -96,16 +96,16 @@ vm.runInNewContext(['world','records'].map(name=>fs.readFileSync(__dirname+'/'+n
     advance(s,1440-s.time%1440+420);s.energy=100
   }
   assert.ok(buy(s,5)&&buy(s,5)&&buy(s,3)&&buy(s,3)&&buy(s,2)&&buy(s,0))
-  assert.equal(species.length,189)
+  assert.equal(species.length,203)
   assert.equal(new Set(tiers.flat()).size,species.length)
   const all=sites.flatMap(site=>site.ids.filter(i=>species[i].latin))
-  assert.equal(new Set(all).size,186)
-  assert.equal(all.length,186)
+  assert.equal(new Set(all).size,200)
+  assert.equal(all.length,200)
   s.lv.fill(3)
   s.gold+=500
   const seen=new Set(),guild=fresh()
-  assert.equal(new Set(marineLife.map(a=>a.latin)).size,186)
-  assert.equal(new Set(marineLife.map(a=>a.name)).size,186)
+  assert.equal(new Set(marineLife.map(a=>a.latin)).size,200)
+  assert.equal(new Set(marineLife.map(a=>a.name)).size,200)
   assert.equal(donate(guild,0),false)
   const stock=fresh()
   keep(stock,3)
@@ -124,14 +124,14 @@ vm.runInNewContext(['world','records'].map(name=>fs.readFileSync(__dirname+'/'+n
   assert.equal(savedStock.bag[0],1)
   for(let site=0;site<sites.length;site++){
     if(site)assert.ok(travel(s,site))
-    for(let k=0;k<40;k++){
+    for(let k=0;k<64;k++){
       for(const p of patch(s)){
         if(p.id==null)continue
         assert.ok(sites[site].ids.includes(p.id))
         if(!seen.has(p.id)&&visible(s,p)&&chance(s,species[p.id])){
           seen.add(p.id)
           const a=species[p.id],v={...p}
-          Object.assign(guild,{site,time:s.time,energy:100,tool:a.tool,patches:{[site]:[v]}})
+          Object.assign(guild,{site,seed:s.seed,time:s.time,energy:100,tool:a.tool,patches:{[site]:[v]}})
           guild.lv.fill(3)
           guild.air=airSupply(guild)
           let outcome=attempt(guild,v,100)
@@ -162,7 +162,7 @@ vm.runInNewContext(['world','records'].map(name=>fs.readFileSync(__dirname+'/'+n
     }
   }
   assert.deepEqual(species.filter(a=>!seen.has(a.id)).map(a=>a.name),[])
-  assert.equal(count(restore(guild).donations),186)
+  assert.equal(count(restore(guild).donations),200)
   assert.ok(medals.find(m=>m[0]==='海洋馆长')[2](guild))
   for(const [id,start] of Object.entries(windows)){
     s=fresh();s.site=sites.find(v=>v.ids.includes(+id)).id;s.time=start*60
@@ -203,7 +203,7 @@ vm.runInNewContext(['world','records'].map(name=>fs.readFileSync(__dirname+'/'+n
   old.bag=old.bag.slice(0,16);old.bag[5]=2;old.show[9]=1;old.patches={0:[{}]}
   const restored=restore(old)
   assert.equal(restored.bag[5],2);assert.equal(restored.show[9],1)
-  assert.equal(restored.bag.length,189);assert.equal(patch(restored)[4].id,0)
+  assert.equal(restored.bag.length,203);assert.equal(patch(restored)[4].id,0)
   // Existing scrolling saves acquire a free beach tank without regenerating the coast.
   const legacy=fresh()
   legacy.version=3
@@ -364,10 +364,10 @@ vm.runInNewContext(['world','records'].map(name=>fs.readFileSync(__dirname+'/'+n
   assert.equal(drop(cottage,17,22),false)
   cottage.time=900
   assert.ok(!offshore(cottage,{x:17,y:22}))
-  console.log('OK: oxygen upgrades and exhaustion, coastal limits, sales, room storage and 186 donations')
+  console.log('OK: oxygen upgrades and exhaustion, coastal limits, sales, room storage and 200 donations')
   console.log('OK: seven local shops, food and cooking, exclusivity, sale, costs and trap clock')
   console.log('OK: seven tank habitats, all species, prices, storage limits and v3 migration')
-  console.log('OK: manual catch, reveal, energy, sale, gear, diving, traps, capacity, tide, night, progression, all 189 records, limited species and migration')
+  console.log('OK: manual catch, reveal, energy, sale, gear, diving, traps, capacity, tide, night, progression, all 203 records, limited species and migration')
 }
 `,{assert,console})
 
@@ -396,7 +396,7 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/motion.js','utf8')+`
 `,{assert,console})
 
 // Replay the movement state machine with explicit frame deltas.
-vm.runInNewContext(['world','records','graphics','wildlife'].map(name=>fs.readFileSync(__dirname+'/'+name+'.js','utf8')).join('\n')+`
+vm.runInNewContext(['weather','world','records','graphics','wildlife'].map(name=>fs.readFileSync(__dirname+'/'+name+'.js','utf8')).join('\n')+`
   const s=fresh(),px=40,py=50
   let busy=true
   const notify=()=>{},sound=()=>{}
@@ -547,7 +547,7 @@ console.log('OK: frontal arm projection, alternating kicks, progressive immersio
   console.log('OK: grouped patch notes, latest version and build count')
 }
 
-vm.runInNewContext(['world','specimens'].map(name=>fs.readFileSync(__dirname+'/'+name+'.js','utf8')).join('\n')+`
+vm.runInNewContext(['weather','world','specimens'].map(name=>fs.readFileSync(__dirname+'/'+name+'.js','utf8')).join('\n')+`
   const ids=Object.values(portraitSheets).flat().filter(i=>i!=null)
   assert.equal(ids.length,portraits.size,'Duplicate species ID in portrait sheets')
   assert.deepEqual(ids.sort((a,b)=>a-b),marineLife.filter(a=>a.id>=65).map(a=>a.id))

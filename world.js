@@ -209,6 +209,7 @@ function donate(s,id){
 }
 // Coordinates are top left corners in percent of the room, independent of screen size.
 const roomItems={
+  television:['电视',56,48,11,20],calendar:['日历',83,11,8,16],
   jukebox:['音乐盒',34.5,48,10,19],
   cabinet:['标本柜',17.2,13.5,20.6,31.4],kitchen:['厨房',43,29,14,18],
   rack:['工具架',63.5,13.6,19.5,31.4],bed:['床',83.5,25,16.4,24],
@@ -231,7 +232,7 @@ function restAtHome(s){
 }
 function fresh(){
   const zero=()=>Array(species.length).fill(0)
-  const state={version:8,serial:0,individuals:[],records:{},tankNotes:sites.map(()=>[]),mounts:{},gifts:{},
+  const state={version:9,bulletins:[],plans:[],diaryClues:[],serial:0,individuals:[],records:{},tankNotes:sites.map(()=>[]),mounts:{},gifts:{},
     today:null,reports:[],lastReport:null,song:null,air:null,donations:zero(),layout:defaultLayout(),food:meals.map(()=>0),souvenirs:sites.map(()=>false),charms:sites.map(()=>false),worn:null,
     tanks:aquariums.map(a=>a.price?null:[]),seed:Math.floor(Math.random()*4294967296),time:420,energy:100,gold:120,lv:[1,1,1,0,1,0,1],bag:zero(),found:zero(),show:zero(),site:0,tool:1,
     visits:[0],patches:{},trap:null,night:0,sales:0,caged:0,sound:true,music:true,ambience:true}
@@ -279,6 +280,7 @@ function restore(data){
     if(saved.trap?.site===2)saved.trap={...saved.trap,x:marshX(saved.trap.x,saved.trap.y)}
   }
   if(!data.today)saved.today=null
+  restorePlanner(saved,data)
   restoreJournal(saved)
   return saved
 }
@@ -300,15 +302,15 @@ const medals=[
   ['远洋图鉴','记录 62 种生物',s=>marineLife.filter(a=>s.found[a.id]).length>=62],
   ['开馆纪念','向海洋博物馆捐赠第一个品种',s=>count(s.donations)>0],
   ['七海之友','每个展厅都有捐赠记录',s=>sites.every(site=>site.ids.some(id=>s.donations[id]))],
-  ['海洋馆长','集齐海洋博物馆全部 186 种生物',s=>firstEdition.every(a=>s.donations[a.id])]
+  ['海洋馆长','集齐海洋博物馆首期 186 种生物',s=>firstEdition.every(a=>s.donations[a.id])]
 ]
 function inWindow(s,id){
-  return windows[id]==null||Math.floor(s.time%1440/180)*3===windows[id]
+  return meetsWeather(s,id)&&(windows[id]==null||Math.floor(s.time%1440/180)*3===windows[id])
 }
 function visible(s,p){
   const a=species[p.id]
   return p.id!=null&&!p.gone&&!wet(s,p)&&inWindow(s,a.id)&&
-    (windows[a.id]==null||s.lv[a.tool]>=a.need&&s.lv[5]>=sites[s.site].dive)
+    (windows[a.id]==null&&!a.condition||s.lv[a.tool]>=a.need&&s.lv[5]>=sites[s.site].dive)
 }
 function windowLabel(id){
   const m=windows[id]*60
@@ -522,6 +524,7 @@ expeditions.forEach((records,site)=>{
     if(rareHours[name]!=null)windows[id]=rareHours[name]
   }
 })
+addWeatherLife()
 const marineLife=species.filter(a=>a.latin)
 const originSite=species.map(a=>sites.find(site=>site.ids.includes(a.id)).id)
 
@@ -663,6 +666,11 @@ function populate(s){
     const options=map.filter(p=>substrates[p.bed].includes(special)&&!wet(s,p)&&!offshore(s,p))
     occupy(shuffle(options)[0],special)
   }
+  for(const id of site.ids.filter(id=>species[id].condition&&meetsWeather(s,id))){
+    const beds=map.filter(p=>p.id==null&&!wet(s,p)&&substrates[p.bed].includes(id))
+    // Weather is shared by all five zones. Reserve real terrain before common catches.
+    if(beds.length)occupy(shuffle(beds)[0],id)
+  }
   for(let zone=0;zone<5;zone++){
     const rows=map.filter(p=>p.zone===zone)
     function settle(id){
@@ -676,7 +684,7 @@ function populate(s){
     if(!zone&&s.site===0&&s.time<540)occupy(rows[4],0)
     const anchors=[[8,48,1,16,17],[4,22,21,2,12],[9,29,31,night?6:5],[10,32,34,41,36],[7,42,45],[49,54,51,52],[58,59,64,night?62:57]][s.site]
     for(const i of anchors)if(!zone||Math.random()<.28)settle(i)
-    const options=site.ids.filter(i=>species[i].latin&&windows[i]==null&&weight(i,night)&&!rows.some(p=>p.id===i))
+    const options=site.ids.filter(i=>species[i].latin&&!species[i].condition&&windows[i]==null&&weight(i,night)&&!rows.some(p=>p.id===i))
     // Spread new encounters across banks, leaving genuine empty cover.
     const limit=Math.ceil(rows.length*.54)
     const present=new Set(map.map(p=>p.id))
@@ -720,6 +728,8 @@ function advance(s,minutes){
 function advanceClock(s,minutes){
   const before=Math.floor(s.time/180)
   passMidnight(s,minutes)
+  if(s.bulletins.length)s.bulletins=s.bulletins.filter(d=>d>=day(s.time))
+  if(s.plans.length)s.plans=s.plans.filter(p=>p.date>=day(s.time))
   if(Math.floor(s.time/180)!==before)s.patches={}
 }
 function price(s,i){return tools[i].cost[s.lv[i]]}
@@ -737,13 +747,14 @@ function airSupply(s,i=s.site){
   return [0,180,240,300][s.lv[5]]-(sites[i].dive===2?45:0)
 }
 const diveBonus=[0,0,0,35,60,35,60]
+const travelMinutes=[10,20,30,40,50,100,150]
 function travel(s,i){
   const a=sites[i]
   if(s.site===i||s.gold<a.fare||s.lv[5]<a.dive)return false
   s.gold-=a.fare;s.site=i
   if(!s.visits.includes(i))s.visits.push(i)
   s.air=null
-  advance(s,[10,20,30,40,50,100,150][i])
+  advance(s,travelMinutes[i])
   s.air=airSupply(s)
   return true
 }
@@ -791,7 +802,7 @@ function attempt(s,p,skill=0){
 }
 function drop(s,x=49,y=55){
   if(offshore(s,{x,y})||s.air===0||s.trap||s.energy<trapCost(s))return false
-  const pool=sites[s.site].ids.filter(i=>['虾类','蟹类'].includes(species[i].group)&&![5,28,36,48].includes(i)&&windows[i]==null&&species[i].need<=s.lv[4])
+  const pool=sites[s.site].ids.filter(i=>['虾类','蟹类'].includes(species[i].group)&&![5,28,36,48].includes(i)&&!species[i].condition&&windows[i]==null&&species[i].need<=s.lv[4])
   if(!pool.length)return false
   s.trap={site:s.site,x,y,ready:s.time+trapMinutes(s),loot:Array.from({length:s.lv[4]+1},()=>roll(pool,dark(s.time+trapMinutes(s)/2)))}
   s.energy-=trapCost(s);advance(s,10);return true

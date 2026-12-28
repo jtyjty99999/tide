@@ -14,7 +14,7 @@ function encounter(a,r){
 function fieldRecord(a){
   if(!a.latin)return ''
   const b=s.records[a.id],range=bodyRanges[a.id]
-  const line=(name,r)=>'<div><b>'+name+'</b> '+measuredText(r)+'<small>'+stamp(r)+(r.trap?' · 地笼':'')+'</small></div>'
+  const line=(name,r)=>'<div><b>'+name+'</b> '+measuredText(r)+'<small>'+stamp(r)+(r.trap?' · 地笼':'')+(r.sky!=null?' · '+(r.event||skyTitle(r.sky,r.time)):'')+'</small></div>'
   return '<section class="fieldLog"><strong>个体手记</strong><small>常见'+dimension(a.id)+' '+sizeText(range[0])+' – '+sizeText(range[1])+' · 游戏参考</small>'+
     (b?(b.measured===1?line('首只',b.max):line(b.max.g?'最重':'最大',b.max)+line(b.min.g?'最轻':'最小',b.min))+
     (b.max.g&&b.longest.mm!==b.max.mm?line('最长',b.longest):'')+
@@ -29,7 +29,7 @@ function bagDetails(a,mode){
   const label=mode==='home'?'挑选标本':'查看个体'
   const starred=items.filter(r=>r.star).length
   return '<details class="personal" '+(items.length===1&&starred?'open':'')+'><summary>'+label+' · '+items.length+' 只'+(starred?' · ★ '+starred:'')+'</summary>'+
-    items.map(r=>'<div><span>'+recordLine(r)+'<small>'+stamp(r)+(r.trap?' · 地笼':'')+'</small></span>'+
+    items.map(r=>'<div><span>'+recordLine(r)+'<small>'+stamp(r)+(r.trap?' · 地笼':'')+(r.sky!=null?' · '+(r.event||skyTitle(r.sky,r.time)):'')+'</small></span>'+
     (mode==='home'?action('mount:'+a.id+':'+r.serial,'选这只',!!s.show[a.id]):
       action('protect:'+r.serial,r.locked?'取消保护':'保护',false,r.locked?'gold':''))+'</div>').join('')+'</details>'
 }
@@ -55,6 +55,7 @@ function dailyContent(log){
   return '<header><small>潮间日记　/　每日结算</small><h2 id="reportTitle">第 '+log.day+' 天的收获</h2></header>'+
     '<div class="dayStats">'+figure('收获件数',total)+figure('新增图鉴',log.first.length)+figure('销售收入',money(log.income))+'</div>'+
     '<div class="dayPaper"><div class="dayLedger"><span>支出 '+log.spent+'</span><span>净收入 '+(log.net>0?'+':'')+log.net+'</span><span>结余 '+money(log.balance)+'</span></div>'+
+    todaysNotes()+
     (log.stars.length?'<h3>★ 特别收藏</h3>'+log.stars.map(r=>'<div class="dayStar">'+animal(r.id,40)+'<div>'+species[r.id].name+' · '+clock(r.time)+'<small>'+recordLine(r)+'</small></div></div>').join(''):'')+
     (ids.length?'<h3>收获清单 <small>地笼 '+log.trap+' 件　刷新纪录 '+log.records+' 次</small></h3><div class="dayList">'+
     ids.map(id=>'<div>'+animal(id,38)+'<span>'+species[id].name+(log.first.includes(id)?'<em>新</em>':'')+'</span><b>×'+log.catch[id]+'</b></div>').join('')+'</div>':

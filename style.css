@@ -853,3 +853,70 @@ article>.seal,article>.action,article>.pending{display:flex;margin:8px auto}
   .tabs:has([data-act="tab:星标"]){display:grid;grid-template-columns:repeat(5,1fr)}
   .summary:has([data-act="sellBio"]){flex-wrap:wrap}
 }
+
+/* 海岸气象台和小屋墙历 */
+.weatherlife{background-image:url(assets/weatherlife.webp);background-size:400% 400%;image-rendering:auto}
+#weatherLayer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:background-color 1s ease}
+#furniture .forecastProp>.weatherlife{position:absolute;top:0;width:100%!important;height:80%!important;filter:drop-shadow(0 3px 1px #46281380)}
+#hud .location .conditionNow{display:inline;color:#24675d;font-size:.85em}
+.eventFlag{left:50%;top:calc(var(--gap) + 65px);translate:-50% 0;border-radius:20px;background:#193e50ed;color:#fff2a7;border:2px solid #fff1cf;padding:3px 12px;font-size:14px}
+.tvDisplay,.calHead{display:flex;gap:14px;align-items:center;justify-content:center}
+.tvDisplay{color:#fff7de;background:#166c75;border:3px solid #63402b;box-shadow:inset 0 3px #fff5,inset 0 -4px #002b343d;line-height:1.65;padding:9px 6px;border-radius:13px;text-shadow:0 1px 1px #31545c}
+.tvDisplay h3{font-size:22px;color:#fff0a9}
+.tvDisplay small,.calHead small{display:block;font-size:14px}
+.tvDisplay.sky0{background:#167994}
+.tvDisplay.sky2,.tvDisplay.sky3{background:#496d83}
+.stations,.dateGrid,.skyStrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:12px 0}
+.stations button,.dateGrid button,.skyStrip>div{display:grid;position:relative;text-align:center;justify-items:center;gap:1px;font-size:14px;padding:7px 0;background:#fff9e8;border:2px solid #dbac66;border-radius:8px;line-height:1.5}
+.stations small{font-size:13px;font-weight:500}
+.stations button.on,.dateGrid button.on{background:#196c65;border-color:#1c544f;color:#fff4c8}
+.airLabel{font-size:16px;margin:11px 0 6px;color:#694126}
+.skyStrip{grid-template-columns:repeat(8,minmax(0,1fr));margin-top:5px}
+.skyStrip>div{color:#295f71;background:#f3f9ea;border:1px solid #a9bb98}
+.skyStrip .now{background:#ffe8a5;color:#8b411e;border-color:#da8131;box-shadow:0 2px #c76e32}
+.skyStrip .past{opacity:.68}
+.skyStrip b{font:24px/1.2 Arial,sans-serif}
+.bulletin,.weatherHint,.rumour,.dayPlans,.coastNow{background:#fff9df;border:2px solid #deb070;border-radius:10px;padding:10px 13px;margin:8px 0}
+.bulletin{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 8px}
+.bulletin.live,.dayPlans{background:#ffdf98;border-color:#bf6e2b}
+.bulletin small,.weatherHint small{display:block;font-size:13px;color:#8a4c2f}
+.bulletin p,.weatherHint p,.rumour p,.coastNow p{grid-column:1/-1;line-height:1.6;margin:3px 0;font-size:15px}
+.rumour{border-left:5px solid #24786e;padding:16px}
+.weatherHint{text-align:left;background:#e8f4dc;border-color:#aec599}
+.weatherHint b,.weatherHint strong,.row .arriveForecast,.coastNow b,.rumour b{color:#12695e}
+.weatherHint strong{font-size:14px}
+.dateGrid i{font-style:normal;font-size:15px;line-height:1;height:15px;color:#b5540e}
+.dateGrid .on i{color:#ffda61}
+.dateGrid small{font-weight:500}
+.planLinks,.planForm,.myPlans>div{display:flex;align-items:center;gap:7px}
+.planLinks{justify-content:center;margin:15px 0 3px}
+.myPlans>div{justify-content:space-between;padding:9px 2px;border-bottom:1px dashed #ae824c;overflow-wrap:anywhere}
+.myPlans button{color:#a43d22}
+.planForm select,.planForm input{min-width:0;font:inherit;font-size:16px;background:#fff9e7;color:var(--ink);border:2px solid #c49456;border-radius:8px;padding:8px}
+.planForm input{flex:1;user-select:text;-webkit-user-select:text}
+.dayPlans{text-align:left;font-size:14px;overflow-wrap:anywhere}
+@media(max-width:760px){
+  #homeBar .houseDock{gap:3px}
+  #homeBar .houseDock button{font-size:clamp(11px,3.25vw,14px)}
+  .stations,.dateGrid{gap:3px}
+  .stations button,.dateGrid button{font-size:clamp(11px,3.15vw,14px);border-width:1px}
+  .dateGrid small,.stations small{font-size:11px}
+  .skyStrip{grid-template-columns:repeat(4,1fr)}
+  .skyStrip>div{grid-template-columns:1fr 1fr;gap:0;padding:3px;font-size:13px}
+  .skyStrip small{grid-column:1/-1;font-size:12px}
+  .skyStrip b{font-size:17px}
+  .planForm select{width:86px;padding-inline:3px}
+  .planForm button{min-width:58px;padding-inline:8px}
+  .bulletin{padding:9px 8px}
+  .bulletin .action{padding:8px;min-width:74px}
+  .tvDisplay small,.calHead small{font-size:12px}
+  .tvDisplay{gap:6px}
+  .tvDisplay h3{font-size:19px}
+}
+@media(orientation:portrait) and (max-width:1024px){
+  #hud .eventFlag{top:calc(var(--gap) + 134px);font-size:13px;padding:4px 10px}
+  #hud:has(.oxygen) .eventFlag{top:calc(var(--gap) + 168px)}
+}
+@media(max-height:555px){
+  #hud .eventFlag{top:90px;font-size:12px}
+}

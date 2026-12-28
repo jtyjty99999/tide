@@ -2,6 +2,7 @@
 // Rows use permanent species IDs. An unused alternate drawing is null.
 // Detail portraits never fall back to the low-resolution motion rigs.
 const portraitSheets={
+  weatherlife:[189,190,191,192,193,194,195,196,197,198,199,200,201,202,null,null],
   details:[100,153,74,188],
   crabs:[75,89,90,91, 97,98,99,null, 101,102,103,104, 133,134,167,168],
   prawns:[76,77,78,92, 93,109,110,130, 131,132,152,null, 170,187,169,186],
@@ -312,9 +313,9 @@ function drawSpecimen(g,id,group,k,c,phase){
     }
     const shark=k==='shark',flat=k==='flat',broad=['disc','tang','banner'].includes(k)||id===112
     const spine=is(14,24,43,47,50,51,52,53)||id>=158&&id<=163
-    const h=id===79?6:shark?5:broad?14:is(18,38,60,113,127,185)?5.5:k==='stripe'?7:flat?12:9
-    const fork=is(96,113,128,141,146,149,180,185)||shark
-    const fin=id===114||id===115?'#ffca3b':id===141?'#ff563b':c
+    const h=id===79?6:shark?5:broad?14:is(18,38,60,113,127,185,190,194,200)?5.5:k==='stripe'?7:flat?12:9
+    const fork=is(96,113,128,141,146,149,180,185,190,192,194,198,200)||shark
+    const fin=is(114,115,193,198)?'#ffca3b':id===141?'#ff563b':c
     const x=49-5*beat*beat,Y=beat*3
     path('M31 24L'+x+' '+((shark?7:15)+Y)+'L'+(x-(fork?8:2))+' '+(26+Y)+'L'+x+' '+(36+Y)+'L31 28Z',fin)
     if(shark)path('M14 23L22 10L25 22M31 23L35 16L37 23',c)
@@ -350,7 +351,22 @@ function drawSpecimen(g,id,group,k,c,phase){
       }else if(id===147){dot(20,20,2.6,milk);dot(30,21,2.4,milk)}
       else if(id===163)dot(15,23,4,ink)
       else if(is(38,60,45))line('M6 23L40 26',ink,2.8)
-      else if(k==='bars'||k==='disc'||is(138,165,181)){
+      else if(id===195){
+        for(let j=15;j<39;j+=4)line('M6 '+j+'l33 -9','#ffde56',2)
+        line('M11 14L11 30',ink,4)
+      }else if(id===196){
+        for(let j=11;j<40;j+=8)line('M'+j+' 10v32',milk,5)
+        dot(30,17,3.2,ink)
+      }else if(id===197){
+        for(let j=10;j<40;j+=8)line('M'+j+' 15l-2 20',milk,3)
+      }else if(id===201){
+        line('M4 25h11','#2260ad',14);line('M16 15v20','#ff952e',5)
+      }else if(is(190,192,194,198,200)){
+        line('M5 29l35 -2','#f6fff4',7)
+        if(id===200)for(let j=15;j<39;j+=4)dot(j,24,1,ink)
+        if(id===192)for(let j=12;j<40;j+=4)line('M'+j+' 15l-3 8',ink,1.5)
+        if(id===198)line('M11 26l28 -3','#fcb137',2)
+      }else if(k==='bars'||k==='disc'||is(138,165,181)){
         for(let j=12;j<40;j+=id===124?5:id===116?4:8)line('M'+j+' 10l4 16l-2 12',dark,id===138?6:2.7)
       }else if(k==='stripe'||id===25){
         for(let j=0;j<(id===127?6:3);j++)line('M11 '+(22+j*1.6)+'l28 1',id===127?'#ff9634':j%2?milk:dark,1)
@@ -364,7 +380,7 @@ function drawSpecimen(g,id,group,k,c,phase){
     eye(10,eyeY,is(14,47,145,146,151)?4.6:2.5)
     if(flat||is(27,30))eye(15,eyeY-2,2.3)
     if(is(45,149))line('M4 28L1 37M6 29L5 37',milk,1.4)
-    if(is(61,184,126))path('M6 24L1 27L6 28Z',milk)
+    if(is(61,184,126,196))path('M6 24L1 27L6 28Z',milk)
     const drop=id===43||id===151?16:7
     path('M16 27L'+(26+lag*3)+' '+(29+beat*2)+'L'+(20+lag*2)+' '+(26+drop+beat*2)+'Z',fin)
     line('M4 28L8 29',ink)

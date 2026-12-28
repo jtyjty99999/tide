@@ -202,6 +202,7 @@ function tick(now){
   lastFrame=now
   if(dt>1500)return
   waterMotion(now)
+  paintWeather(now)
   elapsed+=dt
   if(elapsed>=minuteMs){
     elapsed-=minuteMs
@@ -212,7 +213,7 @@ function tick(now){
     if(phase(s.time)!==before){
       if(busy)cancelWalk()
       stop();draw()
-      notify(clock(s.time)+' · '+stages[phase(s.time)]+'，海边出现了新线索')
+      notify(clock(s.time)+' · '+stages[phase(s.time)]+' · '+weatherPhrase(s,s.site,s.time))
     }else{
       el('hud').querySelector('.date b').textContent=clock(s.time)
       if(s.trap)el('hud').querySelector('.trapinfo').lastChild.textContent=s.trap.ready<=s.time?'可收笼':(s.trap.ready-s.time)+' 分钟'

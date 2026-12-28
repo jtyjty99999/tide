@@ -159,7 +159,7 @@ async function run(){
       total+=await page.locator('.gallery .aquatic').count()
       await page.waitForFunction(()=>aquariumCast.some(a=>a.canvas.pose!=null))
     }
-    assert.equal(total,186)
+    assert.equal(total,200)
     const motion=await page.evaluate(async()=>{
       const samples=[]
       for(const group of ['鱼类','虾类','蟹类']){

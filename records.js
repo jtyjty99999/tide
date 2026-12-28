@@ -189,13 +189,27 @@ const bodyRanges={
   186:[32,58,75], // 细纹方蟹
   187:[110,162,195], // 雕纹扇虾
   188:[32,64,88], // 白星宝螺
+  189:[180,475,825,12], // 牙鲆
+  190:[68,136,168,8], // 日本鳀
+  191:[32,62,75], // 海湾扇贝
+  192:[155,327,570,12], // 鲐
+  193:[115,274,388,20], // 黄鳍棘鲷
+  194:[110,328,540,11], // 虱目鱼（河口幼鱼）
+  195:[180,295,380,24], // 条纹盖刺鱼
+  196:[74,144,195,21], // 长吻管嘴鱼
+  197:[190,360,480,6], // 点纹斑竹鲨（幼鱼）
+  198:[470,930,1570,17], // 黄鳍金枪鱼
+  199:[80,283,470], // 加州海兔
+  200:[105,221,320,10], // 太平洋沙丁鱼
+  201:[88,176,245,12], // 杜佩锦鱼
+  202:[57,91,121], // 龟甲宝螺
 }
 // These are appearance records, not genetic diagnoses. Only documented forms.
 const specialColours={0:'橙色壳',32:'黑色型',81:'金色壳'}
 function dimension(id){
   if(species[id].group==='鱼类')return '全长'
   if(species[id].group==='蟹类')return '甲宽'
-  if(species[id].group==='虾类'||id===88)return '体长'
+  if(species[id].group==='虾类'||id===88||id===199)return '体长'
   return [16,21,22,31,74,81,83,84,85,87,106,107,135].includes(id)?'壳高':'壳长'
 }
 const sizeText=mm=>mm>=100?(mm/10)+' cm':mm+' mm'
@@ -246,6 +260,8 @@ function recordCatch(s,id,fromTrap=false,random=Math.random){
   if(!species[id].latin)return
   const r=measure(id,s.time,random)
   r.site=s.site
+  r.sky=skyAt(s,s.site,s.time)
+  if(currentEvent(s.site,s.time))r.event=phenomena[s.site][0]
   if(fromTrap)r.trap=true
   const book=s.records[id]??={first:s.time,stars:[]}
   book.measured=(book.measured||0)+1
@@ -307,7 +323,9 @@ function collectionMedal(title,pool){
   const progress=s=>ids.reduce((n,id)=>n+Number(s.found[id]>0),0)
   return [title+' · 青铜','集齐首期 '+ids.length+' 种生物',s=>progress(s)===ids.length,s=>progress(s)+' / '+ids.length]
 }
-medals.push(...sites.map(v=>collectionMedal(v.name+'全收集',firstEdition.filter(a=>originSite[a.id]===v.id))),
+medals.push(['追风拾贝','收集七种天气限定生物',s=>weatherLife.filter(r=>r[2]>=0).every(r=>s.found[r[0]])],
+  ['自然观察员','在七种自然事件中收集对应生物',s=>weatherLife.filter(r=>r[2]<0).every(r=>s.found[r[0]])],
+  ...sites.map(v=>collectionMedal(v.name+'全收集',firstEdition.filter(a=>originSite[a.id]===v.id))),
   ...['鱼类','贝类','虾类','蟹类'].map(g=>collectionMedal(g+'全收集',firstEdition.filter(a=>a.group===g))),
   collectionMedal('七海全图鉴',firstEdition),
   ['星光入袋','捕获第一只星标个体',s=>Object.values(s.records).some(b=>b.stars.length)],

@@ -1,6 +1,6 @@
 const vm=require('node:vm')
 const assert=require('node:assert/strict')
-const source=['world','records'].map(name=>require('fs').readFileSync(__dirname+'/'+name+'.js','utf8')).join('\n')
+const source=['weather','world','records'].map(name=>require('fs').readFileSync(__dirname+'/'+name+'.js','utf8')).join('\n')
 vm.runInNewContext(source+`
 {
   assert.equal(Object.keys(bodyRanges).length,marineLife.length)
@@ -25,7 +25,7 @@ vm.runInNewContext(source+`
   assert.equal(dimension(64),'壳长')
   assert.equal(dimension(7),'甲宽')
   assert.equal(measure(32,0,()=>.0062).star,'黑色型')
-  console.log('OK: all 186 size tables, boundary rolls, fish mass, documented colours and units')
+  console.log('OK: all 200 size tables, boundary rolls, fish mass, documented colours and units')
   const original=measure
   let roll=.5
   measure=(id,time)=>original(id,time,()=>roll)
