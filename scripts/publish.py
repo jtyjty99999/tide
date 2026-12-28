@@ -20,9 +20,9 @@ def check(ok, msg):
         raise RuntimeError(msg)
 
 
-def run(*args, timeout=180):
+def run(*args, timeout=180, env=None):
     with LOG.open('ab') as log:
-        r = subprocess.run(args, stdout=subprocess.PIPE, stderr=log, timeout=timeout)
+        r = subprocess.run(args, stdout=subprocess.PIPE, stderr=log, timeout=timeout, env=env)
         if r.returncode:
             log.write(r.stdout)
             raise RuntimeError(Path(args[0]).name + ' 执行失败')
@@ -149,10 +149,16 @@ def upload(archive):
     check(any(t['name']=='upload_object' and args.keys()<=t['inputSchema']['properties'].keys()
               for t in schema.get('tools',[])), '上传工具未就绪')
     audit('upload '+ID+' '+str(archive))
+    # Only the large OSS upload bypasses the macOS system proxy.
+    env = os.environ.copy()
+    if sys.platform == 'darwin' and env.get('TIDE_UPLOAD_PROXY') != 'system':
+        env['NO_PROXY'] = env['no_proxy'] = '*'
     obj = json.loads(run(mc,'call',*opts,'--tool','upload_object','--args',json.dumps(args),
-                         '--timeout','1200000','--output','json',timeout=1230))
-    check(obj.get('success') and obj['file_hash']==hashlib.md5(archive.read_bytes()).hexdigest(),
-          '上传或文件校验失败')
+                         '--timeout','1200000','--output','json',timeout=1230,env=env))
+    if obj.get('success') is not True:
+        receipt('failed-upload.json',obj)
+        raise RuntimeError('知乎上传未成功 '+str(obj.get('error_type','unknown')))
+    check(obj['file_hash']==hashlib.md5(archive.read_bytes()).hexdigest(),'文件校验失败')
     receipt('upload.json',obj)
     return obj
 
@@ -209,9 +215,18 @@ def prepare_source():
             preview(ids['deploy_task_id'])
             return obj,ids
     else:
-        check(not build.exists(),'上一次上传无回执，请先核对超时或失败原因')
-        check_tools()
-        archive=package(tempfile.mkdtemp(dir=OUT))
+        if build.exists():
+            check(mode=='retry-transfer','上一次上传无成功回执，请先核对失败原因')
+            prior=load(build)
+            archive=Path(prior['archive'])
+            check((prior['project'],prior['version'],prior['sha256'])==(ID,VERSION,digest)
+                  and archive.resolve().is_relative_to(OUT.resolve()),'原始构建已过期')
+            with zipfile.ZipFile(archive) as z:
+                check(all(n=='web/index.html' or n.startswith('web/_tmp/') for n in z.namelist())
+                      and hashlib.sha256(z.read('web/index.html')).hexdigest()==digest,'包内容不匹配')
+        else:
+            check_tools()
+            archive=package(tempfile.mkdtemp(dir=OUT))
         check(cli('source_upload/precheck?project_id='+ID)['allowed'],'知乎预检未通过')
         receipt('build.json',dict(version=VERSION,project=ID,sha256=digest,archive=str(archive)))
         obj=upload(archive)
@@ -292,7 +307,7 @@ def ship():
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode',choices=['pages','push','zhihu','stage','pack','ship'])
+    parser.add_argument('mode',choices=['pages','push','zhihu','stage','pack','ship','retry-transfer'])
     mode=parser.parse_args().mode
     try:
         if mode=='ship':
@@ -309,7 +324,7 @@ if __name__=='__main__':
                 with tempfile.TemporaryDirectory(dir=OUT) as tmp:
                     print('校验通过',package(tmp).stat().st_size,'bytes')
             else:
-                zhihu(mode=='stage')
+                zhihu(mode in ('stage','retry-transfer'))
     except Exception as e:
         print('发布检查中止',str(e)[:180],LOG,file=sys.stderr)
         sys.exit(1)
