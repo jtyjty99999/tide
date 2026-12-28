@@ -229,4 +229,3 @@ function paintSchool(c,t,{w,h,event,underwater,points,scale}){
   }
   c.globalAlpha=1
 }
-window.addEventListener('resize',syncWeather)

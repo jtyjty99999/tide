@@ -209,6 +209,7 @@ function donate(s,id){
 }
 // Coordinates are top left corners in percent of the room, independent of screen size.
 const roomItems={
+  desk:['日记桌',18,48,13,20],
   television:['电视',56,48,11,20],calendar:['日历',83,11,8,16],
   jukebox:['音乐盒',34.5,48,10,19],
   cabinet:['标本柜',17.2,13.5,20.6,31.4],kitchen:['厨房',43,29,14,18],
@@ -232,7 +233,7 @@ function restAtHome(s){
 }
 function fresh(){
   const zero=()=>Array(species.length).fill(0)
-  const state={version:9,bulletins:[],plans:[],diaryClues:[],serial:0,individuals:[],records:{},tankNotes:sites.map(()=>[]),mounts:{},gifts:{},
+  const state={version:10,mode:"free",story:null,bulletins:[],plans:[],diaryClues:[],serial:0,individuals:[],records:{},tankNotes:sites.map(()=>[]),mounts:{},gifts:{},
     today:null,reports:[],lastReport:null,song:null,air:null,donations:zero(),layout:defaultLayout(),food:meals.map(()=>0),souvenirs:sites.map(()=>false),charms:sites.map(()=>false),worn:null,
     tanks:aquariums.map(a=>a.price?null:[]),seed:Math.floor(Math.random()*4294967296),time:420,energy:100,gold:120,lv:[1,1,1,0,1,0,1],bag:zero(),found:zero(),show:zero(),site:0,tool:1,
     visits:[0],patches:{},trap:null,night:0,sales:0,caged:0,sound:true,music:true,ambience:true}
@@ -282,6 +283,7 @@ function restore(data){
   if(!data.today)saved.today=null
   restorePlanner(saved,data)
   restoreJournal(saved)
+  restoreStory(saved)
   return saved
 }
 const medals=[
@@ -654,6 +656,21 @@ function coastLayout(s){
   dailyLayouts.set(n,{seed,rows})
   return rows.map(p=>({...p}))
 }
+// Per-species placement attempt, before habitat, available slots and tide.
+const placementRate=[1,.57,.28,.13,.055]
+function reserveDinner(s,rows){
+  if(s.site!==0||!neededForTask(s,0))return
+  for(const [id,n] of dinnerItems){
+    const dry=rows.filter(p=>p.bed===species[id].sign&&!p.gone&&!p.checked&&!p.opened&&!wet(s,p))
+    const available=dry.filter(p=>p.id===id).length
+    const need=Math.min(dry.length,n+1)-available
+    if(need<=0)continue
+    // Never refill a searched hole or replace a weather or time-specific encounter.
+    const spare=dry.filter(p=>p.id==null||p.id!==id&&!species[p.id].condition&&windows[p.id]==null)
+    spare.sort((a,b)=>Number(a.id!=null)-Number(b.id!=null))
+    for(const p of spare.slice(0,need)){p.id=id;p.sign=species[id].sign}
+  }
+}
 function populate(s){
   const map=coastLayout(s),site=sites[s.site],night=dark(s.time)
   const special=site.ids.find(i=>windows[i]!=null&&inWindow(s,i))
@@ -682,6 +699,8 @@ function populate(s){
       occupy(shuffle(dry.length?dry:options)[0],id)
     }
     if(!zone&&s.site===0&&s.time<540)occupy(rows[4],0)
+    // Give the common clam first choice of a dry double hole in each sand bank.
+    if(!s.site&&!rows.some(p=>p.id===0)&&rows.some(p=>p.bed==='hole'&&!wet(s,p)))settle(0)
     const anchors=[[8,48,1,16,17],[4,22,21,2,12],[9,29,31,night?6:5],[10,32,34,41,36],[7,42,45],[49,54,51,52],[58,59,64,night?62:57]][s.site]
     for(const i of anchors)if(!zone||Math.random()<.28)settle(i)
     const options=site.ids.filter(i=>species[i].latin&&!species[i].condition&&windows[i]==null&&weight(i,night)&&!rows.some(p=>p.id===i))
@@ -691,9 +710,10 @@ function populate(s){
     for(const id of shuffle(options).sort((a,b)=>Number(present.has(a))-Number(present.has(b)))){
       if(rows.filter(p=>p.id!=null).length>=limit)break
       const a=species[id]
-      if(Math.random()<(a.rarity<2?(zone?.73:1):night&&a.habit==='夜间'?.86:.47))settle(id)
+      const probability=placementRate[a.rarity]*(night&&a.habit==='夜间'?1.6:1)
+      if(Math.random()<probability)settle(id)
     }
-    if(s.site===0){settle(0);settle(48)}
+    if(s.site===0){if(Math.random()<.5)settle(0);settle(48)}
     if(s.site===1&&Math.random()<.5)settle(4)
     if(s.site===2){settle(night?6:5);settle(9)}
     if(s.site===3&&night)settle(40)
@@ -702,6 +722,7 @@ function populate(s){
     const treasures=site.ids.filter(i=>!species[i].latin)
     if(!zone&&!count(s.found)||Math.random()<.16)settle(roll(treasures,night))
   }
+  reserveDinner(s,map)
   return map
 }
 function searchable(s,p){
@@ -722,7 +743,9 @@ function offshore(s,p){return p.y<wadingLimit(s,p.x)-.001}
 function wet(s,p){return offshore(s,p)||p.band>0&&(phase(s.time)===2||phase(s.time)===1&&p.band===2)}
 function advance(s,minutes){
   if(s.air!=null)s.air=Math.max(0,s.air-minutes)
+  const before=s.time
   advanceClock(s,minutes)
+  if(s.story&&Math.floor((before+360)/1440)<Math.floor((s.time+360)/1440))storyEvent(s,'moon')
 }
 // Time ashore still moves the tide and matures traps. Only a dive consumes air.
 function advanceClock(s,minutes){
@@ -732,12 +755,13 @@ function advanceClock(s,minutes){
   if(s.plans.length)s.plans=s.plans.filter(p=>p.date>=day(s.time))
   if(Math.floor(s.time/180)!==before)s.patches={}
 }
-function price(s,i){return tools[i].cost[s.lv[i]]}
+function price(s,i){return i===1&&shovelLocked(s)?null:tools[i].cost[s.lv[i]]}
 function buy(s,i){
   const gold=price(s,i)
   if(gold==null||s.gold<gold)return false
   const previous=airSupply(s)
   s.gold-=gold;s.lv[i]++
+  if(i===4)storyEvent(s,'net')
   if(i===5&&s.air>0)s.air+=airSupply(s)-previous
   return true
 }
@@ -754,7 +778,8 @@ function travel(s,i){
   s.gold-=a.fare;s.site=i
   if(!s.visits.includes(i))s.visits.push(i)
   s.air=null
-  advance(s,travelMinutes[i])
+  advanceClock(s,travelMinutes[i])
+  storyShore(s)
   s.air=airSupply(s)
   return true
 }
@@ -774,6 +799,7 @@ function sell(s,id,qty){
   const gold=qty*sellPrice(s,species[id])
   tallyDay(s).income+=gold
   s.gold+=gold;s.sales+=gold
+  storyEvent(s,'sale',gold)
 }
 const effort=s=>wearing(s,3)?.5:1
 const trapCost=s=>3*effort(s)
@@ -784,7 +810,7 @@ function chance(s,a){
   if(!a.latin||!s.found[0]&&a.id===0)return 100
   return Math.min(wearing(s,4)?100:98,Math.round(91+(wearing(s,4)?15:0)-Math.min(66,a.price*.30)+(s.lv[a.tool]-1)*13+(dark(s.time)&&a.habit==='夜间'?6:0)))
 }
-function attempt(s,p,skill=0){
+function attempt(s,p,skill=0,manual=true){
   if(p.id==null)return
   const a=species[p.id], odds=chance(s,a)
   if(s.air===0||!patch(s).includes(p)||!visible(s,p)||!sites[s.site].ids.includes(p.id)||s.lv[5]<sites[s.site].dive||free(s)<1||s.energy<cost(s)||!odds||s.tool!==a.tool)return
@@ -796,15 +822,26 @@ function attempt(s,p,skill=0){
   const damage=!wearing(s,1)&&a.hurt&&Math.random()<(won?.16:.6)?Math.ceil(a.hurt/s.lv[0]):0
   p.gone=true
   s.energy=Math.max(0,s.energy-cost(s)-damage)
-  if(won)keep(s,p.id)
+  if(won&&keep(s,p.id)&&manual&&s.story){
+    const target={0:'clam',1:'razor',48:'crab',189:'fog'}[p.id]
+    if(target)storyEvent(s,target)
+  }
   advance(s,15)
   return {won,damage}
 }
+function trapCandidates(site,level){
+  return sites[site].ids.filter(i=>['虾类','蟹类'].includes(species[i].group)&&![5,28,36,48].includes(i)&&!species[i].condition&&windows[i]==null&&species[i].need<=level)
+}
 function drop(s,x=49,y=55){
   if(offshore(s,{x,y})||s.air===0||s.trap||s.energy<trapCost(s))return false
-  const pool=sites[s.site].ids.filter(i=>['虾类','蟹类'].includes(species[i].group)&&![5,28,36,48].includes(i)&&!species[i].condition&&windows[i]==null&&species[i].need<=s.lv[4])
+  const pool=trapCandidates(s.site,s.lv[4])
   if(!pool.length)return false
   s.trap={site:s.site,x,y,ready:s.time+trapMinutes(s),loot:Array.from({length:s.lv[4]+1},()=>roll(pool,dark(s.time+trapMinutes(s)/2)))}
+  if(!s.site&&pendingQuest(s,'shrimp')){
+    s.trap.storyDrop=true
+    const prawns=pool.filter(i=>species[i].group==='虾类')
+    if(prawns.length&&!s.trap.loot.some(id=>prawns.includes(id)))s.trap.loot[0]=roll(prawns,dark(s.time))
+  }
   s.energy-=trapCost(s);advance(s,10);return true
 }
 function haul(s){
@@ -813,6 +850,7 @@ function haul(s){
   if(!t||t.site!==s.site||offshore(s,t)||t.ready>s.time)return caught
   while(free(s)&&t.loot.length){
     const id=t.loot.shift();keep(s,id,true);caught.push(id);s.caged++
+    if(t.storyDrop&&species[id].group==='虾类')storyEvent(s,'shrimp')
   }
   if(!t.loot.length)s.trap=null
   return caught

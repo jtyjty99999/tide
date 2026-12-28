@@ -41,6 +41,7 @@ async function run(){
     },labelsBySegment)
     await page.goto(pathToFileURL(process.argv[2]||__dirname+'/index.html').href)
     await page.locator('#launch').waitFor({state:'detached'})
+    await page.evaluate(()=>document.querySelector('#profiles [data-slot="1"]:is([data-choice=continue],[data-choice=free])').click())
     assert.deepEqual(await page.evaluate(()=>plays),[])
     await page.locator('#skipGuide').tap()
     const expect=async (...names)=>{

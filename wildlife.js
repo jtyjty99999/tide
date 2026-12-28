@@ -178,7 +178,10 @@ function updateAnimal(a,dt,automatic=false,paintRoam=true){
       break
     case 'hide':
       if(busy&&distanceTo(a)<=reach()*1.3){a.age=0;a.duration=1200}
-      else moveAnimal(a,'peek',a.side*22,kind==='burrow'?5:-12,2200)
+      else{
+        moveAnimal(a,'peek',a.side*22,kind==='burrow'?5:-12,2200)
+        if(!automatic&&p.id===48&&distanceTo(a)<=reach()*1.5&&storyEvent(s,'watch')){hud();save()}
+      }
       break
     case 'peek':
       if(wearing(s,2))break
@@ -196,7 +199,7 @@ let nextRoamPaint=0
 function tick(now){
   requestAnimationFrame(tick)
   if(!document.hidden&&['tank','museum','home'].includes(menu))swimFrame(now)
-  if(document.hidden||menu||daily.open||!lastFrame){lastFrame=now;return}
+  if(document.hidden||menu||daily.open||discovery.open||!lastFrame){lastFrame=now;return}
   const dt=now-lastFrame
   if(dt<32)return
   lastFrame=now

@@ -9,7 +9,7 @@ for(const [,name,ext] of art.matchAll(/url\(assets\/(\w+)\.(png|webp)\)/g)){
   const bytes=Buffer.from(packed.split('base64,')[1].split("'")[0],'base64')
   assert.ok(bytes.equals(fs.readFileSync(__dirname+'/assets/'+name+'.'+ext)),name)
 }
-vm.runInNewContext(['weather','world','records'].map(name=>fs.readFileSync(__dirname+'/'+name+'.js','utf8')).join('\n')+`
+vm.runInNewContext(['quests','weather','world','records'].map(name=>fs.readFileSync(__dirname+'/'+name+'.js','utf8')).join('\n')+`
 {
   // These scenarios assume ordinary, sellable catches. See test-journal.cjs for stars.
   const measureActual=measure
@@ -396,7 +396,7 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/motion.js','utf8')+`
 `,{assert,console})
 
 // Replay the movement state machine with explicit frame deltas.
-vm.runInNewContext(['weather','world','records','graphics','wildlife'].map(name=>fs.readFileSync(__dirname+'/'+name+'.js','utf8')).join('\n')+`
+vm.runInNewContext(['quests','weather','world','records','graphics','wildlife'].map(name=>fs.readFileSync(__dirname+'/'+name+'.js','utf8')).join('\n')+`
   const s=fresh(),px=40,py=50
   let busy=true
   const notify=()=>{},sound=()=>{}
@@ -547,7 +547,7 @@ console.log('OK: frontal arm projection, alternating kicks, progressive immersio
   console.log('OK: grouped patch notes, latest version and build count')
 }
 
-vm.runInNewContext(['weather','world','specimens'].map(name=>fs.readFileSync(__dirname+'/'+name+'.js','utf8')).join('\n')+`
+vm.runInNewContext(['quests','weather','world','specimens'].map(name=>fs.readFileSync(__dirname+'/'+name+'.js','utf8')).join('\n')+`
   const ids=Object.values(portraitSheets).flat().filter(i=>i!=null)
   assert.equal(ids.length,portraits.size,'Duplicate species ID in portrait sheets')
   assert.deepEqual(ids.sort((a,b)=>a-b),marineLife.filter(a=>a.id>=65).map(a=>a.id))

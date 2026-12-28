@@ -12,6 +12,7 @@ async function review(){
     page.on('pageerror',error=>{throw error})
     await page.goto(pathToFileURL(process.argv[2]||'index.html').href)
     await page.waitForSelector('#launch',{state:'detached'})
+    await page.evaluate(()=>document.querySelector('#profiles [data-slot="1"]:is([data-choice=continue],[data-choice=free])').click())
     await page.locator('#skipGuide').click()
     await page.evaluate(()=>{
       command('map')

@@ -11,7 +11,7 @@ fs.mkdirSync(out, { recursive: true })
 const files = ['beach', 'hero', 'angles', 'diver', 'items', 'species', 'habitats', 'coastal', 'tropics', 'terrain','cottage','aquariums','pacific','oceanlife','provisions']
 const phone = process.argv.includes('--mobile')
 const source = Object.fromEntries(files.map(name => [name, 'assets/'+name+'.png']))
-for(const sheet of ['weatherlife','gramophone','crabs','prawns','shells','cowries','inshore','lagoon','offshore','reefFish','details','sandcrab','rockShore','mangrove','mangroveFlood','forestFinds','tidalFinds','starReef','whaleBay','kelpForest','lavaCape','coralHall','sandSigns','mudDens','reefDens'])source[sheet]='assets/'+sheet+'.webp'
+for(const sheet of ['homecoming','summer1978','storyphotos','storybook','townfolk','weatherlife','gramophone','crabs','prawns','shells','cowries','inshore','lagoon','offshore','reefFish','details','sandcrab','rockShore','mangrove','mangroveFlood','forestFinds','tidalFinds','starReef','whaleBay','kelpForest','lavaCape','coralHall','sandSigns','mudDens','reefDens'])source[sheet]='assets/'+sheet+'.webp'
 Object.assign(source,{shore:'mobile/assets/shore.png'})
 async function build(){
 const images = {}
@@ -53,7 +53,7 @@ const result = read('index.html')
   .replace('<link rel="stylesheet" href="style.css">', () => '<style>'+cssAssets(read('style.css'))+'</style>')
   .replace('<link rel="stylesheet" href="mobile/mobile.css">', () => '<style>'+cssAssets(read('mobile/mobile.css'))+'</style>')
   .replace(/<script src="(\w+\.js)"><\/script>/g, (_, file) => {
-    if(!['weather.js','forecast.js','world.js','records.js','journal.js','graphics.js','coastLayers.js','scenery.js','motion.js','wildlife.js','camera.js','house.js','supplies.js','specimens.js','expansion.js','soundscape.js','game.js'].includes(file))throw Error(file)
+    if(!['quests.js','story.js','weather.js','forecast.js','world.js','records.js','journal.js','graphics.js','coastLayers.js','scenery.js','motion.js','wildlife.js','camera.js','house.js','supplies.js','specimens.js','expansion.js','soundscape.js','game.js'].includes(file))throw Error(file)
     const code = cssAssets(read(file)).replace(/'assets\/(\w+)\.png'/g, (_, name) => 'gameImages.'+name)
     return '<script>\n'+code+'\n</script>\n'
   })
@@ -71,6 +71,10 @@ const note = `《潮间日记》  ·  赶海物语  v${version}
 
 把压缩包解压到自己的电脑，双击 Play.html，用新版 Chrome、Edge 或 Safari 打开。
 如果聊天软件里只有预览，请先保存到本地。游戏本身无需联网，点开图鉴中的外部资料时才需要网络。
+
+选择旅程
+  选空存档进入故事模式，跟随爷爷的日记回到小镇。点「日记」看任务和照片。
+  自由模式保留原有玩法，之后可在选档页接入故事。在海边点问号，选择「保存并切换」。
 
 从月牙湾开始
   选沙铲，点击沙滩上的两个小孔。戴手套靠近沙蟹洞，停下等它探头再点。

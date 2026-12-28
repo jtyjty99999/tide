@@ -31,6 +31,7 @@ async function profile(){
     })
     await page.goto(pathToFileURL(process.argv[2]||'index.html').href)
     await page.waitForSelector('#launch',{state:'detached'})
+    await page.evaluate(()=>document.querySelector('#profiles [data-slot="1"]:is([data-choice=continue],[data-choice=free])').click())
     await page.locator('#skipGuide').tap()
     await page.evaluate(()=>{
       s.seed=20261226;s.lv.fill(3);s.gold=10000;s.sound=false;s.patches={}

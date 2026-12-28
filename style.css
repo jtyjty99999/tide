@@ -920,3 +920,261 @@ article>.seal,article>.action,article>.pending{display:flex;margin:8px auto}
 @media(max-height:555px){
   #hud .eventFlag{top:90px;font-size:12px}
 }
+
+/* 2.0 · The saved journeys, opening comic and grandfather's diary. */
+#profiles,#comic{margin:auto;max-width:none;max-height:none;width:100%;height:100%;border:none;padding:0;overflow:auto;color:var(--ink);overscroll-behavior:contain}
+#profiles[open],#comic[open]{display:flex;padding:calc(var(--st,0px) + 14px) 12px calc(var(--sb,0px) + 16px)}
+#profiles{background:linear-gradient(#14384655,#0d3148ad),url(assets/beach.png) center/cover}
+#profiles::backdrop,#comic::backdrop{background:#163b46}
+.logbook{width:min(650px,100%);margin:auto;background:#fff4d4;border:4px solid #522f20;border-radius:20px;overflow:hidden;box-shadow:0 6px #603627,0 15px 38px #092a3677}
+.jacket{background:linear-gradient(0deg,#112536a6,transparent 78%),url(assets/storyphotos.webp) 100% 0 /200% 300%;aspect-ratio:2.68;display:flex;flex-direction:column;justify-content:end;align-items:start;padding:4%;color:white;text-shadow:0 2px 3px #2b1a11;border-bottom:3px solid var(--ink)}
+.jacket strong{font-size:clamp(29px,5vw,44px);letter-spacing:.16em;color:#fff8d8}
+.jacket span{letter-spacing:.12em;font-size:14px}
+.logbook main{padding:15px 4%}
+.logbook h3,.chapterLine,.bookTools,#comic header,#comic footer{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0}
+.logbook h3{font-size:19px}
+.logbook small,.chapterLine small,.errand small{font-size:13px;color:#885a3b;display:block}
+.logbook section{display:flex;gap:13px;align-items:center;background:#fffcf0;border:2px solid #e7be83;border-radius:12px;margin-top:10px;padding:12px}
+.logbook em{font:italic bold 23px Georgia;color:#ae6a36}
+.logbook footer{margin-left:auto;display:flex;gap:6px;align-items:center;justify-content:end}
+.logbook button{font-size:14px;background:#f9e5b6;color:#68432c;border:1px solid #deb274;border-radius:8px;padding:8px 12px;box-shadow:0 2px #c18449}
+.logbook .primary{background:#1e8178;color:#fff;border-color:#19645c;box-shadow:0 2px #16544e}
+.logbook .erase{color:#ab422d;border:none;background:none;box-shadow:none;padding:6px}
+.logbook p{margin:14px 0 4px;font-size:14px;color:#805436;line-height:1.7}
+#comic{background:radial-gradient(ellipse at 45% 36%,#294958,#0d202e);color:#fff1ca}
+.strip{margin:auto;width:min(100%,980px,135dvh)}
+#comic header,#comic footer{font-size:15px;letter-spacing:.08em;padding:12px 0}
+#comic header button{color:#d9dfdb;min-height:36px}
+.panels{display:block;position:relative;width:100%;overflow:hidden;border:6px solid #fff8df;background:#f9e3b6;box-shadow:0 6px 18px #071a2a66;aspect-ratio:2.45;animation:expose .6s ease both}
+.frameArt{display:block;width:100%;background-repeat:no-repeat;pointer-events:none}
+.snapshot{aspect-ratio:2.68;background-image:url(assets/storyphotos.webp);background-size:200% 300%}
+.storyboard{aspect-ratio:1.799;background-image:url(assets/storybook.webp);background-size:200% 200%}
+.panels .frameArt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100%,var(--fill));animation:revealPage .9s ease both}
+.panels .snapshot{--fill:112%}
+.panels .storyboard{--fill:108%}
+.panels b{position:absolute;bottom:6%;left:3%;background:#fff1c9;color:var(--ink);border:2px solid;padding:5px 15px;font-size:clamp(14px,2vw,21px);box-shadow:3px 3px #452d24;transform:rotate(-2deg)}
+.lines{font:600 clamp(17px,2.1vw,23px)/1.7 'Songti SC',serif;padding:2.5% 1%;min-height:7em;animation:expose .48s .2s ease both}
+.lines p{margin:0 0 .45em;color:#fff}
+.lines strong{color:#ffd892}
+#comic footer{border-top:1px solid #ffffff40}
+#comic footer button{min-height:38px}
+@keyframes expose{from{opacity:0;translate:0 9px}to{opacity:1;translate:0 0}}
+@keyframes revealPage{from{clip-path:inset(0 90% 0 0)}to{clip-path:inset(0)}}
+@media(prefers-reduced-motion:reduce){#comic *{animation:none}}
+#hud .questHud{left:var(--gap);top:calc(var(--gap) + 298px);display:flex;align-items:center;padding:0 3px;border-width:2px;font-size:14px}
+.questHud button{padding:7px;min-height:35px}
+.questHud button+button{color:#217573;border-left:1px solid #dca467}
+.portrait{display:block;width:100%;aspect-ratio:1;background:url(assets/townfolk.webp) 0 0/200% 200% no-repeat}
+.face1{background-position:100% 0}.face2{background-position:0 100%}.face3{background-position:100% 100%}
+.diaryTable .portrait{height:100%;width:auto;filter:drop-shadow(0 4px 2px #552e2073)}
+.townTalk{display:grid;grid-template-columns:35% 1fr;align-items:center;gap:14px;background:#fff3cd;border:2px solid #dfb16d;border-radius:13px;padding:16px;font-size:16px}
+.townTalk p,.inkPage p{line-height:1.8;margin:10px 0}
+.bookTools{border-top:2px dashed #d5a566;padding:10px 0 0;margin-top:14px;color:#1c6863}
+.bookTools button,.errand button:not(.action){min-height:35px;color:#18665f}
+.chapterLine{margin-bottom:12px;font-size:18px}
+.errand{display:flex;justify-content:space-between;align-items:center;border-left:4px solid #e5b876;padding:10px 12px;gap:12px;margin-bottom:8px;background:#f8dda7;border-radius:5px}
+.errand.live{background:#fff8dc;border-color:#399580}
+.errand small{margin-top:4px;line-height:1.6}
+.errand aside{text-align:center}
+.errand aside button{display:block;margin:auto}
+@media(max-width:620px){
+  .logbook section{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;padding:9px 12px}
+  .logbook footer{grid-column:1/-1;width:100%}
+  .logbook footer .primary,.logbook [data-choice=free]{flex:1}
+  .logbook section b{font-size:15px}
+  .logbook p,.logbook h3 small{font-size:12px}
+  .logbook main{padding:10px 12px 14px}
+  .logbook button{padding:7px 9px}
+  .jacket{aspect-ratio:2.55;background-size:240% 300%}
+  .jacket span{font-size:12px}
+  .panels{aspect-ratio:1.68;border-width:4px}
+  .panels .snapshot{--fill:163%}
+  .panels b{padding:3px 9px}
+  .lines{min-height:10.5em;padding:20px 3px}
+  #comic header,#comic footer{font-size:13px;letter-spacing:0}
+  #comic .action{padding-inline:9px;min-width:72px}
+  .chapterLine{font-size:15px;flex-wrap:wrap}
+  .errand{padding:9px;gap:6px}
+  .errand .action{min-width:70px;padding-inline:8px}
+  .bookTools{font-size:13px}
+  .townTalk{display:block;font-size:15px;padding:12px}
+  .townTalk .portrait{width:42%;margin:auto}
+  .townTalk h3{text-align:center}
+}
+@media(orientation:landscape) and (max-height:555px){
+  #hud .questHud{top:calc(var(--st) + 176px);font-size:12px}
+  .strip{width:min(94%,210dvh)}
+  .panels{width:50%;float:left;aspect-ratio:1.73;margin-right:3%}
+  .panels .snapshot{--fill:160%}
+  #comic header,#comic footer{clear:both;padding:4px 0}
+  .lines{font-size:15px;padding:2px 0}
+}
+
+/* The journal has an outer leather cover, two paper blocks and a sewn gutter. */
+#panel:has(.volume),#panel:has(.loosePrint){
+  width:min(970px,96vw);max-height:94dvh;overflow:visible;
+  background:linear-gradient(105deg,#99512f,#672f1d 48%,#4e271d 50%,#8a4327 53%,#703b24);
+  border:3px solid #432515;padding:0 11px 15px;
+  box-shadow:inset 0 0 0 2px #bf7847,0 5px #4b2115,0 15px 35px #24180f60
+}
+#panel:has(.volume) header,#panel:has(.loosePrint) header{color:#fce1a9;text-shadow:1px 2px #431d13;border:0;padding:7px 4px}
+#panel:has(.volume) h2,#panel:has(.loosePrint) h2{font:700 20px 'Kaiti SC','STKaiti',serif;letter-spacing:.14em}
+#panel:has(.volume) header .mini,#panel:has(.loosePrint) header .mini{background:#f1cb8b;color:#56351e;box-shadow:none;width:30px;height:30px}
+#paper:has(.volume){border-radius:6px;background:#f9edca;box-shadow:0 2px #c2a579,0 4px #f9e5af,0 6px #a5865d,0 8px #592c14;padding:0;overflow:hidden}
+.volume{display:flex;flex-direction:column;max-height:calc(94dvh - 70px);color:#503622}
+.volume>.tabs{position:relative;gap:9px;margin:0;justify-content:center;background:#753921;padding:0 5px}
+.volume>.tabs button{flex:0 1 140px;padding:6px 7px;min-height:34px;font-size:14px;border:0;background:#478782;color:white;border-radius:7px 7px 0 0;box-shadow:inset 0 -4px 7px #351a1744}
+.volume>.tabs button:nth-child(2){background:#bb6d45}
+.volume>.tabs button:nth-child(3){background:#686f50}
+.volume>.tabs button.active{background:#f7e7bd;color:#5a301c;box-shadow:none}
+.leaves{display:grid;grid-template-columns:1fr 1fr;overflow:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin}
+.leaf{position:relative;min-width:0;padding:30px 38px;font-family:'Kaiti SC','STKaiti',KaiTi,'Songti SC',serif;
+  background:linear-gradient(var(--pageSide),#bc855937,transparent 4%,transparent 86%,#b3854d25 94%,#8755295e 99.6%,#4a2b18aa),
+    radial-gradient(ellipse at 12% 79%,#be843014,transparent 40%),
+    repeating-linear-gradient(0deg,transparent 0 31px,#af89632b 31px 32px),#fbefcc}
+.verso{--pageSide:90deg}
+.recto{--pageSide:270deg;transform-origin:0 50%;animation:pageCurl .42s ease-out}
+.verso:after{content:"";position:absolute;right:-8px;top:5%;bottom:5%;width:15px;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 42px,#663b20 42px 44px,#f0ca89 44px 46px,#603518 46px 47px,transparent 47px 57px)}
+.leaf h3{font-size:25px;font-weight:700;margin:12px 0 18px;color:#673d23}
+.leaf p{font:500 19px/32px 'Kaiti SC','STKaiti',KaiTi,'Songti SC',serif;margin:14px 0;text-align:justify}
+.inkPage>small,.turnLeaves small{font-size:14px;color:#815739}
+.inkPage strong{display:block;text-align:right;font-size:20px;margin:10px 0 20px}
+.inkPage .pencil{font-size:17px;line-height:1.8;color:#2e625f}
+.volume .bookTools{margin:0;padding:3px 18px;background:#ecd7a9;font-size:14px;border-top:1px solid #c2a37d}
+.volume .action{font:600 14px/1.4 'PingFang SC',sans-serif;border:1px solid #185649;box-shadow:0 2px #13473e;background:#28796b;padding:8px 12px;min-width:74px}
+.volume .action.gold{background:#984933;color:#fff7e1;border-color:#7e3620;box-shadow:0 2px #6a311e}
+.turnLeaves{display:flex;align-items:center;justify-content:space-between;gap:6px;border-top:1px dashed #af8558;margin-top:20px;padding-top:10px}
+.turnLeaves button{min-height:36px;color:#34736e}
+.assignments .recto{font-family:inherit;padding:22px 24px 26px 32px;max-height:min(66dvh,650px);overflow:auto;scrollbar-width:thin}
+.assignments .errand,.assignments .errand.live{background:transparent;border:0;border-bottom:1px dashed #bc956b;border-radius:0;margin:0;padding:10px 0}
+.assignments .errand.live b{color:#18594f}
+.assignments .errand aside button:not(.action){font-size:13px;min-height:29px}
+.assignments .chapterLine{flex-wrap:wrap;font-family:'Kaiti SC','STKaiti',serif;font-size:19px}
+.assignments .verso>.frameArt{border:6px solid #fff8e2;box-shadow:0 3px 5px #72461e66;transform:rotate(-2deg)}
+.assignments .verso .mountPhoto{max-width:260px;margin:22px auto 0}
+.mountPhoto{display:block;position:relative;width:100%;white-space:normal;color:#68452e;transform:rotate(-1.7deg);font-size:17px;font-weight:600;margin:7px 0;opacity:1!important}
+.mountPhoto:nth-child(2n){transform:rotate(1.55deg)}
+.photoWell{display:block;position:relative;width:100%;padding:2%;aspect-ratio:2.48;background:#74492117;box-shadow:inset 0 0 15px #82563327;margin-bottom:5px}
+.photoPaper{position:absolute;inset:0;display:grid;place-items:center;padding:2%;background:#fffbec;box-shadow:1px 3px 6px #53281063;transition:transform .24s}
+.photoPaper .snapshot{box-shadow:inset 0 0 10px #402b2240}
+.photoWell i{position:absolute;top:-2px;left:-2px;width:10%;aspect-ratio:1;clip-path:polygon(0 0,100% 0,0 100%);background:linear-gradient(135deg,#b8844f,#70452a 27%,#a86d3f 29% 39%,#4c2916 44%,#bc8550 46%,#55311e 50%)}
+.photoWell i:nth-of-type(2){left:auto;right:-2px;transform:rotate(90deg)}
+.photoWell i:nth-of-type(3){top:auto;bottom:-2px;transform:rotate(-90deg)}
+.photoWell i:nth-of-type(4){inset:auto -2px -2px auto;transform:rotate(180deg)}
+.vacant .photoPaper{background:#b9935030;border:1px solid #b69262;box-shadow:none}
+.vacant .photoPaper:before{content:"未寻回";font-size:13px;letter-spacing:.15em;color:#946339}
+.vacant{filter:none;color:#8a6847}
+.mountPhoto:not(:disabled):hover .photoPaper{transform:translate(1%,-4%) rotate(1deg)}
+.album .leaf,.insertions{display:grid;grid-template-columns:1fr;gap:10px;align-content:center;justify-items:center}
+.album .leaf{padding-block:20px}
+.album .mountPhoto{width:min(100%,32dvh)}
+.insertions .mountPhoto{max-width:290px}
+.insertions:has(:nth-child(3)){grid-template-columns:1fr 1fr;min-height:100%;gap:24px 15px}
+#panel:has(.loosePrint){background:none;border:none;box-shadow:none;width:min(810px,94vw)}
+#paper:has(.loosePrint){padding:12px;overflow:auto}
+.loosePrint{perspective:1300px;animation:pullOut .45s ease-out}
+.loosePrint>button{display:block;width:100%;white-space:normal}
+.printCard{position:relative;display:block;transform-style:preserve-3d;transition:transform .55s}
+.flipped .printCard{transform:rotateY(180deg)}
+.frontPrint,.backPrint{display:block;background:#fffaf0;padding:2%;box-shadow:0 4px 14px #34181977;-webkit-backface-visibility:hidden;backface-visibility:hidden;font-family:'Kaiti SC','STKaiti',serif;font-size:21px}
+.frontPrint b{display:block;margin:12px auto 4px}
+.backPrint{position:absolute;inset:0;transform:rotateY(180deg);text-align:left;display:flex;flex-direction:column;justify-content:center;padding:6%;background:repeating-linear-gradient(#fff9e7 0 31px,#e1d7b9 31px 32px);line-height:1.6;gap:8px}
+.backPrint em{color:#ae5034;align-self:end;border:2px solid;padding:0 7px;transform:rotate(-7deg)}
+.loosePrint .bookTools{background:#fff1d1;border:none;border-radius:8px;padding:5px 14px}
+@keyframes pageCurl{from{transform:perspective(1100px) rotateY(-54deg);filter:brightness(.76)}to{transform:perspective(1100px) rotateY(0)}}
+@keyframes pullOut{from{transform:scale(.72) rotate(-5deg);opacity:.35}}
+@media(max-width:800px),(max-height:550px){
+  #panel:has(.volume){width:min(98%,550px);padding:0 6px 12px}
+  #panel:has(.volume) header{padding:5px}
+  .leaves{display:block;position:relative;background:#f9ebc6;border-left:7px double #996540;box-shadow:inset 9px 0 13px #7c511c38}
+  .volume{max-height:calc(92dvh - 62px)}
+  .leaf,.assignments .recto{--pageSide:270deg;padding:18px 15px 12px 22px;overflow:visible;max-height:none}
+  .leaf p{font-size:17px;line-height:1.82}
+  .leaf h3{font-size:22px;margin:7px 0}
+  .verso:after{display:none}
+  .assignments .verso{display:none}
+  .album .leaf,.insertions,.insertions:has(:nth-child(3)){display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:0}
+  .album .leaves{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;padding:24px 14px 18px 22px}
+  .album .leaf{display:contents}
+  .mountPhoto{font-size:14px}
+  .volume .bookTools{font-size:13px;padding-inline:9px}
+  .backPrint{font-size:16px;line-height:1.55}
+  .loosePrint .bookTools{font-size:14px}
+  .frontPrint{min-height:190px;display:flex;flex-direction:column;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){.volume .leaf,.loosePrint{animation:none}.printCard,.photoPaper{transition:none}}
+
+@media(prefers-reduced-motion:no-preference){
+  #panel.openingBook:has(.volume){perspective:1450px;animation:expose .28s ease-out}
+  #panel.openingBook:has(.volume):after{
+    content:"潮 间 日 记";display:grid;place-items:center;position:absolute;inset:-2px -2px -2px 50%;
+    font:700 clamp(20px,4vw,36px) 'Kaiti SC',serif;color:#fcd991;text-shadow:0 2px #432117;
+    border-radius:3px 15px 15px 3px;border:3px solid #50291c;outline:1px dashed #f2bd76;outline-offset:-12px;
+    background:linear-gradient(90deg,#4e2216,#814026 6%,#602918 8%,#914b2c 11%,#71301c 90%,#5c2415);
+    box-shadow:inset 0 0 0 3px #a86135,0 5px 14px #412317aa;transform-origin:left center;
+    pointer-events:none;animation:unbind .68s ease-out both;backface-visibility:hidden
+  }
+  @keyframes unbind{from{transform:rotateY(0)}to{transform:rotateY(-170deg);visibility:hidden}}
+}
+@media(max-width:800px),(max-height:550px){#panel.openingBook:has(.volume):after{left:-2px}}
+
+.taskRefs{display:flex;flex-wrap:wrap;gap:4px 11px;margin:4px 0}
+.taskRefs button{font:600 13px/1.5 'PingFang SC',sans-serif;color:#1f655c;min-height:34px}
+.needed{display:inline-block;font-size:12px;color:#87371b;background:#ffdda1;border:1px solid #c98845;border-radius:5px;margin-left:5px;padding:1px 4px;white-space:nowrap}
+#discovery,#saleCheck{margin:auto;border:none;color:var(--ink);max-height:92dvh;scrollbar-width:thin}
+#discovery::backdrop,#saleCheck::backdrop{background:#0b1b28c9;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#discovery{width:min(700px,96vw);padding:16px;background:none;text-align:center}
+.newMemory{color:#fff0c4;padding:8px 0}
+.memoryHeading{font-size:18px;color:#ffdb87;letter-spacing:.18em}
+.newPrint{margin:24px auto 26px;padding:2.5% 2.5% 3.5%;background:#fff9e6;transform:rotate(-2deg);box-shadow:0 4px 14px #140e0877,0 0 42px #ffce6566;color:#573619}
+.newPrint h2{font:700 clamp(21px,4vw,30px) 'Kaiti SC',KaiTi,serif;letter-spacing:.14em;padding-top:3%}
+.newMemory p{color:#fff9e9;max-width:26em;margin:0 auto 14px;font:500 18px/1.8 'Kaiti SC',KaiTi,serif}
+.newMemory small{display:block;margin:14px auto;color:#ffdea0}
+.newMemory .action{margin:6px auto;padding:10px 28px}
+#saleCheck{width:min(425px,93vw);padding:20px;background:#fff3ce;border:3px solid #653922;border-radius:16px;box-shadow:var(--rim),var(--shadow)}
+#saleCheck h2{font-size:19px;line-height:1.6;margin-bottom:7px}
+#saleCheck footer{margin-top:14px;display:flex;justify-content:end;gap:8px;flex-wrap:wrap}
+#saleCheck .action{font-size:14px;min-width:58px;padding:8px 10px}
+#saleCheck [data-sale=yes]{background:#a34a32;box-shadow:0 2px #52291b}
+@media(prefers-reduced-motion:no-preference){
+  #discovery[open] .newPrint{animation:uncoverMemory .58s cubic-bezier(.17,.9,.25,1.18)}
+  #discovery[open] .newMemory p{animation:expose .35s .32s both}
+  @keyframes uncoverMemory{from{transform:translateY(60px) scale(.55) rotate(9deg);opacity:0}}
+}
+@media(max-height:520px) and (orientation:landscape){
+  #discovery{padding:4px;max-height:98dvh}
+  .newPrint{width:48%;float:left;margin:6px 5% 10px 2%}
+  .memoryHeading{margin-bottom:12px}
+  .newMemory p{max-width:none;font-size:16px}
+}
+
+.chapterChoice{margin:12px 0 18px;padding:12px 10px 15px;border-block:1px dashed #b18251;background:#f5ddac80;text-align:center}
+.chapterChoice strong{font:700 23px 'Kaiti SC',KaiTi,serif;color:#88492e;letter-spacing:.16em}
+.chapterChoice p{font-size:16px;line-height:1.6;margin:7px 0 13px;text-align:center}
+.chapterChoice button{margin:3px 6px;font-size:14px;min-height:36px}
+.chapterChoice button+button,.replayChapter{color:#25625d}
+.replayChapter{font-size:16px;margin:8px 0 0;min-height:36px}
+#comic header{letter-spacing:0}
+#comic header button{flex-shrink:0}
+@media(max-width:360px){.chapterChoice .action{padding-inline:7px}.chapterChoice button{margin-inline:2px}}
+
+.flashback{aspect-ratio:762/506;background-image:url(assets/summer1978.webp)}
+@media(orientation:portrait),(min-height:556px){
+  .strip.chapterFilm{width:min(100%,860px,83dvh)}
+  .chapterFilm .panels{aspect-ratio:762/506}
+  .chapterFilm .panels .storyboard{--fill:120%}
+  .chapterFilm .panels .flashback{--fill:100%}
+  .chapterFilm .panels .snapshot{--fill:180%}
+}
+
+.homecoming{aspect-ratio:2;background:url(assets/homecoming.webp) center top / 100% 200% no-repeat}
+.homecoming.arrival{background-position:center bottom}
+.photoWell:has(.childhood){aspect-ratio:1.92}
+.panels .homecoming{--fill:120%}
+@media(min-width:621px) and (min-height:556px){
+  .strip:not(.chapterFilm){width:min(980px,100%,104dvh)}
+  .strip:not(.chapterFilm) .panels{aspect-ratio:2}
+  .strip:not(.chapterFilm) .panels .homecoming{--fill:100%}
+  .strip:not(.chapterFilm) .panels .snapshot{--fill:134%}
+  .strip:not(.chapterFilm) .panels .storyboard{--fill:100%}
+}

@@ -12,6 +12,7 @@ async function run(){
     const open=async()=>{
       await page.goto(pathToFileURL(process.argv[2]||__dirname+'/index.html').href)
       await page.waitForSelector('#launch',{state:'detached'})
+      await page.evaluate(()=>document.querySelector('#profiles [data-slot="1"]:is([data-choice=continue],[data-choice=free])').click())
     }
     const shot=async name=>{
       if(!process.argv[3])return

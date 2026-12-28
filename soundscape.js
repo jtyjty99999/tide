@@ -63,7 +63,7 @@ const soundscape=(()=>{
       return
     }
     if(document.hidden)return
-    const scene=menu==='market'||menu==='museum'?menu:!el('house').hidden?'home':coasts[s.site]
+    const scene=menu==='comic'?'home':menu==='town'?'market':menu==='market'||menu==='museum'?menu:!el('house').hidden?'home':coasts[s.site]
     const ambience=scene==='grove'?'creek':scene==='rock'||scene==='beach'?'surf':coasts.indexOf(scene)>=3?'water':''
     const track=scene==='home'&&s.layout.jukebox&&s.visits.includes(s.song)?coasts[s.song]:scene
     replace(score,s.music?track:'',.48)
@@ -85,7 +85,7 @@ const soundscape=(()=>{
   function resume(){if(ctx)wake()}
   // Walking and skipping the guide are also valid first gestures.
   for(const event of ['click','keydown'])document.addEventListener(event,e=>{
-    if(e.isTrusted&&e.target.closest?.('[data-act="sound"]')==null&&ctx?.state!=='running')wake()
+    if(activeSlot&&e.isTrusted&&e.target.closest?.('[data-act="sound"]')==null&&ctx?.state!=='running')wake()
   },true)
   return {sync,wake,pause,resume}
 })()

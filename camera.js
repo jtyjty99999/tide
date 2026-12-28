@@ -112,13 +112,13 @@ function activateCamera(){
     if(moved&&e.detail){e.stopImmediatePropagation();e.preventDefault();moved=false}
   },true)
   scene.addEventListener('wheel',e=>{
-    if(menu||e.ctrlKey||e.metaKey)return
+    if(discovery.open||menu||e.ctrlKey||e.metaKey)return
     e.preventDefault();view.follow=false
     const k=e.deltaMode===1?22:1
     aimCamera(view.x+(e.deltaX+(e.shiftKey?e.deltaY:0))*k,view.y+(e.shiftKey?0:e.deltaY*k))
   },{passive:false})
   document.addEventListener('keydown',e=>{
-    if(menu||e.altKey||e.metaKey||e.ctrlKey)return
+    if(discovery.open||menu||e.altKey||e.metaKey||e.ctrlKey)return
     const step={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
     if(step){e.preventDefault();view.follow=false;aimCamera(view.x+step[0]*62,view.y+step[1]*62)}
     if(e.key==='Home'){e.preventDefault();recenter()}

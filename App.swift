@@ -50,6 +50,8 @@ final class TideApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUI
         if testing {
             webView.evaluateJavaScript("""
             (() => {
+              openProfiles()
+              document.querySelector('[data-choice=free]').click()
               const check = localStorage.getItem('tidal-journal-1')
               if (!check || !document.querySelector('.intro')) throw Error('initialization')
               if (document.querySelector('#guide').open) document.querySelector('#skipGuide').click()

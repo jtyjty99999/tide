@@ -14,6 +14,7 @@ async function run(){
     const open=async()=>{
       await page.goto(entry)
       await page.locator('#launch').waitFor({state:'detached'})
+      await page.evaluate(()=>document.querySelector('#profiles [data-slot="1"]:is([data-choice=continue],[data-choice=free])').click())
     }
     const tap=act=>page.locator('[data-act="'+act+'"]:visible').last().tap()
     await open()
@@ -326,6 +327,7 @@ async function run(){
     wide.on('pageerror',err=>errors.push(err.message))
     await wide.goto(entry)
     await wide.waitForSelector('#launch',{state:'detached'})
+    await wide.evaluate(()=>document.querySelector('#profiles [data-slot="1"]:is([data-choice=continue],[data-choice=free])').click())
     await wide.locator('#skipGuide').click()
     await wide.evaluate(()=>{
       s.seed=20261226;s.time=420;s.patches={};draw()

@@ -63,7 +63,7 @@ function dailyContent(log){
     '<footer><button class="action gold">'+(s.reports.length?'查看下一天':'收好日记')+'</button></footer>'
 }
 function showReport(review=false){
-  if(daily.open||guide.open||guideReturn||el('voyage').open||!s.reports.length&&!review)return
+  if(!activeSlot||discovery.open||saleCheck.open||comic.open||daily.open||guide.open||guideReturn||el('voyage').open||!s.reports.length&&!review)return
   const log=review?s.lastReport:s.reports.shift()
   if(!log)return
   stop();hud()
@@ -76,5 +76,5 @@ function showReport(review=false){
   }
 }
 daily.addEventListener('click',e=>e.stopPropagation())
-daily.addEventListener('close',()=>{lastFrame=0;showReport()})
-el('voyage').addEventListener('close',()=>queueMicrotask(()=>showReport()))
+daily.addEventListener('close',()=>{lastFrame=0;showDiscovery();showReport()})
+el('voyage').addEventListener('close',()=>queueMicrotask(()=>{showDiscovery();showReport()}))

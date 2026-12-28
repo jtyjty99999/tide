@@ -1,6 +1,6 @@
 const vm=require('node:vm')
 const assert=require('node:assert/strict')
-const source=['weather','world','records'].map(name=>require('fs').readFileSync(__dirname+'/'+name+'.js','utf8')).join('\n')
+const source=['quests','weather','world','records'].map(name=>require('fs').readFileSync(__dirname+'/'+name+'.js','utf8')).join('\n')
 vm.runInNewContext(source+`
 {
   assert.equal(Object.keys(bodyRanges).length,marineLife.length)

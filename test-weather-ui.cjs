@@ -7,10 +7,11 @@ async function check(){
     const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
     p.setDefaultTimeout(4800)
     const errors=[]
-    p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+    p.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)})
     async function open(){
       await p.goto(pathToFileURL(process.argv[2]||__dirname+'/index.html').href)
       await p.waitForSelector('#launch',{state:'detached'})
+      await p.evaluate(()=>document.querySelector('#profiles [data-slot="1"]:is([data-choice=continue],[data-choice=free])').click())
     }
     const click=cmd=>p.locator('[data-act="'+cmd+'"]:visible').last().tap()
     const shot=async name=>{

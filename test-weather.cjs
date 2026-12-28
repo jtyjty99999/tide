@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict')
 const fs=require('node:fs')
 const vm=require('node:vm')
-vm.runInNewContext(['weather','world','records'].map(n=>fs.readFileSync(__dirname+'/'+n+'.js','utf8')).join('\n')+`
+vm.runInNewContext(['quests','weather','world','records'].map(n=>fs.readFileSync(__dirname+'/'+n+'.js','utf8')).join('\n')+`
 const s=fresh()
 s.lv.fill(3)
 assert.equal(new Set(weatherLife.map(v=>v[0])).size,14)

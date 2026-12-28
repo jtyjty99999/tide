@@ -182,6 +182,7 @@ function paintRoom(){
   roomLayer.innerHTML='<div class="timber"></div>'+btn('leave','<b>出门</b>','door')+
     piece('television',forecastIcon(14,100)+'<b>电视</b>','forecastProp')+
     piece('calendar',forecastIcon(15,90)+'<b>日历</b>','forecastProp')+
+    piece('desk','<span class="portrait face2"></span><b>日记</b>','diaryTable')+
     piece('jukebox','<span class="phonograph"></span><b>音乐盒</b>','gramophone')+
     piece('cabinet','<span>'+mementos.concat(specimens.map(a=>animal(a.id,56))).slice(0,8).join('')+'</span><b>标本柜 · '+(specimens.length+mementos.length)+'</b>','cupboard')+
     piece('kitchen',provision(24,90)+'<b>厨房</b>','kitchenette')+
@@ -211,14 +212,19 @@ function showHouse(){
   el('game').classList.add('indoors')
   paintRoom()
   if(first){
+    storyEvent(s,'home')
     el('messages').replaceChildren()
-    centerRoom(roomState.x)
-    if(refill)notify('已补满氧气 · '+s.air+' 分钟')
+    const target=pendingQuest(s,'letter')?'desk':pendingQuest(s,'rack')?'rack':null
+    centerRoom(target&&s.layout[target]?s.layout[target][0]+roomItems[target][3]/2:roomState.x)
+    if(target)notify(target==='desk'?'翻开书桌上的日记，读爷爷的信':'在工具架检查旧沙铲')
+    else if(refill)notify('已补满氧气 · '+s.air+' 分钟')
     else if(el('interior').scrollWidth>el('interior').clientWidth+10)notify('左右滑动看房间，点水族箱近看')
   }
   save()
 }
 function leaveHouse(){
+  const arrived=pendingQuest(s,'shore')&&s.site===0
+  storyShore(s)
   arranging='';dragItem=null
   el('house').hidden=true
   el('house').inert=false
@@ -227,6 +233,7 @@ function leaveHouse(){
   el('resident').classList.remove('moving')
   el('messages').replaceChildren()
   closeMenu()
+  if(arrived)openMenu('narrative','bay')
 }
 function tankView(){
   const i=selected,a=aquariums[i],list=s.tanks[i]
@@ -260,8 +267,9 @@ function tankView(){
   return html+'</div>'
 }
 function rackView(){
-  return tools.map(t=>{
+  return (pendingQuest(s,'rack')?action('checkRack','领取爷爷的沙铲',false,'gold'):'')+tools.map(t=>{
     const i=t.id,lv=s.lv[i]
+    if(i===1&&shovelLocked(s))return shovelRow()
     return `<div class="row">${sprite(i,48)}<div><b>${t.name} · ${rank[lv]}</b><small>${t.desc}</small></div>
     ${i<4&&lv?action('equip:'+i,s.tool===i?'使用中':'带上',s.tool===i):''}
     ${lv<3?action('gear:'+i,lv?'去升级':'去购买',false,'gold'):''}</div>`
