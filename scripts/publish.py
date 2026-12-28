@@ -1,5 +1,5 @@
 """Release tide. No credentials, automatic commit, force push or Zhihu publication."""
-import argparse, datetime, hashlib, json, os, re, shlex, shutil, subprocess, sys, tempfile, time, uuid, zipfile
+import fcntl, argparse, datetime, hashlib, json, os, re, shlex, shutil, subprocess, sys, tempfile, time, uuid, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,7 +36,13 @@ def audit(action):
 
 def pages(push=False):
     rev = run('git', 'rev-parse', 'HEAD')
-    paths = ['index.html', 'records.js', 'journal.js', 'mobile/Play.html']
+    paths = ['index.html','game.js','story.js','quests.js','records.js','journal.js','mobile/Play.html']
+    proxy_args = []
+    if sys.platform == 'darwin':
+        proxy = run('scutil','--proxy')
+        port = re.search(r'HTTPSPort : (\d+)', proxy)
+        if port and 'HTTPSEnable : 1' in proxy and 'HTTPSProxy : 127.0.0.1' in proxy:
+            proxy_args = ['--proxy','http://127.0.0.1:'+port[1]]
     check(not run('git', 'status', '--porcelain', '--', *paths), '入口或资源尚未提交')
     if push:
         check(run('git', 'remote', 'get-url', '--push', 'origin') ==
@@ -44,11 +50,8 @@ def pages(push=False):
         check(run('git', 'branch', '--show-current') == 'main', '当前分支不是 main')
         check(not run('git','status','--porcelain','-uno'), '还有未提交的修改')
         git = ['git']
-        if sys.platform == 'darwin':
-            proxy = run('scutil','--proxy')
-            port = re.search(r'HTTPSPort : (\d+)', proxy)
-            if port and 'HTTPSEnable : 1' in proxy and 'HTTPSProxy : 127.0.0.1' in proxy:
-                git += ['-c', 'http.proxy=http://127.0.0.1:'+port[1]]
+        if proxy_args:
+            git += ['-c','http.proxy='+proxy_args[1]]
         os.environ['GIT_TERMINAL_PROMPT'] = '0'
         run(*git, '-c', 'http.version=HTTP/1.1', '-c', 'http.postBuffer=52428800',
             'push', 'origin', 'main')
@@ -56,8 +59,8 @@ def pages(push=False):
     for attempt in range(12 if push else 1):
         for path in paths:
             target = OUT/'download.tmp'
-            run('curl', '-fsSL', '--max-time', '60', '-o', target,
-                PAGES + path + '?rev=' + rev[:8] + '-' + str(attempt))
+            run('curl', *proxy_args, '-fsSL', '--connect-timeout','15','--max-time','600','-o',target,
+                PAGES + path + '?rev=' + rev[:8] + '-' + str(attempt),timeout=615)
             if target.read_bytes() != Path(path).read_bytes():
                 break
         else:
@@ -66,6 +69,13 @@ def pages(push=False):
         if push:
             time.sleep(8)
     raise RuntimeError('Pages 尚未同步 '+path+'，稍后只运行 pages')
+
+
+def receipt(name, obj):
+    dest=OUT/name
+    temp=dest.with_suffix('.partial')
+    temp.write_text(json.dumps(obj))
+    temp.replace(dest)
 
 
 def load(path):
@@ -84,7 +94,7 @@ def cli(path, data=None):
     result = json.loads(run(*cmd))
     b = result['body']
     if data is not None:
-        (OUT/('receipt-'+body.name)).write_text(json.dumps(result))
+        receipt('receipt-'+body.name,result)
     check(result['http_status']==200, 'HTTP 请求失败')
     if path=='drafts/'+ID and b.get('status')==40010:
         return None
@@ -140,10 +150,10 @@ def upload(archive):
               for t in schema.get('tools',[])), '上传工具未就绪')
     audit('upload '+ID+' '+str(archive))
     obj = json.loads(run(mc,'call',*opts,'--tool','upload_object','--args',json.dumps(args),
-                         '--timeout','240000','--output','json',timeout=250))
+                         '--timeout','1200000','--output','json',timeout=1230))
     check(obj.get('success') and obj['file_hash']==hashlib.md5(archive.read_bytes()).hexdigest(),
           '上传或文件校验失败')
-    (OUT/'upload.json').write_text(json.dumps(obj))
+    receipt('upload.json',obj)
     return obj
 
 
@@ -153,20 +163,88 @@ def cover(url):
     return match[1] if match else url.split('?')[0]
 
 
+def check_tools():
+    status=json.loads(run('bash',Z/'zhihu/scripts/run.sh','status'))
+    check(status['installed'] and status['cli']['compatible'] and status['auth']['configured'],
+          '知乎 CLI 需检查安装或登录状态')
+    helper=Z/'zhihu-ai-works-deploy-helper'
+    version=json.loads(run(sys.executable,helper/'scripts/check_skill_update.py','--skill-dir',helper))
+    check(version.get('status') in ('current','local-ahead'), '部署助手版本需核对')
+    name='zhihu-mediacloud-uploader'
+    path=Path.home()/'.zhihu/openapi-config.json'
+    base=os.getenv('ZHIHU_MEDIACLOUD_BASE_URL') or (load(path).get('ZHIHU_MEDIACLOUD_BASE_URL') if path.exists() else None) or 'https://openapi.zhihu.com'
+    check(base.startswith('https://'),'媒体云基址无效')
+    remote=json.loads(run('curl','-fsS','--max-time','15',base.rstrip('/')+'/openapi/mediacloud_skill/version'))
+    check('version: "'+remote[name]['version']+'"' in (Z/name/'SKILL.md').read_text(),'媒体云工具版本需核对')
+
+
+def prepare_source():
+    # A pending POST without a receipt must never be replayed blindly.
+    task=OUT/'request-deploy-tasks.json'
+    response=OUT/'receipt-request-deploy-tasks.json'
+    uploaded=OUT/'upload.json'
+    build=OUT/'build.json'
+    check(not (OUT/'request-drafts.json').exists(),'已有草稿写入记录，需核对服务端')
+    check(task.exists()==response.exists() and (uploaded.exists() or not task.exists()),
+          '部署任务回执不完整，暂停重复写入')
+    digest=hashlib.sha256(MOBILE.read_bytes()).hexdigest()
+    if uploaded.exists():
+        check(build.exists(),'缺少构建回执，停止重复上传')
+        prior=load(build)
+        check((prior['project'],prior['version'],prior['sha256'])==(ID,VERSION,digest),
+              '已有另一份上传，请先核对版本')
+        obj=load(uploaded)
+        archive=Path(prior['archive'])
+        check(obj.get('success') is True and archive.resolve().is_relative_to(OUT.resolve())
+              and hashlib.md5(archive.read_bytes()).hexdigest()==obj['file_hash'],'原上传包校验失败')
+        with zipfile.ZipFile(archive) as z:
+            check(hashlib.sha256(z.read('web/index.html')).hexdigest()==digest,'源码与上传回执不匹配')
+        if task.exists():
+            req=load(task)
+            check((req['biz_id'],req['file_key'],req['file_hash'])==(ID,obj['media_key'],obj['file_hash']),
+                  '部署请求与上传回执不匹配')
+            result=load(response)
+            check(result['http_status']==200 and result['body'].get('code')==0,'原请求未成功，不重复部署')
+            ids=result['body']['data']
+            preview(ids['deploy_task_id'])
+            return obj,ids
+    else:
+        check(not build.exists(),'上一次上传无回执，请先核对超时或失败原因')
+        check_tools()
+        archive=package(tempfile.mkdtemp(dir=OUT))
+        check(cli('source_upload/precheck?project_id='+ID)['allowed'],'知乎预检未通过')
+        receipt('build.json',dict(version=VERSION,project=ID,sha256=digest,archive=str(archive)))
+        obj=upload(archive)
+    return obj,cli('deploy/tasks',dict(request_id=str(uuid.uuid4()),biz_type='project',biz_id=ID,
+                                       file_key=obj['media_key'],file_hash=obj['file_hash']))
+
+
 def zhihu(stage=False):
+    lock=(OUT/'zhihu.lock').open('a')
+    if stage:
+        try:
+            fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise RuntimeError('同一版本正在部署，未重复上传')
+    return sync_zhihu(stage)
+
+
+def sync_zhihu(stage):
     d = cli('projects/'+ID)
     draft = cli('drafts/'+ID)
     check(str(d['id'])==ID, '知乎项目不匹配')
     src = d['source_project']
     x = src['latest_source_release']
-    print('知乎',d['name'],d['project_version'],x['deploy_status'],
-          '草稿 '+draft['project_version'] if draft else '无草稿',flush=True)
+    if draft or not stage or d['project_version']==VERSION:
+        print('知乎',d['name'],d['project_version'],x['deploy_status'],
+              '草稿 '+draft['project_version'] if draft else '无草稿',flush=True)
     if draft:
         task = (draft.get('source_payload') or {}).get('deploy_task_id')
         if task:
+            print('草稿','https://www.zhihu.com/project/edit?projectId='+ID+'&step=1&source=draft')
             print('预览状态',preview(task))
         return
-    if src['active_source_release']:
+    if not stage and src['active_source_release']:
         print('运行版本任务',src['active_source_release']['deploy_task_id'],d.get('formal_url',''))
     if not stage or d['project_version']==VERSION:
         return
@@ -176,15 +254,9 @@ def zhihu(stage=False):
           '线上有待审版本或声明已变，请人工核对')
     check(tuple(map(int,VERSION.split('.')))>tuple(map(int,d['project_version'].split('.'))),
           '本地版本号没有提升')
-    check(not (OUT/'upload.json').exists() and not list(OUT.glob('request-*.json')),
-          '已有上传或写入记录，请核对后续步骤，勿重复上传')
     check(('data-version="v'+VERSION+'"').encode() in MOBILE.read_bytes()
           and not run('git','status','--porcelain','--','mobile/Play.html'), '手机包未同步或未提交')
-    archive = package(tempfile.mkdtemp(dir=OUT))
-    check(cli('source_upload/precheck?project_id='+ID)['allowed'], '知乎预检未通过')
-    obj = upload(archive)
-    ids = cli('deploy/tasks',dict(request_id=str(uuid.uuid4()),biz_type='project',biz_id=ID,
-                                  file_key=obj['media_key'],file_hash=obj['file_hash']))
+    obj,ids=prepare_source()
     form = {k:d[k] for k in ('name','project_type','description','tags','work_url','cover_url','project_detail')}
     current = cli('projects/'+ID)
     check(cover(current['cover_url'])==cover(d['cover_url'])
@@ -200,19 +272,32 @@ def zhihu(stage=False):
           and cover(saved['cover_url'])==cover(form['cover_url']) and not saved['activity_selection'],
           '草稿已保存，请核对读回字段')
     print('草稿 v'+VERSION,'https://www.zhihu.com/project/edit?projectId='+ID+'&step=1&source=draft')
-    for _ in range(20):
+    for _ in range(45):
         if preview(ids['deploy_task_id'])=='success':
             return
         time.sleep(4)
     print('仍在部署，稍后运行 zhihu')
 
 
+def ship():
+    # Independent targets. Never repeat a successful stage to retry the other.
+    errors=[]
+    for mode in ('push','stage'):
+        try:
+            print(run(sys.executable,Path(__file__).resolve(),mode,timeout=2400),flush=True)
+        except (RuntimeError,subprocess.TimeoutExpired):
+            errors.append(mode)
+    check(not errors,'请查日志，仅处理失败项 '+','.join(errors))
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode',choices=['pages','push','zhihu','stage','pack'])
+    parser.add_argument('mode',choices=['pages','push','zhihu','stage','pack','ship'])
     mode=parser.parse_args().mode
     try:
-        if mode in ('pages','push'):
+        if mode=='ship':
+            ship()
+        elif mode in ('pages','push'):
             pages(mode=='push')
         else:
             config=ROOT/'分享/发布环境.json'
