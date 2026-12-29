@@ -21,19 +21,42 @@ button:disabled{cursor:default;opacity:.58;filter:grayscale(.55)}
 #land>canvas{display:block;width:100%;height:100%;image-rendering:auto}
 #scene{cursor:crosshair;isolation:isolate}
 #lighting{pointer-events:none;background:radial-gradient(ellipse at center,transparent 61%,#1034551c);transition:background-color .4s}
-.night #lighting{background:radial-gradient(ellipse at center,#1849b41f,#05084066),#102a763f}
-.night #land{filter:brightness(.76) saturate(.85)}
-.night #player{filter:drop-shadow(0 0 18px #fff9b3)}
-#player{position:absolute;left:49%;top:55%;width:clamp(98px,15vmin,161px);aspect-ratio:1;translate:-50% -94%;pointer-events:none}
+#nightfall{position:absolute;inset:0;background:var(--sky,#000);pointer-events:none}
+#nightfall.lit{background:radial-gradient(circle var(--radius) at var(--lx) var(--ly),#ffdf711f,#ffd2630d 40%,#251d201a 62%,#13142796 83%,var(--sky) 100%)}
+.indoors #nightfall{display:none}
+#hud .lampSwitch{top:calc(var(--gap) + 266px);left:var(--gap);gap:3px;padding:6px 8px;font-size:14px}
+#hud .lampSwitch.lit{background:#ffe275;box-shadow:0 3px #63341c,0 0 14px #ffcf5680}
+#hud .lampAsk{top:69%;left:50%;translate:-50% -50%;text-align:center;padding:10px 14px;max-width:96%;font-size:15px;width:max-content}
+.lampAsk div{display:flex;gap:7px;margin-top:7px}
+.lampAsk button{background:#f5d691;border:2px solid #935632;border-radius:9px;min-height:36px;flex:1;padding:4px 10px}
+.lampAsk .lightYes{background:#20776e;border-color:#155954;color:white}
+#game:has(.lampAsk):has(#cover[hidden]) #messages{top:29%;bottom:auto}
+.night ~ #chart.free b{top:50%;left:100%;translate:3px -50%}
+.spot .runner.drawn{filter:drop-shadow(0 0 4px #fff4af)}
+#gear7 svg{flex:none}
+@media(orientation:portrait) and (max-width:1024px){
+  #hud .lampSwitch{top:calc(214px - var(--gap));left:10px;font-size:13px;padding:6px}
+  #hud .lampAsk{top:auto;bottom:calc(var(--foot,150px) + 80px - var(--sb,0px));translate:-50% 0;font-size:14px;padding:8px}
+}
+@media(max-height:620px){
+  #hud .lampSwitch{top:calc(200px - var(--gap));left:8px;font-size:12px;padding:4px 6px}
+  #hud .lampAsk{font-size:13px;padding:7px}
+}
+@media(orientation:landscape) and (max-height:555px){
+  #hud .lampSwitch{top:calc(173px - var(--gap));left:9px}
+  #hud .lampAsk{top:auto;bottom:88px;translate:-50% 0}
+}
+#player{position:absolute;left:49%;top:55%;width:clamp(98px,15vmin,161px);aspect-ratio:1;translate:-50% -94%;transform-origin:50% 94%;scale:1.55;pointer-events:none}
 #player:before,.stone:before,.spot.cage:before{content:'';position:absolute;left:21%;right:20%;bottom:-1%;border-radius:50%;height:14%;background:#713b2259;box-shadow:0 0 0 3px #93642d21}
-#body{position:absolute;inset:0;background:url(assets/hero.png) center/contain no-repeat;animation:idle 1.7s steps(2) infinite;image-rendering:pixelated}
-#rig{display:none;position:absolute;left:-14%;top:-14%;width:128%;height:128%;image-rendering:pixelated}
+#player:before{left:32%;right:32%;height:8%}
+#body{position:absolute;inset:0;background:url(assets/shoreGirl.webp) 1.3% 0/200% auto no-repeat;animation:idle 1.7s steps(2) infinite;image-rendering:auto}
+#rig{display:none;position:absolute;left:-14%;top:-14%;width:128%;height:128%;image-rendering:auto}
 .posed #body{display:none}
 .posed #rig{display:block}
 #player.walking{z-index:3}
 #scene:has(.walking) .tip{display:none}
 #scene:has(.walking) #lighting{z-index:4}
-.under #body{background-image:url(assets/diver.png);animation:drift 3s ease-in-out infinite}
+.under #body{background-image:url(assets/shoreGirl.webp);background-position:97% 95%;background-size:185% auto;animation:drift 3s ease-in-out infinite}
 .under #player:before{background:#0040654d;bottom:-6%;box-shadow:none}
 @keyframes idle{50%{translate:0 -2px}}
 @keyframes drift{50%{translate:0 -9px}}
@@ -86,7 +109,7 @@ button:disabled{cursor:default;opacity:.58;filter:grayscale(.55)}
 .panel,.action,.mini{background:var(--butter);border:3px solid var(--ink);border-radius:13px;box-shadow:var(--rim),var(--shadow)}
 .stats,.time,.location{top:var(--gap)}
 .stats{left:var(--gap);padding:9px 14px 11px 9px;display:flex;align-items:center;gap:10px}
-.face{width:59px;height:59px;border:2px solid #804929;border-radius:9px;background:#8fe1e9 url(assets/hero.png) center top/153% auto no-repeat;box-shadow:inset 0 3px #1187b57a}
+.face{width:59px;height:59px;border:2px solid #804929;border-radius:9px;background:#8fe1e9 url(assets/shoreGirl.webp) 21.9% 0/690% auto no-repeat;box-shadow:inset 0 3px #1187b57a}
 .readout{display:grid;gap:5px;width:164px}
 .health,.balance,.money,.tide,.date,.summary{display:flex;align-items:center;gap:7px}
 .money{display:inline-flex;gap:5px}
@@ -413,7 +436,7 @@ article a{display:block;margin-top:8px;color:#176a73;font-size:13px}
 #scene:is(.phase1,.phase2) #land[data-site="2"]~#spots .substrate{opacity:.66;filter:saturate(.68) hue-rotate(28deg)}
 #scene:is(.phase1,.phase2) #land[data-site="2"]~#spots .rootDen{opacity:.7}
 .under #body.finned{background:none}
-.under .finned #fins{display:block;width:100%;height:100%;image-rendering:pixelated}
+.under .finned #fins{display:block;width:100%;height:100%;image-rendering:auto}
 #player.wading:before{opacity:0}
 .wading #body{--cut:var(--surface)}
 .wading #rig{--cut:var(--rig-surface)}
@@ -458,8 +481,8 @@ article a{display:block;margin-top:8px;color:#176a73;font-size:13px}
 .houseTitle small{color:#8a5032}
 .houseDock{display:none}
 #resident{position:absolute;left:50%;top:64%;width:17cqh;aspect-ratio:1;translate:-50% -93%;pointer-events:none}
-#resident:before,#visitor:before{content:'';position:absolute;left:21%;right:21%;bottom:0;height:11%;border-radius:50%;background:#55241059;box-shadow:0 1px 4px #52240966}
-#resident:not(.moving):after,#visitor:not(.moving):after{content:"";position:absolute;inset:0;background:url(assets/hero.png) center/contain no-repeat;animation:idle 1.8s steps(2) infinite}
+#resident:before,#visitor:before{content:'';position:absolute;left:32%;right:32%;bottom:0;height:8%;border-radius:50%;background:#55241059;box-shadow:0 1px 4px #52240966}
+#resident:not(.moving):after,#visitor:not(.moving):after{content:"";position:absolute;inset:0;background:url(assets/shoreGirl.webp) 1.3% 0/200% auto no-repeat;animation:idle 1.8s steps(2) infinite}
 #houseRig,#visitorRig{display:none;position:absolute;top:-14%;left:-14%;width:128%;height:128%}
 .moving #houseRig,.moving #visitorRig{display:block}
 #furniture>button{position:absolute;top:14%;height:31%;border-radius:8px;touch-action:pan-x}
@@ -937,6 +960,12 @@ article>.seal,article>.action,article>.pending{display:flex;margin:8px auto}
 .logbook .primary{background:#1e8178;color:#fff;border-color:#19645c;box-shadow:0 2px #16544e}
 .logbook .erase{color:#ab422d;border:none;background:none;box-shadow:none;padding:6px}
 .logbook p{margin:14px 0 4px;font-size:14px;color:#805436;line-height:1.7}
+.logbook .saveTools{display:flex;gap:10px;margin-top:14px}
+.logbook .saveTools button{flex:1}
+.logbook #importSaves,.logbook #exportSaves{background:#fff8df;color:#236960}
+.logbook select{font:inherit;font-size:14px;color:#205f58;background:#fff8df;border:1px solid #c68e52;border-radius:8px;padding:8px}
+.logbook footer:has(select){color:#236960}
+.logbook #saveStatus{line-height:1.6;margin-top:10px}
 #comic{background:radial-gradient(ellipse at 45% 36%,#294958,#0d202e);color:#fff1ca}
 .strip{margin:auto;width:min(100%,980px,135dvh)}
 #comic header,#comic footer{font-size:15px;letter-spacing:.08em;padding:12px 0}

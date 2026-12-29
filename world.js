@@ -108,6 +108,27 @@ const clock=m=>[Math.floor(m/60)%24,m%60].map(n=>String(n).padStart(2,'0')).join
 const day=m=>1+Math.floor(m/1440)
 const phase=m=>Math.floor((m+360)/180)%4
 const dark=m=>m%1440>=1080||m%1440<360
+const lampPrices=[60,240,650]
+const lampNight=m=>Math.floor((m+360)/1440)
+function darkness(time){
+  const m=time%1440
+  return m>=1050?Math.min(1,(m-1050)/150):Math.max(0,Math.min(1,(360-m)/90))
+}
+function buyLamp(s){
+  const cost=lampPrices[s.lamp]
+  if(cost==null||s.gold<cost)return false
+  s.gold-=cost
+  s.lamp++
+  return true
+}
+function setLamp(s,on){
+  if(!s.lamp)return
+  s.lampOn=on
+  if(dark(s.time)){
+    s.lampPrompt=lampNight(s.time)
+    if(on)storyEvent(s,'headlamp')
+  }
+}
 const count=items=>items.reduce((a,b)=>a+b,0)
 const cap=s=>[0,12,20,30][s.lv[6]]
 const free=s=>cap(s)-count(s.bag)
@@ -236,7 +257,7 @@ function restAtHome(s){
 }
 function fresh(){
   const zero=()=>Array(species.length).fill(0)
-  const state={version:10,mode:"free",story:null,bulletins:[],plans:[],diaryClues:[],serial:0,individuals:[],records:{},tankNotes:sites.map(()=>[]),mounts:{},gifts:{},
+  const state={version:10,mode:"free",story:null,lamp:0,lampOn:false,lampPrompt:-1,bulletins:[],plans:[],diaryClues:[],serial:0,individuals:[],records:{},tankNotes:sites.map(()=>[]),mounts:{},gifts:{},
     today:null,reports:[],lastReport:null,song:null,air:null,donations:zero(),layout:defaultLayout(),food:meals.map(()=>0),souvenirs:sites.map(()=>false),charms:sites.map(()=>false),worn:null,
     tanks:aquariums.map(a=>a.price?null:[]),seed:Math.floor(Math.random()*4294967296),time:420,energy:100,gold:120,lv:[1,1,1,0,1,0,1],bag:zero(),found:zero(),show:zero(),site:0,tool:1,
     visits:[0],patches:{},trap:null,night:0,sales:0,caged:0,sound:true,music:true,ambience:true}
@@ -247,6 +268,8 @@ function restore(data){
   const state=fresh()
   if(!Array.isArray(data?.bag))return state
   const saved={...state,...data,version:state.version}
+  saved.lamp=[1,2,3].includes(data.lamp)?data.lamp:0
+  saved.lampOn=saved.lamp>0&&data.lampOn===true
   for(const field of ['bag','show','found']){
     saved[field]=state[field].map((_,i)=>data[field]?.[i]||0)
   }
@@ -754,7 +777,11 @@ function advance(s,minutes){
 // Time ashore still moves the tide and matures traps. Only a dive consumes air.
 function advanceClock(s,minutes){
   const before=Math.floor(s.time/180)
+  const evening=lampNight(s.time)
+  const sunrise=Math.floor((s.time-360)/1440)
   passMidnight(s,minutes)
+  if(Math.floor((s.time-360)/1440)>sunrise)s.lampOn=false
+  if(s.lampOn&&lampNight(s.time)!==evening)storyEvent(s,'headlamp')
   if(s.bulletins.length)s.bulletins=s.bulletins.filter(d=>d>=day(s.time))
   if(s.plans.length)s.plans=s.plans.filter(p=>p.date>=day(s.time))
   if(Math.floor(s.time/180)!==before)s.patches={}

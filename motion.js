@@ -7,7 +7,7 @@ const smooth=t=>t*t*(3-2*t)
 function planRoute(dx,dy,size){
   const length=Math.hypot(dx,dy/depth)
   const distance=100*length/size
-  const count=Math.max(1,Math.ceil(distance/38))
+  const count=Math.max(1,Math.ceil(distance/34))
   return {
     x:length?dx/length:0,z:length?dy/depth/length:1,
     count,stride:distance/count,
@@ -37,41 +37,40 @@ function footAt(route,beat,side){
 function poseAt(route,beat){
   const {x,z,stride,count}=route
   const amount=Math.min(1,stride/25)*smooth(clamp01(Math.min(beat,count-beat)*2))
-  const rise=amount*(.9-1.7*Math.cos(beat*2*Math.PI))
-  const lean=amount*3
+  const rise=amount*(.7-1.25*Math.cos(beat*2*Math.PI))
+  const lean=amount*2.3,profile=Math.abs(z)<=.54
   const project=(right,forward,y,projection=depth)=>[right*z+forward*x,y+projection*(forward*z-right*x)]
   const limbs=[-1,1].map(side=>{
     const {reach,lift,tilt,ground}=footAt(route,beat,side)
-    const hipY=69-rise
-    const ankleY=92-lift
-    // Solve equal thigh and shin links in the leg's sagittal plane.
+    const hipY=48-rise,ankleY=92-lift
+    // Solve two links in the sagittal plane. The support boot retains its
+    // world coordinate while the pelvis passes over it.
     const dy=ankleY-hipY,span=Math.hypot(reach,dy)
-    const bend=Math.sqrt(Math.max(0,12.5**2-span**2/4))/span
-    const hip=project(side*6,0,hipY)
-    const knee=project(side*6,reach/2+bend*dy,hipY+dy/2-bend*reach,.45)
+    const bend=Math.sqrt(Math.max(0,22.1**2-span**2/4))/span
+    const hip=project(side*5.2,0,hipY,.1)
+    const knee=project(side*6,reach/2+bend*dy,hipY+dy/2-bend*reach,.42)
     const ankle=project(side*6,reach,ankleY)
-    // Counter-swing. Upper arm and forearm are linked at the elbow.
-    const swing=side*Math.sin(beat*Math.PI)*amount
-    // In front view, keep the hands clear of the bib. Foreshortening is
-    // applied to each segment, never by collapsing the wrist into the elbow.
-    if(z>.54){
-      const bucket=side===1
-      const strideSwing=swing*(bucket?.60:1)
-      const lift=Math.max(0,strideSwing)
-      const root=lean*x
-      const shoulder=[root+side*10.3,54-rise+side*x*1.6]
-      const elbow=[root+side*(14.2+lift)+x*strideSwing*3,63-rise+strideSwing*1.6]
-      const hand=[root+side*(bucket?18.8:20)+x*strideSwing*4,
-        71-rise+(bucket?1:-2)+strideSwing*3.3-lift*1.3]
-      return {side,hip,knee,ankle,tilt,ground,shoulder,elbow,hand,swing:strideSwing}
+    // A knee seen head-on stays between the belt and the boot. Its depth
+    // motion would otherwise make the lower leg vanish at toe-off.
+    if(!profile){
+      knee[1]=hip[1]+(ankle[1]-hip[1])*.47-lift*.13
+      knee[0]=hip[0]+(ankle[0]-hip[0])*.52+x*bend*dy*.55
     }
-    const shoulderAngle=.67*swing-.22
-    const elbowAngle=shoulderAngle+.44+amount*.28+Math.max(0,swing)*.21
-    const shoulder=project(side*10,lean,54-rise,.25)
-    const elbowF=lean+10*Math.sin(shoulderAngle)
-    const elbowY=54-rise+10*Math.cos(shoulderAngle)
-    const elbow=project(side*13,elbowF,elbowY,.3)
-    const hand=project(side*17,elbowF+9*Math.sin(elbowAngle),elbowY+9*Math.cos(elbowAngle),.34)
+    const bucket=profile?side*x>0:side>0
+    const swing=side*Math.sin(beat*Math.PI)*amount*(bucket?.56:1)
+    if(!profile){
+      const sign=z>0?side:-side
+      const shoulder=[lean*x+sign*7.6,25-rise]
+      const elbow=[lean*x+sign*11+x*swing*4,38-rise+swing*z*1.6]
+      const hand=[lean*x+sign*17+x*swing*4,52-rise+swing*z*3.6]
+      return {side,hip,knee,ankle,tilt,ground,shoulder,elbow,hand,swing}
+    }
+    const shoulder=project(side*2,lean,26-rise,.22)
+    const a=.63*swing-.18,b=a+.28+amount*.16
+    const elbowF=lean+13*Math.sin(a)
+    const elbowY=26-rise+13*Math.cos(a)
+    const elbow=project(side*3,elbowF,elbowY,.25)
+    const hand=project(side*4,elbowF+15*Math.sin(b),elbowY+15*Math.cos(b),.25)
     return {side,hip,knee,ankle,tilt,ground,shoulder,elbow,hand,swing}
   })
   return {x,z,rise,lean,amount,limbs}
@@ -98,203 +97,218 @@ function footpath(start,end,width,height,size,obstacles){
   }
   return t=>at(t,arc)
 }
-// A short squat with planted boots, the spade angled into the sand.
+// Squat towards the target, keeping the planted boots and the tool tip
+// independent of the torso. The elbow follows the shoulder into the reach.
 function searchPose(facing,t){
   const pose=poseAt(planRoute(facing,0,100),0)
-  pose.rise=-14*t
-  pose.lean=10*t
+  pose.rise=-18*t
+  pose.lean=15*t
+  pose.dig=t
   for(const limb of pose.limbs){
-    const near=limb.side===-1
-    limb.hip[0]-=facing*3*t;limb.hip[1]+=14*t
-    limb.knee[0]+=facing*6*t;limb.knee[1]+=6*t
-    limb.shoulder[0]+=facing*12*t;limb.shoulder[1]+=14*t
-    limb.elbow[0]+=facing*(near?17:1)*t;limb.elbow[1]+=11*t
-    limb.hand[0]+=facing*(near?22:-8)*t;limb.hand[1]+=(near?10:1)*t
-    limb.dig=t
+    const near=limb.side*pose.x<0,sign=pose.x
+    limb.hip[0]-=sign*4*t;limb.hip[1]+=18*t
+    limb.knee[0]+=sign*(near?13:9)*t;limb.knee[1]+=8*t
+    limb.shoulder[0]+=sign*11*t;limb.shoulder[1]+=23*t
+    limb.elbow[0]+=sign*(near?19:9)*t;limb.elbow[1]+=24*t
+    limb.hand[0]+=sign*(near?22:6)*t;limb.hand[1]+=(near?29:15)*t
   }
   return pose
 }
+
+// Split the painted atlas once on demand. Coordinates below are landmarks in
+// the original 1199 × 1312 sheet. All rooms share the same cached pieces.
+let girlSheet
+function mapHero(){
+  if(!girlSheet){
+    girlSheet=new Image()
+    girlSheet.src='assets/shoreGirl.webp'
+  }
+  return girlSheet
+}
+const costume=new Map()
+function piece(key,outline){
+  if(costume.has(key))return costume.get(key)
+  const xs=[],ys=[]
+  for(let i=0;i<outline.length;i+=2){xs.push(outline[i]);ys.push(outline[i+1])}
+  const x=Math.min(...xs),y=Math.min(...ys)
+  const part=document.createElement('canvas')
+  part.width=Math.max(...xs)-x;part.height=Math.max(...ys)-y
+  const c=part.getContext('2d')
+  c.translate(-x,-y)
+  c.beginPath()
+  for(let j=0;j<xs.length;j++)c.lineTo(xs[j],ys[j])
+  c.closePath();c.clip()
+  c.drawImage(girlSheet,0,0)
+  const sprite={part,x,y}
+  costume.set(key,sprite)
+  return sprite
+}
+function landPieces(){
+  // The profile was drawn with her arm against her hip. Extend the adjacent
+  // painted shirt, belt and trousers behind the moving sleeve and wrist.
+  const profile=piece('profile',[780,5,1040,5,1040,295,895,295,893,309,819,309,800,210,780,148])
+  const body=profile.part.getContext('2d')
+  body.drawImage(girlSheet,823,160,16,143,839,160,48,143)
+  body.drawImage(girlSheet,819,250,15,54,836,250,47,54)
+  return {
+    front:piece('front',[210,0,450,0,450,177,366,177,352,237,364,255,364,292,337,301,277,301,250,287,249,254,264,235,260,155,210,130]),
+    back:piece('back',[183,635,400,635,400,765,362,788,369,899,371,941,338,960,276,960,256,942,256,898,265,806,183,791]),
+    profile,
+    // Overlap each sleeve and cuff at the elbow so a bent arm has no seams.
+    shovel:[
+      [262,152,241,226,212,312],
+      piece('sleeve',[218,134,270,134,265,213,257,246,212,224]),
+      piece('spadeArm',[228,219,257,235,225,306,230,338,187,340,181,298]),
+      piece('spade',[211,308,227,335,207,398,166,398,165,348,193,333,196,318])
+    ],
+    pail:[
+      [355,152,374,226,406,313],
+      piece('sleeve2',[347,133,379,157,406,224,359,247,352,222]),
+      piece('pailArm',[357,236,389,222,431,312,423,333,396,334,376,274]),
+      piece('pail',[398,320,427,317,469,350,469,430,377,430,377,345])
+    ],
+    sideArm:[
+      [867,162,862,232,850,331],
+      piece('sideSleeve',[842,161,853,147,874,144,887,166,890,247,843,250,837,231,844,210]),
+      piece('sideForearm',[847,236,878,242,865,335,857,350,842,353,835,332]),
+      piece('sideSpade',[837,329,852,344,829,398,805,416,792,375,813,357])
+    ],
+    legs:[
+      [[276,285,266,410,252,552],piece('trouserL',[251,263,310,268,305,350,299,430,262,442,226,433,231,316]),
+       piece('bootL',[224,398,303,400,307,600,209,600,210,409])],
+      [[338,285,340,410,347,552],piece('trouserR',[311,268,361,263,377,328,377,433,336,442,313,430,308,343]),
+       piece('bootR',[310,400,380,398,400,600,315,600])]
+    ],
+    rear:[
+      [[280,932,275,1059,262,1212],piece('rearL',[254,913,311,916,309,1000,302,1084,237,1084,241,950]),
+       piece('rearBootL',[236,1045,310,1045,311,1267,220,1267,226,1077])],
+      [[344,932,348,1059,355,1212],piece('rearR',[312,916,372,913,390,1000,388,1084,323,1084,315,985]),
+       piece('rearBootR',[318,1045,392,1045,401,1267,318,1267])]
+    ],
+    sideLeg:[[341,285,340,414,865,548],piece('thigh',[311,263,361,263,377,328,377,436,336,443,313,430,308,343]),
+      piece('profileBoot',[824,413,915,408,915,597,780,597,780,436,823,417])]
+  }
+}
+// Place a whole piece at an anchor, or rotate a link into its projected
+// joint direction. Only the length changes under foreshortening.
+function pin(c,sprite,ox,oy,x,y,angle=0,scale=1/6,along=1){
+  c.save()
+  c.translate(x,y);c.rotate(angle);c.scale(scale,scale*along)
+  c.drawImage(sprite.part,sprite.x-ox,sprite.y-oy)
+  c.restore()
+}
+function link(c,sprite,ox,oy,tx,ty,a,b,scale=1/6){
+  const dx=b[0]-a[0],dy=b[1]-a[1]
+  const turn=Math.atan2(tx-ox,ty-oy)-Math.atan2(dx,dy)
+  pin(c,sprite,ox,oy,a[0],a[1],turn,scale,Math.hypot(dx,dy)/(scale*Math.hypot(tx-ox,ty-oy)))
+}
+let shoreParts
 function makeWalker(canvas){
-  const c=canvas.getContext('2d')
-  const front=new Image(),angles=new Image()
-  front.src='assets/hero.png';angles.src='assets/angles.png'
-  const brown='#42211d',skin='#ffbf8c',blue='#5797dc',navy='#255385'
-  c.lineJoin='round';c.lineCap='round'
-  function line(a,b,color,width){
-    c.beginPath();c.moveTo(...a);c.lineTo(...b);c.strokeStyle=color;c.lineWidth=width;c.stroke()
-  }
-  function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
-  function shape(color,pts,stroke=brown,width=1.6){
-    c.beginPath()
-    for(const p of pts)c.lineTo(...p)
-    c.closePath();c.fillStyle=color;c.fill()
-    if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}
-  }
-  function at(p,angle,fn){
-    c.save();c.translate(...p);c.rotate(angle);fn();c.restore()
-  }
-  function head(x,z){
-    if(z>.54){
-      if(x>0)c.scale(-1,1)
-      // Use the head region of the original standing sprite.
-      c.beginPath()
-      for(const pt of [[0,0],[1247,0],[1247,625],[708,625],[635,642],[576,615],[454,614],[310,627],[210,580],[0,580]])c.lineTo(pt[0]/12.6-49,pt[1]/12.6-50)
-      c.closePath();c.clip()
-      c.drawImage(front,-49,-50,1247/12.6,1261/12.6)
-    }else{
-      if(x>0)c.scale(-1,1)
-      c.drawImage(angles,0,z<-.54?627:0,1254,627,-53,-51,106,53)
-    }
-  }
-  function leg({hip,knee,ankle,tilt},x){
-    line(knee,ankle,brown,9.4);line(knee,ankle,skin,6.3)
-    line(hip,knee,brown,13.4);line(hip,knee,navy,10.6)
-    line([hip[0]-1,hip[1]],[knee[0]-1,knee[1]],blue,8)
-    const angle=Math.atan2(hip[0]-knee[0],knee[1]-hip[1])
-    at(knee,angle,()=>{
-      rect(-5,0,10,3,'#3762a2');rect(-4.6,.3,8.5,2,'#b0d5fb')
-    })
-    at(ankle,x*tilt,()=>{
-      if(x<0)c.scale(-1,1)
-      const toe=5.3+Math.abs(x)*3.5
-      shape('#ffbe08',[[-5,-5],[4.5,-5],[4.5,0],[toe,2],[toe,6],[toe-2,7],[-4.8,7]])
-      rect(-4.4,4.9,toe+3.8,1.6,'#a75015')
-      rect(-4.6,-4.6,8.9,2,'#ffe242');rect(-4,-2,1.8,6,'#e68804')
-      rect(toe-4,1.6,3,1.4,'#fffac4')
-    })
-  }
-  function pack(){
-    shape('#a4491e',[[-11,-7],[-8,-11],[7,-11],[11,-7],[11,8],[8,11],[-9,11],[-11,7]])
-    shape('#de762c',[[-10,-7],[-7,-10],[8,-10],[10,-7],[10,-1],[7,1],[-9,1]])
-    rect(-3,-2,6,5,'#65311a');rect(-2,-1,4,3,'#ffca29')
-    rect(-7,5,14,4,'#ce632d');rect(-7,5,13,1,'#ffad5a')
-  }
-  function shirt(z){
-    const w=9+Math.abs(z)*2
-    shape('#fff2c8',[[-w,-7],[-6,-11],[6,-11],[w,-7],[w,10],[-w,10]])
-    for(const side of [-1,1]){
-      const x=side*w*.68
-      line([x,-9],[x+side,4],brown,5);line([x,-9],[x+side,4],'#b65826',2.3)
-    }
-    shape(blue,[[-w,-.5],[w,-.5],[w+1,11],[w-1,14],[-w+1,14],[-w-1,11]])
-    rect(-w+.3,.5,2,10,'#91c8fd');rect(w-2,1,2,10,navy)
-    if(z>.5){
-      rect(-4,4,8,5,navy);rect(-3.5,4,7,4,'#85baf4');rect(-3.5,4,7,1,'#d4eaff')
-      for(const a of [-8,5]){rect(a,-1,3,3,brown);rect(a+.5,-1,2,2,'#ffdc33')}
-    }
-  }
-  function arm({shoulder,elbow,hand,side,swing,dig=0},x,z){
-    const front=z>.54
-    line(elbow,hand,brown,front?8:8.8);line(elbow,hand,skin,front?5.4:6)
-    if(front){
-      const cuff=shoulder.map((v,i)=>v+.73*(elbow[i]-v))
-      line(shoulder,cuff,brown,10.4);line(shoulder,cuff,'#ffedc6',7.4)
-      line([cuff[0]-2.9,cuff[1]+side],[cuff[0]+2.9,cuff[1]-side],'#d99a62',1.5)
-    }else{
-      line(shoulder,elbow,brown,11);line(shoulder,elbow,'#ffefcd',8)
-      line([shoulder[0]-1,shoulder[1]],[elbow[0]-1,elbow[1]-2],'#fffce8',4)
-    }
-    const bucket=side===1
-    const angle=front?(bucket?-.12*swing:-.42+.12*swing):
-      bucket?x*swing*.19:-.4*z+x*(.98+.27*swing+1.17*dig)
-    at(hand,angle,()=>{
-      if(bucket){
-        for(const edge of [-1,1]){
-          line([0,-1],[edge*6,7],brown,2.6)
-          line([0,-1],[edge*6,7],'#d4eaff',1.2)
-        }
-        shape('#ed3838',[[-7,6],[7,6],[6,17],[4,19],[-4,19],[-6,17]])
-        rect(-6,6,12,2,'#94152a');rect(-6,8,12,1.5,'#ff8585')
-        rect(-4,10,1.7,5,'#ffeed9');rect(4,10,1.5,6,'#bd1d25')
-      }else{
-        line([0,-8],[0,6],brown,4);line([0,-8],[0,6],'#ed373a',2)
-        shape('#a1afce',[[-4,-7],[-4,-15],[0,-19],[4,-15],[4,-7]])
-        rect(-3,-14,2,5,'#fdfaff');rect(1,-11,2,4,'#75819f')
-        rect(-2,5,5,2,'#c91921')
-      }
-    })
-    line(hand,[hand[0]+1,hand[1]],brown,8.7)
-    line(hand,[hand[0]+1,hand[1]],skin,6)
-  }
+  const c=canvas.getContext('2d'),atlas=mapHero()
   function paint(pose){
-    if(!front.naturalWidth||!angles.naturalWidth)return false
-    const {limbs,x,z,lean,rise}=pose
+    if(!atlas.naturalWidth)return false
+    const p=shoreParts??=landPieces()
+    const {limbs,x,z,lean,rise,dig=0}=pose
+    const back=z<-.54,profile=Math.abs(z)<=.54
+    const far=limbs[x>0?1:0],near=limbs[x>0?0:1]
     c.setTransform(2,0,0,2,128,28)
     c.clearRect(-64,-14,128,128)
-    const back=z<-.54,side=Math.abs(z)<=.54
-    const far=limbs[x>0?1:0],near=limbs[x>0?0:1]
-    const torso=[lean*x,59-rise]
-    if(!back)at([torso[0]-11*x,59-rise],0,pack)
-    if(side)arm(far,x,z)
-    if(z>.54)for(const limb of limbs)if(limb.swing<0)arm(limb,x,z)
-    const order=limbs.slice().sort((a,b)=>a.ankle[1]-b.ankle[1])
-    for(const limb of order)leg(limb,x)
-    at(torso,-lean*x*.035,()=>shirt(z))
-    if(z>.54){
-      for(const limb of limbs)if(limb.swing>=0)arm(limb,x,z)
-    }else{
-      if(!side)arm(far,x,z)
-      arm(near,x,z)
+    c.imageSmoothingEnabled=true
+    const hipX=-x*4*dig
+    function arm(limb,kit,mirror=false){
+      const [[ax,ay,bx,by,hx,hy],sleeve,wrist,tool]=kit
+      const flip=mirror?-1:1
+      const point=([a,b])=>[a*flip,b]
+      const hand=point(limb.hand)
+      c.save();c.scale(flip,1)
+      link(c,sleeve,ax,ay,bx,by,point(limb.shoulder),point(limb.elbow))
+      link(c,wrist,bx,by,hx,hy,point(limb.elbow),hand)
+      pin(c,tool,hx,hy,...hand,kit===p.pail?limb.swing*.14:limb.swing*.38+dig*.18)
+      c.restore()
     }
-    if(back)at([torso[0],60-rise],0,pack)
-    at([lean*x*1.25,51-rise],0,()=>head(x,z))
+    function leg(limb,kit,mirror=false){
+      const [[hx,hy,kx,ky,ax,ay],thigh,boot]=kit
+      const {hip,knee,ankle,tilt}=limb
+      c.save()
+      link(c,thigh,hx,hy,kx,ky,hip,knee)
+      // The boot shaft follows the shin. The sole pivots at the ankle so
+      // its size and contact with the sand survive foreshortening.
+      const pivotX=profile?865:kx,pivotY=profile?425:ky
+      const tx=ankle[0],ty=ankle[1]
+      if(mirror){c.translate(tx*2,0);c.scale(-1,1)}
+      const dx=(mirror?-1:1)*(tx-knee[0]),dy=ty-knee[1]
+      const angle=Math.atan2(ax-pivotX,ay-pivotY)-Math.atan2(dx,dy)
+      const scale=Math.hypot(dx,dy)/Math.hypot(ax-pivotX,ay-pivotY)
+      const ox=boot.x-ax,oy=boot.y-ay
+      c.translate(tx,ty)
+      c.save();c.rotate(angle);c.scale(1/6,scale)
+      c.drawImage(boot.part,0,0,boot.part.width,-oy+6,ox,oy,boot.part.width,-oy+6)
+      c.restore()
+      c.rotate(profile?-tilt*.76:angle*.36);c.scale(1/6,1/6)
+      c.drawImage(boot.part,0,-oy-16,boot.part.width,boot.part.height+oy+16,
+        ox,-16,boot.part.width,boot.part.height+oy+16)
+      c.restore()
+    }
+    if(profile){
+      arm(far,p.pail,x>0)
+      leg(far,p.sideLeg,x>0)
+      leg(near,p.sideLeg,x>0)
+      c.save();if(x>0)c.scale(-1,1)
+      pin(c,p.profile,853,288,-Math.sign(x)*hipX,48-rise,-Math.atan2(lean+4*dig,22))
+      c.restore()
+      arm(near,p.sideArm,x>0)
+    }else{
+      const order=limbs.slice().sort((a,b)=>a.ankle[1]-b.ankle[1])
+      for(const limb of order){
+        const right=back?limb.side<0:limb.side>0
+        leg(limb,(back?p.rear:p.legs)[right?1:0])
+      }
+      for(const limb of limbs)arm(limb,limb.side>0?p.pail:p.shovel,back)
+      if(back)pin(c,p.back,313,931,hipX,48-rise,lean*x/22,1/6.2)
+      else pin(c,p.front,307,288,hipX,48-rise,lean*x/22)
+    }
     return true
   }
   return {paint}
 }
 
-// The ankle follows the calf. The flexible blade lags the ankle on each kick.
+// The fins trail the shin with a phase delay instead of moving as rigid legs.
 function kickPose(phase,power){
   return [-1,1].map(side=>{
     const t=phase+(side===1?Math.PI:0)
-    const hip=[46+side*4.3,59]
-    const thigh=.13+side*.1+power*(.22+.115*Math.sin(t))
-    const shin=thigh+.19+power*(.24+.26*Math.sin(t-.86))
-    const flex=shin*.63+.08+power*.28*Math.sin(t-1.4)
-    const extend=([x,y],length,angle)=>[x+length*Math.sin(angle),y+length*Math.cos(angle)]
-    const knee=extend(hip,12.4-2.4*power*(1+Math.sin(t)),thigh)
-    const ankle=extend(knee,10,shin)
+    const hip=[49+side*4,47]
+    const thigh=.08+side*.14+power*(.16+.14*Math.sin(t))
+    const shin=thigh+.08+power*(.24+.19*Math.sin(t-.82))
+    const flex=shin*.64+power*.32*Math.sin(t-1.38)
+    const extend=([x,y],len,angle)=>[x+len*Math.sin(angle),y+len*Math.cos(angle)]
+    const knee=extend(hip,18-1.4*power*(1+Math.sin(t)),thigh)
+    const ankle=extend(knee,20,shin)
     return {side,hip,knee,ankle,flex}
   })
 }
+let diveParts
 function makeDiver(canvas){
-  const c=canvas.getContext('2d'),torso=new Image()
-  torso.src='assets/diver.png'
-  const ink='#151723'
-  function stroke(a,b,color,width){
-    c.strokeStyle=color;c.lineWidth=width
-    c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke()
-  }
-  function drawLeg({hip,knee,ankle,flex,side}){
-    stroke(hip,knee,ink,10.6);stroke(knee,ankle,ink,8.6)
-    stroke(hip,knee,'#145364',8.7);stroke(knee,ankle,'#106071',6.8)
-    stroke([hip[0]+2*side,hip[1]],[knee[0]+2*side,knee[1]],'#2dc5b1',1.5)
-    stroke([knee[0]+2*side,knee[1]],[ankle[0]+1.5*side,ankle[1]],'#2ab2ab',1.1)
-    stroke(knee,[knee[0],knee[1]+.5],ink,6.7)
-    stroke(knee,[knee[0],knee[1]+.5],'#475568',5.1)
-    c.save();c.translate(...ankle);c.rotate(-flex)
-    c.beginPath()
-    for(const p of [[-3,0],[-5.6,12],[-5.3,15],[-2,16.4],[3,16.3],[5.3,14],[3,0]])c.lineTo(...p)
-    c.closePath();c.fillStyle='#ffcc0e';c.fill();c.lineWidth=1.15;c.strokeStyle=ink;c.stroke()
-    stroke([-2,1],[-4,13],'#ed9421',1.3)
-    stroke([1,4],[2.1,13],'#fff6a2',1.3)
-    stroke([-2.7,0],[2.7,0],ink,3.9);stroke([-2.7,0],[2.7,0],'#fbb62a',2)
-    c.restore()
-  }
+  const c=canvas.getContext('2d'),atlas=mapHero()
   return function paintDive(phase,power){
-    if(!torso.naturalWidth)return false
+    if(!atlas.naturalWidth)return false
+    const p=diveParts??={
+      coat:piece('suit',[705,637,1045,637,1045,1010,939,1010,936,931,897,927,872,946,850,951,821,923,805,905,787,982,722,1007]),
+      legs:[
+        [[838,927,832,1048,827,1177],piece('thigh1',[817,900,859,907,859,978,849,1064,802,1060,802,945]),
+          piece('shin1',[807,1028,856,1028,847,1182,804,1182]),piece('fin1',[809,1160,847,1160,863,1270,710,1270,725,1200])],
+        [[887,927,905,1048,926,1177],piece('thigh2',[860,908,916,903,926,1064,891,1064,861,970]),
+          piece('shin2',[878,1025,935,1025,956,1182,909,1182]),piece('fin2',[905,1160,945,1160,1013,1269,887,1269])]
+      ]
+    }
     c.setTransform(2.4,0,0,2.4,7,3)
     c.clearRect(-3,-2,107,108)
-    c.lineCap='round';c.lineJoin='round'
-    const legs=kickPose(phase,power)
-    drawLeg(legs[0]);drawLeg(legs[1])
-    // Use the existing diver through the belt, including both hands and tank.
-    c.save()
-    c.beginPath()
-    for(const p of [[0,0],[100,0],[100,68],[59,68],[56,60],[52,59],[48,62],[41,62],[37,59],[35,67],[0,67]])c.lineTo(...p)
-    c.closePath();c.clip()
-    c.drawImage(torso,0,0,100,100)
-    c.restore()
+    for(const {hip,knee,ankle,flex,side} of kickPose(phase,power)){
+      const [[hx,hy,kx,ky,ax,ay],thigh,shin,fin]=p.legs[side>0?1:0]
+      link(c,thigh,hx,hy,kx,ky,hip,knee,1/6.2)
+      pin(c,fin,ax,ay,...ankle,-flex,1/6.2)
+      link(c,shin,kx,ky,ax,ay,knee,ankle,1/6.2)
+    }
+    pin(c,p.coat,862,927,49,47,-power*.085,1/6.2)
     return true
   }
 }

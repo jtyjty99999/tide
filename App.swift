@@ -2,7 +2,7 @@ import Cocoa
 import WebKit
 
 @main
-final class TideApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate {
+final class TideApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     var window: NSWindow!
     var web: WKWebView!
     let testing = CommandLine.arguments.contains("--check-game")
@@ -24,6 +24,7 @@ final class TideApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUI
         appItem.submenu = submenu
         NSApp.mainMenu = menu
         let cfg = WKWebViewConfiguration()
+        cfg.userContentController.add(self, name: "saveBackup")
         if testing { cfg.websiteDataStore = .nonPersistent() }
         cfg.mediaTypesRequiringUserActionForPlayback = []
         let screen = NSScreen.main?.visibleFrame.size ?? NSSize(width: 1280,height: 820)
@@ -62,6 +63,30 @@ final class TideApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUI
             """) { result, error in
                 if let result = result as? String { print(result); exit(0) }
                 print(error as Any); exit(1)
+            }
+        }
+    }
+    func webView(_ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping ([URL]?) -> Void) {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.json]
+        panel.beginSheetModal(for: window) { response in
+            completionHandler(response == .OK ? panel.urls : nil)
+        }
+    }
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.name == "saveBackup", message.frameInfo.isMainFrame,
+              web.url == Bundle.main.url(forResource: "index", withExtension: "html"),
+              let text = message.body as? String else { return }
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.json]
+        panel.nameFieldStringValue = "潮间日记存档.json"
+        panel.beginSheetModal(for: window) { response in
+            guard response == .OK, let url = panel.url else { return }
+            do {
+                try text.write(to: url, atomically: true, encoding: .utf8)
+                self.web.evaluateJavaScript("document.getElementById('saveStatus')?.replaceChildren('存档已导出。')")
+            } catch {
+                NSAlert(error: error).beginSheetModal(for: self.window)
             }
         }
     }

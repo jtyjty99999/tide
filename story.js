@@ -1,16 +1,26 @@
 'use strict'
 const profiles=el('profiles'),comic=el('comic')
 const slotKey=n=>n===1?cacheKey:'tidal-journal-'+n
+const slotNumbers=[1,2,3]
 let activeSlot=0,slotSnapshot=null,lastEarned=0
-function readSlot(n){
+function parseSlot(raw,validate){
   try{
-    const raw=localStorage.getItem(slotKey(n))
     if(raw===null)return {raw}
-    const data=JSON.parse(raw)
-    if(!Array.isArray(data?.bag)||!sites[data.site]||!Array.isArray(data.lv)||!Number.isFinite(data.time)||data.version>10||
-      (data.story&&(!data.story.photos||!data.story.done||!chapters[data.story.chapter]||!Array.isArray(data.story.opened))))throw Error()
+    const data=JSON.parse(raw,validate)
+    if(!Array.isArray(data?.bag)||!Number.isInteger(data.site)||!sites[data.site]||!Array.isArray(data.lv)||!Number.isFinite(data.time)||data.version>10||
+      (data.story&&(!data.story.photos||!data.story.done||!Number.isInteger(data.story.chapter)||!chapters[data.story.chapter]||!Array.isArray(data.story.opened))))throw Error()
     return {raw,data}
   }catch{return {invalid:true}}
+}
+function readSlot(n){
+  try{return parseSlot(localStorage.getItem(slotKey(n)))}
+  catch{return {invalid:true}}
+}
+function slotInfo({invalid,data:d}){
+  const story=d?.story
+  const label=invalid?'无法读取':story?.finished?(chapters[story.chapter+1]?'可续读 · '+chapters[story.chapter+1].title:'自由探索 · '+chapters[story.chapter].title.split(' · ')[0]+'完'):story?chapters[story.chapter].title:d?'自由模式':'新的旅程'
+  const detail=invalid?'数据异常或版本较新，已禁止覆盖':d?'第 '+day(d.time)+' 天 · '+sites[d.site].name+' · '+Number(d.gold)+' 金币':'选择一种模式开始'
+  return `<div><b>${label}</b><small>${detail}</small></div>`
 }
 const slotButton=(n,id,label,cls='')=>`<button data-slot="${n}" data-choice="${id}" class="${cls}">${label}</button>`
 function openProfiles(confirm='',index=0){
@@ -21,14 +31,11 @@ function openProfiles(confirm='',index=0){
     if(!profiles.open)profiles.showModal()
     return
   }
-  const cards=[1,2,3].map(n=>{
-    const {invalid,data:d}=readSlot(n),btn=(...args)=>slotButton(n,...args)
-    const story=d?.story
-    const label=invalid?'无法读取':story?.finished?(chapters[story.chapter+1]?'可续读 · '+chapters[story.chapter+1].title:'自由探索 · '+chapters[story.chapter].title.split(' · ')[0]+'完'):story?chapters[story.chapter].title:d?'自由模式':'新的旅程'
-    const detail=invalid?'数据异常或版本较新，已禁止覆盖':d?'第 '+day(d.time)+' 天 · '+sites[d.site].name+' · '+Number(d.gold)+' 金币':'选择一种模式开始'
-    const buttons=invalid?'':!d?btn('story','故事模式','primary')+btn('free','自由模式'):
-      btn('continue','继续','primary')+(!story?btn('join','接入故事'):'')+btn('delete','删除','erase')
-    return `<section><em>0${n}</em><div><b>${label}</b><small>${detail}</small></div><footer>${buttons}</footer></section>`
+  const cards=slotNumbers.map(n=>{
+    const slot=readSlot(n),btn=(...args)=>slotButton(n,...args)
+    const buttons=slot.invalid?'':!slot.data?btn('story','故事模式','primary')+btn('free','自由模式'):
+      btn('continue','继续','primary')+(!slot.data.story?btn('join','接入故事'):'')+btn('delete','删除','erase')
+    return `<section><em>0${n}</em>${slotInfo(slot)}<footer>${buttons}</footer></section>`
   }).join('')
   const del=confirm==='delete'
   profiles.innerHTML=`<div class="logbook">
@@ -37,10 +44,142 @@ function openProfiles(confirm='',index=0){
       <p>${del?'这格存档的收获、旅程和照片都会永久删除，无法撤销。其他存档不受影响。':'保留工具、金币、背包、收藏和房间，从序章重新踏上旅程。只有任务开放后的新动作才算进度。读完终章后恢复自由探索。'}</p>
       <footer>${slotButton(index,'back','取消')}${slotButton(index,del?'remove':'start',del?'确认删除':'从序章开始',del?'erase':'primary')}</footer>`:
       `<h3>选择存档 <small>本机自动保存</small></h3>${cards}
-      <p>爷爷出海后失联了。沿着日记找寻他的足迹，修好小镇的博物馆。自由模式可随时接入故事。</p>`}</main></div>`
+      <div class="saveTools"><input id="saveFile" type="file" hidden accept=".json,application/json">
+        <button id="importSaves">导入存档</button><button id="exportSaves">导出存档</button></div>
+      <p id="saveStatus" role="status">爷爷出海后失联了。沿着日记找寻他的足迹，修好小镇的博物馆。自由模式可随时接入故事。</p>`}</main></div>`
+  if(!confirm){
+    el('importSaves').onclick=()=>el('saveFile').click()
+    el('saveFile').onchange=chooseBackup
+    el('exportSaves').onclick=exportSaves
+  }
   if(!profiles.open)profiles.showModal()
   profiles.querySelector('h3').tabIndex=-1
   profiles.querySelector('h3').focus()
+}
+// A backup contains only the three save strings. Keep earlier formats intact
+// until the player actually continues a slot and normal migration runs.
+function exportSaves(){
+  const status=el('saveStatus')
+  try{
+    const backup=Object.fromEntries(slotNumbers.map(n=>[slotKey(n),localStorage.getItem(slotKey(n))]))
+    if(Object.values(backup).every(raw=>raw===null)){
+      status.textContent='还没有存档。开始一段旅程后再来导出吧。'
+      return
+    }
+    const text=JSON.stringify(backup,null,2)
+    const native=window.webkit?.messageHandlers?.saveBackup
+    if(native)return native.postMessage(text)
+    const url=URL.createObjectURL(new Blob([text],{type:'application/json'}))
+    const link=document.createElement('a')
+    link.download='潮间日记存档.json'
+    link.href=url
+    profiles.append(link)
+    link.click()
+    link.remove()
+    setTimeout(()=>URL.revokeObjectURL(url),60000)
+    status.textContent='已请求下载「潮间日记存档.json」，请在下载列表中确认。'
+  }catch{status.textContent='导出失败，请检查浏览器的存储和下载权限。'}
+}
+async function chooseBackup(){
+  const file=this.files[0]
+  this.value=''
+  if(!file)return
+  try{
+    if(file.size>12*1024*1024)throw Error()
+    const text=await file.text()
+    if(this.isConnected&&profiles.open)previewBackup(text)
+  }catch{
+    if(this.isConnected)el('saveStatus').textContent='无法读取备份，请选择《潮间日记》导出的 JSON 文件。'
+  }
+}
+// The planner escapes free text when rendering. Other strings are game
+// identifiers or labels, some of which end up in HTML attributes.
+function checkSaveField(key,value){
+  if(['__proto__','constructor','prototype'].includes(key)||/[<>"']/.test(key)||
+    key!=='note'&&typeof value==='string'&&/[<>"']/.test(value))throw Error()
+  return value
+}
+function backupSlots(text){
+  const backup=JSON.parse(text.replace(/^\uFEFF/,''))
+  const entries=[]
+  const natural=x=>Number.isSafeInteger(x)&&x>=0
+  for(const n of slotNumbers){
+    const value=backup[slotKey(n)]
+    if(value==null)continue
+    const raw=typeof value==='string'?value:JSON.stringify(value)
+    const {data:d}=parseSlot(raw,checkSaveField)
+    if(!d||!natural(d.time)||!natural(d.gold)||!d.bag.length||!d.bag.every(natural)||
+      !d.lv.length||!d.lv.every(natural)||(d.version!=null&&!natural(d.version)))throw Error()
+    entries.push({n,raw,data:restore(d)})
+  }
+  if(!entries.length)throw Error()
+  return entries
+}
+function previewBackup(text){
+  const entries=backupSlots(text)
+  const current=slotNumbers.map(n=>localStorage.getItem(slotKey(n)))
+  const free=slotNumbers.filter(n=>current[n-1]===null)
+  const available=new Set(free)
+  for(const e of entries){
+    e.exists=current.includes(e.raw)
+    if(!e.exists&&available.delete(e.n))e.to=e.n
+  }
+  const rows=entries.map(e=>{
+    let control='本机已有'
+    if(!e.exists&&free.length){
+      if(!e.to){
+        e.to=available.values().next().value
+        available.delete(e.to)
+      }
+      control='<select aria-label="存档 0'+e.n+' 导入位置"><option value="0">跳过</option>'+
+        free.map(n=>'<option value="'+n+'" '+(e.to===n?'selected':'')+'>导入到 0'+n+'</option>').join('')+'</select>'
+    }else if(!e.exists)control='没有空格'
+    return '<section><em>0'+e.n+'</em>'+slotInfo(e)+'<footer>'+control+'</footer></section>'
+  }).join('')
+  const main=profiles.querySelector('main')
+  main.innerHTML='<h3 tabindex="-1">导入存档 <small>备份预览</small></h3>'+rows+
+    '<p id="saveStatus" role="status"></p><footer class="saveTools">'+slotButton(0,'back','取消')+
+    '<button id="confirmImport" class="primary">确认导入</button></footer>'
+  main.querySelector('h3').focus()
+  const rowsInPage=main.querySelectorAll('section'),confirm=el('confirmImport')
+  function selected(){
+    return entries.map((e,i)=>({raw:e.raw,to:Number(rowsInPage[i].querySelector('select')?.value)})).filter(e=>e.to)
+  }
+  function refresh(){
+    const chosen=selected()
+    const conflict=new Set(chosen.map(e=>e.to)).size!==chosen.length
+    confirm.disabled=!chosen.length||conflict
+    el('saveStatus').textContent=conflict?'每段旅程请选择不同的空格。':
+      entries.every(e=>e.exists)?'这些存档已在本机，无需重复导入。':
+      !free.length?'没有空格。请先导出本机存档，再腾出位置。':'只写入选中的空格，已有存档保持不变。'
+  }
+  main.onchange=refresh
+  refresh()
+  confirm.onclick=()=>{
+    const chosen=selected()
+    let message
+    try{
+      importSaves(chosen)
+      message='已导入存档 '+chosen.map(e=>'0'+e.to).join('、')+'。选择「继续」回到海边。'
+    }catch{message='未能完成导入，请检查空格、其他窗口和可用存储空间。'}
+    openProfiles()
+    if(el('saveStatus'))el('saveStatus').textContent=message
+  }
+}
+function importSaves(chosen){
+  const written=[]
+  try{
+    for(const {raw,to} of chosen){
+      const key=slotKey(to)
+      if(!slotNumbers.includes(to)||localStorage.getItem(key)!==null)throw Error()
+      localStorage.setItem(key,raw)
+      written.push({key,raw})
+    }
+  }catch(error){
+    // A later slot may hit the storage quota. Undo only our own writes.
+    for(const {key,raw} of written)if(localStorage.getItem(key)===raw)localStorage.removeItem(key)
+    throw error
+  }
 }
 profiles.oncancel=e=>e.preventDefault()
 profiles.onclick=e=>{
@@ -176,6 +315,7 @@ const albumOrder=memories.map((_,i)=>i).sort((a,b)=>(a===41?Infinity:a)-(b===41?
 const photoChapter=i=>errands.find(q=>q.photo===i).chapter
 const chapterShort=i=>chapters[i].title.split(' · ')[0]
 function taskRoute(q){
+  if(q.id==='headlamp')return !s.lamp?action('gear:7','买头灯'):dark(s.time)?action('lightNow','开灯'):action('time','看时钟')
   if(q.chapter>=4)return expeditionRoute(q)
   if(q.chapter>=2){
     const route={

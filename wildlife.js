@@ -109,8 +109,32 @@ function coax(a){
   if(mode==='roam')flee(a)
   notify('点正在移动的目标，或停下等它回来')
 }
+// A night light changes live movement only. Keep each animal anchored to its
+// habitat, including when the tide changes or the player walks away.
+const lightSeekers=new Set([8,18,76,77,92,9,34,38,42,45,49,58])
+function followLamp(a){
+  if(!s.lampOn||!lightRadius||!dark(s.time)||busy||auto||!lightSeekers.has(a.p.id))return false
+  if(!['roam','rest','peek'].includes(a.mode))return false
+  if(!actorMetrics)measureActors(a.node)
+  const {width,height,scale}=actorMetrics
+  const dx=(px-a.p.x)*width/100,dy=(py-a.p.y)*height/100
+  if(Math.hypot(dx,dy-lightLift)>lightRadius*.93)return false
+  if(!a.drawn||a.age>=a.duration){
+    const distance=Math.hypot(dx,dy)
+    const step=Math.min(lightRadius*.56,Math.max(0,distance-36))/Math.max(1,distance)
+    const x=dx*step/scale+a.side*6,y=dy*step/scale-6
+    moveAnimal(a,a.mode==='roam'?'roam':'peek',x,y,a.drawn?950:1650)
+  }
+  return true
+}
 function updateAnimal(a,dt,automatic=false,paintRoam=true){
   const {p,kind}=a
+  const drawn=followLamp(a)
+  if(!!a.drawn!==drawn){
+    a.drawn=drawn
+    a.runner.classList.toggle('drawn',drawn)
+    if(!drawn&&a.mode==='roam')moveAnimal(a,'roam',0,0,950)
+  }
   if(a.mode==='rest')return
   const group=species[p.id].group,crab=group==='蟹类',shrimp=group==='虾类'
   const oldX=a.x,oldY=a.y
@@ -155,7 +179,7 @@ function updateAnimal(a,dt,automatic=false,paintRoam=true){
     a.cycle=(a.cycle||0)+travelled/stride+dt*(crab?.00004:shrimp?.00046:.00072)
   }
   if(!automatic&&!wearing(s,2)&&(a.mode==='roam'||a.mode==='peek')&&busy&&distanceTo(a)<reach()){flee(a);return}
-  if(t===1)switch(a.mode){
+  if(t===1&&!drawn)switch(a.mode){
     case 'roam':{
       const dir=Math.random()<.65?-a.side:a.side
       if((crab||shrimp)&&!a.pausing&&Math.random()<.56){
@@ -230,6 +254,7 @@ function tick(now){
       stop();draw()
       notify(clock(s.time)+' · '+stages[phase(s.time)]+' · '+weatherPhrase(s,s.site,s.time))
     }else{
+      lightCoast()
       el('hud').querySelector('.date b').textContent=clock(s.time)
       if(s.trap)el('hud').querySelector('.trapinfo').lastChild.textContent=s.trap.ready<=s.time?'可收笼':(s.trap.ready-s.time)+' 分钟'
       save()

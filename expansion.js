@@ -149,8 +149,7 @@ function sail(from,to){
   const diver=document.createElement('canvas')
   diver.width=diver.height=256
   const paint=site.dive?makeDiver(diver):null
-  const hero=new Image()
-  hero.src='assets/hero.png'
+  const hero=mapHero()
   const start=performance.now(),duration=paint?3050:1950
   const ink='#263753',white='#fff9de',red='#dc5943',blue='#52c5dd',gold='#ffbc41'
   const box=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
@@ -206,7 +205,7 @@ function sail(from,to){
         box(0,175,480,5,white)
         for(let j=0;j<9;j++)box((j*64+1152-u*711)%576-64,221,32,5,white)
         if(!to){
-          if(hero.naturalWidth)g.drawImage(hero,x-42,114+Math.sin(u*42)*3,90,90)
+          if(hero.naturalWidth)g.drawImage(hero,8,0,600,600,x-42,114+Math.sin(u*42)*3,90,90)
         }else{
           g.save();g.translate(x-80,118+Math.round(Math.cos(u*46)))
           box(0,0,160,75,ink);box(4,4,152,65,gold);box(4,48,152,7,red)

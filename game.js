@@ -42,6 +42,31 @@ function save(){
 function btn(action,html,cls='',title='',disabled=false){
   return `<button data-act="${action}" class="${cls}" ${title?'aria-label="'+title+'" title="'+title+'"':''} ${disabled?'disabled':''}>${html}</button>`
 }
+function lampIcon(size){
+  return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 32 32" fill="#efa737" stroke="#56311f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M3 15Q14 8 29 15V23Q13 19 3 23Z" fill="#2f8a88"/><path d="M5 19L10 18M23 18L27 19"/>
+    <rect x="9" y="10" width="15" height="15" rx="4"/><circle cx="16.5" cy="17.5" r="5" fill="#fff5b5"/>
+    <path d="M15 17L17 15" stroke="white"/><path d="M7 8L5 5M16 6V2M25 8L27 5" stroke="#d48720"/></svg>`
+}
+function lampRow(){
+  const lv=s.lamp,cost=lampPrices[lv]
+  const text=['点亮身边的海滩','照明半径增加 45%','照明半径接近初级的两倍','夜潜也能照亮身边的鱼群'][lv]
+  return `<div id="gear7" class="row ${selected===7?'focus':''}">${lampIcon(46)}
+    <div><b>防水头灯　${rank[lv]}</b><small>${text}。夜间停下脚步，部分鱼虾会向灯光靠拢。</small></div>
+    ${action('buyLamp',lv===3?'已满级':(lv?'升级 ':'购买 ')+money(cost),lv===3||s.gold<cost,'gold')}</div>`
+}
+function lampControls(){
+  if(!s.lamp&&!dark(s.time))return ''
+  const label=!s.lamp?'选购头灯':s.lampOn?'关闭头灯':'打开头灯'
+  const control=btn(s.lamp?'toggleLamp':'gear:7',lampIcon(24)+(s.lampOn?'已开':'头灯'),'lampSwitch panel'+(s.lampOn?' lit':''),label)
+  if(!dark(s.time)||s.lampOn||s.lampPrompt===lampNight(s.time)||guideReturn)return control
+  const question=s.lamp?'是否打开头灯？':'要去市场买头灯吗？'
+  const twilight=s.time%1440>=1080&&s.time%1440<1200
+  return control+`<div class="lampAsk panel" role="group" aria-label="夜间提醒">
+    <span>${twilight?'天色慢慢暗下去了':'天还黑着'}，${question}</span>
+    <div>${btn('lampLater','暂时不用')}${btn('time','看时钟')}${btn(s.lamp?'toggleLamp':'gear:7',s.lamp?'打开头灯':'去市场','lightYes')}</div>
+  </div>`
+}
 let lastHud
 function hud(){
   const site=sites[s.site],t=s.trap
@@ -59,7 +84,7 @@ function hud(){
     ${btn('map',icon('pin',23)+site.name+'<span class="conditionNow"> · '+weatherName(s.site,s.time)+'</span>'+icon('down',13),'location panel','切换赶海地')}
     ${btn('time',`<span class="date">${icon(dark(s.time)?'moon':'sun',27)} 第 ${day(s.time)} 天 <b>${clock(s.time)}</b></span>
       <span class="tide">${icon('wave',22)}${stages[phase(s.time)]}<em>${clock((Math.floor(s.time/180)+1)*180)} ${stages[(phase(s.time)+1)%4]}</em></span><i>${icon('next',19)}</i>`,'time panel','查看潮汐与等待')}
-    ${questHud()}${eventFlag()}
+    ${questHud()}${eventFlag()}${lampControls()}
     ${airGauge()}<nav>${nav.map(([a,label,id])=>btn(a,sprite(id,43)+label,'nav panel')).join('')}</nav>
     <div class="tools panel">${tools.slice(0,6).map(({name,id})=>btn('tool:'+id,
       `<small>${id+1}</small>${sprite(id,45)}<span>${name}</span>${!s.lv[id]?icon('lock',17):id===4&&t?'<b class="dot"></b>':''}`,
@@ -78,7 +103,7 @@ function draw(){
   el('land').style.cssText=background(s.site,phase(s.time))
   el('land').dataset.site=s.site
   const first=s.time<540&&!count(s.found)&&s.site===0&&!auto&&px===landing(0).x&&py===landing(0).y
-  drawChart();waterMotion(performance.now());syncWeather()
+  drawChart();lightCoast();waterMotion(performance.now());syncWeather()
   renderSpots(first)
   bindAnimals(spotNodes);hud();soundscape.sync();save()
 }
@@ -198,7 +223,7 @@ function walk(x,y,then,faceX=x){
     if(s.site===2)px=marshX(px,py)
     player.style.left=px+'%';player.style.top=py+'%'
     if(view.follow)followPlayer()
-    else{el('here').style.left=px+'%';el('here').style.top=py+'%'}
+    else{if(s.lampOn)placeLight();el('here').style.left=px+'%';el('here').style.top=py+'%'}
   }
   function frame(now){
     const t=duration?clamp01((now-start)/duration):1
@@ -455,7 +480,7 @@ const pages={
   },
   market(){
     if(!tab)tab='gear'
-    return btn('town:0','小镇居民　·　阿潮　小葵　阿岚　林伯　艾玛 ›','museumLink')+btn('gossip','码头闲聊　·　打听自然事件 ›','museumLink')+tabs([['gear','装备商店'],['local','当地特产'],['sell','售卖收获']])+(tab==='local'?localShop():tab==='gear'?tools.map(a=>{
+    return btn('town:0','小镇居民　·　阿潮　小葵　阿岚　林伯　艾玛 ›','museumLink')+btn('gossip','码头闲聊　·　打听自然事件 ›','museumLink')+tabs([['gear','装备商店'],['local','当地特产'],['sell','售卖收获']])+(tab==='local'?localShop():tab==='gear'?lampRow()+tools.map(a=>{
       const i=a.id,lv=s.lv[i],gold=price(s,i)
       if(i===1&&shovelLocked(s))return shovelRow()
       if(i===5&&diveLesson(s))return '<div class="row" id="gear5">'+sprite(5,48)+'<div><b>潜具 · '+rank[lv]+'</b><small>'+diveLesson(s)+'</small></div>'+action('diary','看日记')+'</div>'
@@ -530,7 +555,7 @@ const pages={
       ${coastReport()}
       ${s.lastReport?action('reviewDay','翻看第 '+s.lastReport.day+' 天的结算'):''}
       ${airWarning()}<div class="cycle">${stages.map((v,i)=>'<div class="'+(phase(s.time)===i?'active':'')+'">'+v+'<small>'+clock(360+180*i)+' / '+clock(1080+180*i)+'</small></div>').join('')}</div>
-      <p>每天两次低潮。涨潮后，靠海的沙孔和礁石会被淹没，退潮时重新露出。每次换潮都会出现新线索。白昼从 06:00 开始，18:00 入夜。</p>
+      <p>每天两次低潮。涨潮后，靠海的沙孔和礁石会被淹没，退潮时重新露出。每次换潮都会出现新线索。17:30 起天色渐暗，20:00 后一片漆黑。04:30 起天渐亮，06:00 自动关灯。可在市场购买防水头灯。</p>
       <div class="summary">${action('wait:60','等 1 小时')}${action('wait:'+(180-s.time%180),'等到'+stages[(phase(s.time)+1)%4])}${action('wait:'+(dark(s.time)?(1800-min)%1440:1080-min),dark(s.time)?'等到白天':'等到夜晚',false,'gold')}</div>`
   },
   updates(){
@@ -634,6 +659,18 @@ function command(key,hit=false){
     case 'equip':
       if(i>=4||!s.lv[i])return
       s.tool=i;notify('已带上'+tools[i].name);return refresh()
+    case 'lampLater':
+      s.lampPrompt=lampNight(s.time);hud();save();return
+    case 'toggleLamp':case 'lightNow':
+      setLamp(s,cmd==='lightNow'||!s.lampOn)
+      if(menu)closeMenu()
+      else{lightCoast();hud();save()}
+      if(s.lampOn)notify(dark(s.time)?'站稳脚步，等鱼虾游进光圈':'头灯已开，天暗时就能看到光圈')
+      return
+    case 'buyLamp':
+      if(!buyLamp(s))return
+      selected=7;sound('sell');notify('防水头灯 '+rank[s.lamp]+' 级 · 点小地图下的头灯开关')
+      return refresh()
     case 'gear':return openMenu('market','gear',i)
     case 'detail':return openMenu('book','全部',i)
     case 'tab':return openMenu(menu,arg,menu==='tank'?selected:0)
@@ -726,7 +763,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if(menu)closeMenu();else if(auto)command('auto');return}
   if(menu)return
   if(/^[1-6]$/.test(e.key))command('tool:'+(+e.key-1))
-  const shortcut={b:'bag',m:'map',h:'help',a:'auto',t:'time'}[e.key.toLowerCase()]
+  const shortcut={l:s.lamp?'toggleLamp':'gear:7',b:'bag',m:'map',h:'help',a:'auto',t:'time'}[e.key.toLowerCase()]
   if(shortcut)command(shortcut)
 })
 document.addEventListener('visibilitychange',()=>{

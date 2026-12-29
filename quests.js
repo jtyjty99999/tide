@@ -74,6 +74,7 @@ const earlyTasks=[
   ['supper','小葵的晚餐','带{materials}去市场找小葵。受保护的个体会留在背包里。','razor',5],
   ['tidy','让光照进旧馆','走进海洋博物馆，扫掉梁上的蛛网，修好窗户，再洗净两口旧水箱。'],
   ['watch','守株待兔','惊动{48}后，站在洞口附近等它重新探头。','',null,true],
+  ['headlamp','第一束灯光','在市场买头灯，18 点后点小地图下的头灯开灯。试着停在水边，看看{8}会不会游过来。','',null,true],
   ['fog','雾里的影子','顺着日记的提示，在月牙湾海雾中捕到{189}。','',null,true]
 ]
 const reefTasks=[
@@ -252,6 +253,7 @@ const taskNotes={
   net:'旧地笼的每处破口都补过，颜色深浅不一，像一张走过许多地方的地图。',
   shrimp:'爷爷在浮标上打了两道结。从岸上看，像水面伸出一对小耳朵。',
   moon:'我把手电筒关了一小会儿，才发现海上也有一条回家的路。',
+  headlamp:'爷爷说，别追着那两根细须跑。把灯打开，脚步放轻，等水面自己动起来。',
   supper:'小葵的面馆一直留着靠窗那桌。从那里正好能看见车站。',
   tidy:'旧馆最亮的东西是一根蛛丝。窗子一开，它就从房梁一直亮到地板。',
   watch:'我学爷爷，把鞋尖埋进沙里。等得差点打盹时，洞口终于动了一下。',
@@ -359,6 +361,7 @@ const dinnerItems=[[0,3],[1,2]]
 const lunchItems=[[9,1],[31,2]]
 const reefCrabs=[4,26,89,90,91],fiddlerIds=[5,28,97,98,99]
 const taskSpecies={...lateSpecies,
+  headlamp:[8],
   underRock:[4,26,89,90],replaceRock:[4,26,89,90],snails:[21,22],rockKinds:reefCrabs,
   caseCrab:reefCrabs,windShell:[191],walker:[27],still:fiddlerIds,clawSides:fiddlerIds,fiddlers:fiddlerIds,
   greenCrab:[6],basket:lunchItems.map(([id])=>id),goldFin:[193],forkTail:[194],
@@ -455,6 +458,7 @@ function turnPage(s){
 // One event addresses one task. Newly enabled tasks must await another action.
 function storyEvent(s,id,value){
   if(!pendingQuest(s,id))return false
+  if(id==='headlamp'&&(!s.lamp||!s.lampOn||!dark(s.time)))return false
   const b=s.story,q=questDefs[id]
   if(['shore','clam','razor','crab','watch','shrimp','moon','fog'].includes(id)&&s.site!==0)return false
   if(id==='moon'&&!dark(s.time)||id==='net'&&!s.lv[4])return false

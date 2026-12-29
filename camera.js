@@ -8,11 +8,34 @@ function aimCamera(x,y){
   v.x=bound(x,0,v.width-v.w)
   v.y=bound(y,0,v.height-v.h)
   el('scene').style.transform='translate3d('+Math.round(-v.x)+'px,'+Math.round(-v.y)+'px,0)'
+  if(s.lampOn)placeLight()
   if(typeof syncSurf==='function')syncSurf()
   const box=el('windowBox'),pin=el('here')
   box.style.cssText=`left:${100*v.x/v.width}%;top:${100*v.y/v.height}%;width:${100*v.w/v.width}%;height:${100*v.h/v.height}%`
   pin.style.left=px+'%';pin.style.top=py+'%'
   el('chart').classList.toggle('free',!v.follow)
+}
+// Match the camera's integer translation, including during a free pan.
+let lightRadius=0,lightLift=0
+function placeLight(){
+  const style=el('nightfall').style
+  style.setProperty('--lx',Math.round(px*view.width/100)-Math.round(view.x)+'px')
+  style.setProperty('--ly',Math.round(py*view.height/100-lightLift)-Math.round(view.y)+'px')
+}
+function lightCoast(){
+  const shade=el('nightfall'),amount=darkness(s.time)
+  shade.hidden=!amount
+  shade.style.opacity=amount
+  shade.classList.toggle('lit',s.lampOn)
+  lightRadius=0
+  if(!amount)return
+  shade.style.setProperty('--sky','rgb('+Math.round(22*(1-amount))+','+Math.round(35*(1-amount))+','+Math.round(92*(1-amount))+')')
+  if(!s.lampOn)return
+  const size=el('player').offsetWidth
+  lightLift=Math.round(size*.56)
+  lightRadius=Math.round(Math.max(size*1.46,Math.min(view.w,view.h)*.32)*[0,1,1.45,1.95][s.lamp])
+  shade.style.setProperty('--radius',lightRadius+'px')
+  placeLight()
 }
 function followPlayer(){
   const v=view
@@ -80,7 +103,7 @@ function activateCamera(){
   sizeWorld()
   const scene=el('scene')
   window.addEventListener('resize',()=>{
-    actorMetrics=null;sizeWorld();drawChart();waterMotion(performance.now())
+    actorMetrics=null;sizeWorld();drawChart();lightCoast();waterMotion(performance.now())
   })
   let moved=false
   document.addEventListener('pointerdown',e=>{

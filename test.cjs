@@ -435,6 +435,30 @@ vm.runInNewContext(['quests','weather','world','records','graphics','wildlife'].
   assert.equal(calm.mode,'peek')
   assert.ok(calm.p.opened)
   const swimmer=actor(18);updateAnimal(swimmer,50);assert.equal(swimmer.mode,'roam')
+  assert.deepEqual([1050,1125,1200,1439,0,270,315,360].map(darkness),[0,.5,1,1,1,1,.5,0])
+  beginStory(s);s.story.chapter=1
+  s.gold=59;assert.ok(!buyLamp(s))
+  s.gold=1000;assert.ok(buyLamp(s))
+  setLamp(s,true);assert.ok(!s.story.done.headlamp)
+  setLamp(s,false);s.time=1200
+  setLamp(s,true);assert.equal(s.story.done.headlamp,1200)
+  assert.ok(restore(s).lampOn)
+  assert.ok(buyLamp(s)&&buyLamp(s)&&!buyLamp(s))
+  assert.equal(s.gold,50)
+  const lightRadius=180,lightLift=50,auto=false
+  busy=false
+  actorMetrics={width:1000,height:1000,scale:1,reach:78}
+  const prawn=actor(8)
+  Object.assign(prawn.p,{x:50,y:50})
+  prawn.runner.classList={toggle(){}}
+  updateAnimal(prawn,1650)
+  assert.ok(prawn.drawn&&distanceTo(prawn)<60&&prawn.p.x===50)
+  setLamp(s,false);updateAnimal(prawn,100)
+  assert.ok(!prawn.drawn)
+  setLamp(s,true);advanceClock(s,250)
+  assert.ok(s.lampOn&&s.lampPrompt===lampNight(s.time))
+  advanceClock(s,350);assert.ok(!s.lampOn)
+  console.log('OK: dusk, light upgrades, optional task, attraction, midnight and dawn')
   console.log('OK: rock crab escape, proximity, hiding, return after standing still')
   for(const [bed,site,sheet,row] of [['hole',0,'sandSigns',0],['slit',0,'sandSigns',1],['ghost',0,'sandSigns',2],['crab',2,'mudDens',0],['roots',2,'mudDens',1],['mussel',1,'mudDens',2],['flat',4,'mudDens',3],['grotto',3,'reefDens',0],['grotto',4,'reefDens',1],['crevice',5,'reefDens',2],['basalt',6,'reefDens',3]]){
     const art=new Set()
@@ -512,6 +536,18 @@ for(const dx of [0,-180,180]){
     for(const arm of poseAt(route,i*route.count/60).limbs){
       assert.ok(arm.hand[1]-arm.elbow[1]>4)
       assert.ok(arm.hand[0]*arm.side>13)
+    }
+  }
+}
+for(const sign of [-1,1]){
+  const rest=searchPose(sign,0),dig=searchPose(sign,1)
+  for(let i=0;i<2;i++)assert.deepEqual(rest.limbs[i].ankle,dig.limbs[i].ankle)
+  const reach=dig.limbs.find(l=>sign*l.side<0)
+  assert.ok(reach.hand[0]*sign>16&&reach.hand[1]>82)
+  for(const dx of [-180,0,180]){
+    const route=planRoute(dx,sign*210,100)
+    for(let i=0;i<80;i++)for(const l of poseAt(route,i*route.count/80).limbs){
+      assert.ok(l.knee[1]-l.hip[1]>7&&l.ankle[1]-l.knee[1]>8)
     }
   }
 }
