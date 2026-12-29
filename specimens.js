@@ -2,6 +2,7 @@
 // Rows use permanent species IDs. An unused alternate drawing is null.
 // Detail portraits never fall back to the low-resolution motion rigs.
 const portraitSheets={
+  treasures:[203,204,205,206,207,208,209,210,211,212,213,214,215,216,null,null],
   weatherlife:[189,190,191,192,193,194,195,196,197,198,199,200,201,202,null,null],
   details:[100,153,74,188],
   crabs:[75,89,90,91, 97,98,99,null, 101,102,103,104, 133,134,167,168],

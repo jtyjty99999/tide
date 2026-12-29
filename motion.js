@@ -4,14 +4,17 @@
 const depth=.68
 const clamp01=t=>Math.max(0,Math.min(1,t))
 const smooth=t=>t*t*(3-2*t)
-function planRoute(dx,dy,size){
+function planRoute(dx,dy,size,displaySize=size){
   const length=Math.hypot(dx,dy/depth)
   const distance=100*length/size
-  const count=Math.max(1,Math.ceil(distance/34))
+  const x=length?dx/length:0,z=length?dy/depth/length:1
+  const speedSteps=Math.ceil(distance/34)
+  const visualDistance=100*length/displaySize
+  const strideLimit=34-10*(2*x*z)**2
+  const count=Math.max(1,Math.ceil(visualDistance/strideLimit))
   return {
-    x:length?dx/length:0,z:length?dy/depth/length:1,
-    count,stride:distance/count,
-    duration:distance<1?0:(count+.52)*(count<4?225:202)
+    x,z,count,stride:visualDistance/count,
+    duration:distance<1?0:(speedSteps+.52)*(speedSteps<4?225:202)
   }
 }
 // One beat per landing, with gentle acceleration and braking over half a beat.
@@ -38,7 +41,9 @@ function poseAt(route,beat){
   const {x,z,stride,count}=route
   const amount=Math.min(1,stride/25)*smooth(clamp01(Math.min(beat,count-beat)*2))
   const rise=amount*(.7-1.25*Math.cos(beat*2*Math.PI))
-  const lean=amount*2.3,profile=Math.abs(z)<=.54
+  const lean=amount*2.3,profile=Math.abs(z)<=.63
+  const sway=amount*z*Math.cos(beat*Math.PI)*1.05
+  const roll=lean*x/22
   const project=(right,forward,y,projection=depth)=>[right*z+forward*x,y+projection*(forward*z-right*x)]
   const limbs=[-1,1].map(side=>{
     const {reach,lift,tilt,ground}=footAt(route,beat,side)
@@ -47,7 +52,11 @@ function poseAt(route,beat){
     // world coordinate while the pelvis passes over it.
     const dy=ankleY-hipY,span=Math.hypot(reach,dy)
     const bend=Math.sqrt(Math.max(0,22.1**2-span**2/4))/span
-    const hip=project(side*5.2,0,hipY,.1)
+    // The front and rear paintings keep their full pelvis width at an
+    // oblique angle. Attach each leg at its painted seam and roll with it.
+    const offset=z<0?(-side*32-1)/6.2:side*31/6
+    const hip=profile?project(side*3,0,hipY,.1):
+      [sway+offset*Math.cos(roll),hipY+offset*Math.sin(roll)]
     const knee=project(side*6,reach/2+bend*dy,hipY+dy/2-bend*reach,.42)
     const ankle=project(side*6,reach,ankleY)
     // A knee seen head-on stays between the belt and the boot. Its depth
@@ -60,9 +69,9 @@ function poseAt(route,beat){
     const swing=side*Math.sin(beat*Math.PI)*amount*(bucket?.56:1)
     if(!profile){
       const sign=z>0?side:-side
-      const shoulder=[lean*x+sign*7.6,25-rise]
-      const elbow=[lean*x+sign*11+x*swing*4,38-rise+swing*z*1.6]
-      const hand=[lean*x+sign*17+x*swing*4,52-rise+swing*z*3.6]
+      const shoulder=[sway+lean*x+sign*7.6,25-rise]
+      const elbow=[sway+lean*x+sign*11+x*swing*4,38-rise+swing*z*1.6]
+      const hand=[sway+lean*x+sign*17+x*swing*4,52-rise+swing*z*3.6]
       return {side,hip,knee,ankle,tilt,ground,shoulder,elbow,hand,swing}
     }
     const shoulder=project(side*2,lean,26-rise,.22)
@@ -73,7 +82,7 @@ function poseAt(route,beat){
     const hand=project(side*4,elbowF+15*Math.sin(b),elbowY+15*Math.cos(b),.25)
     return {side,hip,knee,ankle,tilt,ground,shoulder,elbow,hand,swing}
   })
-  return {x,z,rise,lean,amount,limbs}
+  return {x,z,rise,lean,amount,limbs,profile,sway,roll}
 }
 // Choose a shallow arc around large outcrops. Sample the same path for
 // footprints and body position, keeping both endpoints fixed.
@@ -208,13 +217,13 @@ function makeWalker(canvas){
   function paint(pose){
     if(!atlas.naturalWidth)return false
     const p=shoreParts??=landPieces()
-    const {limbs,x,z,lean,rise,dig=0}=pose
-    const back=z<-.54,profile=Math.abs(z)<=.54
+    const {limbs,x,z,lean,rise,dig=0,profile,sway,roll}=pose
+    const back=z<0
     const far=limbs[x>0?1:0],near=limbs[x>0?0:1]
     c.setTransform(2,0,0,2,128,28)
     c.clearRect(-64,-14,128,128)
     c.imageSmoothingEnabled=true
-    const hipX=-x*4*dig
+    const hipX=profile?-x*4*dig:sway
     function arm(limb,kit,mirror=false){
       const [[ax,ay,bx,by,hx,hy],sleeve,wrist,tool]=kit
       const flip=mirror?-1:1
@@ -230,7 +239,17 @@ function makeWalker(canvas){
       const [[hx,hy,kx,ky,ax,ay],thigh,boot]=kit
       const {hip,knee,ankle,tilt}=limb
       c.save()
-      link(c,thigh,hx,hy,kx,ky,hip,knee)
+      if(profile)link(c,thigh,hx,hy,kx,ky,hip,knee)
+      else{
+        // Keep the fabric across the hip parallel to the waistband. Shear
+        // along the leg towards the knee instead of rotating the seam open.
+        const u=Math.cos(roll)/(back?6.2:6),v=Math.sin(roll)/(back?6.2:6)
+        c.save()
+        c.transform(u,v,(knee[0]-hip[0]-u*(kx-hx))/(ky-hy),
+          (knee[1]-hip[1]-v*(kx-hx))/(ky-hy),...hip)
+        c.drawImage(thigh.part,thigh.x-hx,thigh.y-hy)
+        c.restore()
+      }
       // The boot shaft follows the shin. The sole pivots at the ankle so
       // its size and contact with the sand survive foreshortening.
       const pivotX=profile?865:kx,pivotY=profile?425:ky
@@ -258,14 +277,14 @@ function makeWalker(canvas){
       c.restore()
       arm(near,p.sideArm,x>0)
     }else{
-      const order=limbs.slice().sort((a,b)=>a.ankle[1]-b.ankle[1])
+      const order=Math.abs(x)>.25?[far,near]:limbs.slice().sort((a,b)=>a.ankle[1]-b.ankle[1])
       for(const limb of order){
         const right=back?limb.side<0:limb.side>0
         leg(limb,(back?p.rear:p.legs)[right?1:0])
       }
       for(const limb of limbs)arm(limb,limb.side>0?p.pail:p.shovel,back)
-      if(back)pin(c,p.back,313,931,hipX,48-rise,lean*x/22,1/6.2)
-      else pin(c,p.front,307,288,hipX,48-rise,lean*x/22)
+      if(back)pin(c,p.back,313,931,hipX,48-rise,roll,1/6.2)
+      else pin(c,p.front,307,288,hipX,48-rise,roll)
     }
     return true
   }

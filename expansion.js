@@ -43,6 +43,18 @@ function illustrate({art:k,color:c,group,id},phase=0,canvas,frame=0){
 // Each hall groups specimens by the same origin as the field guide.
 const halls=['浅沙泻湖','潮池岩岸','热带红树林巨缸','垂直珊瑚礁','深蓝沉船','巨藻森林','熔岩花园']
 const directory={query:'',area:'',group:'',status:''}
+const tideParcel=el('tideParcel')
+tideParcel.onclick=e=>e.stopPropagation()
+function showTideGift(){
+  if(!s.tideGift||tideParcel.open)return
+  const other=document.querySelector('dialog[open]')
+  if(other)return other.addEventListener('close',showTideGift,{once:true})
+  tideParcel.showModal()
+}
+function giftStatus(){
+  return s.tideGift?btn('tideGift','爷爷的永潮护符 · 已生效 ›','giftLink'):
+    '再捐 '+(giftGoal-count(s.donations))+' 种，收到爷爷的珍藏大礼'
+}
 function donationButton(a){
   const id=a.id
   return s.donations[id]?btn('exhibit:'+id,'已捐赠 · 看展 ›','seal'):
@@ -52,6 +64,7 @@ function donationButton(a){
 function museumCommand(cmd,i){
   if(museumRoomCommand(cmd,i))return true
   switch(cmd){
+    case 'tideGift':showTideGift();break
     case 'museum':enterMuseum();break
     case 'museumList':openMenu('museum','list',menu==='museum'?(['room','desk'].includes(tab)?roomSite(selected):selected):s.site);break
     case 'hall':openMenu('museum','visit',i);break
@@ -63,6 +76,7 @@ function museumCommand(cmd,i){
       sound('get');save()
       if(menu==='museum')filterDirectory()
       else refresh()
+      if(count(s.donations)===giftGoal)queueMicrotask(showTideGift)
       notify(animal(i,35)+' '+species[i].name+' 已入住'+halls[originSite[i]]+' · 背包剩余 '+s.bag[i]+' 只')
       break
     case 'exhibit':
@@ -92,6 +106,7 @@ function directoryRows(){
 function filterDirectory(){
   el('directoryRows').innerHTML=directoryRows()
   el('given').textContent=count(s.donations)
+  el('giftProgress').innerHTML=giftStatus()
 }
 el('panel').addEventListener('input',e=>{
   const key=e.target.dataset.filter
@@ -109,7 +124,7 @@ function museumView(){
     const option=(key,label,items)=>`<select aria-label="${label}" data-filter="${key}"><option value="">${label}</option>${items.map(v=>'<option '+(directory[key]===v?'selected':'')+'>'+v+'</option>').join('')}</select>`
     const search=`<div class="filters"><input type="search" aria-label="搜索生物" placeholder="搜索中文名或学名" data-filter="query" value="${directory.query.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')}">
     ${option('status','全部状态',['可捐赠','未捐赠','已捐赠'])}${option('area','全部海域',sites.map(a=>a.name))}${option('group','全部类别',['鱼类','蟹类','虾类','贝类'])}</div>`
-    return bar+search+'<div id="directoryRows">'+directoryRows()+'</div></div>'
+    return bar+'<div id="giftProgress">'+giftStatus()+'</div>'+search+'<div id="directoryRows">'+directoryRows()+'</div></div>'
   }
   const i=selected,site=sites[i],ids=site.ids.filter(id=>species[id].latin),live=ids.filter(id=>s.donations[id])
   const sections=halls.map((name,j)=>btn('hall:'+j,sites[j].name,j===i?'current':'')).join('')

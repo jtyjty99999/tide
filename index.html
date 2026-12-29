@@ -97,7 +97,9 @@ boot.progress(2,'正在整理行囊')
     <progress id="guideProgress" aria-label="引导进度"></progress>
   </div>
 </dialog>
-<template id="releaseNotes" data-version="v2.5.0">
+<template id="releaseNotes" data-version="v2.6.0">
+<section><h3><b>v2.6.0</b>七海拾珍</h3><time>2026-12-30</time>
+<ul><li>七处海域各有两件专属珍藏。沿着图鉴「拾珍手记」的方位找金色闪光，从月牙湾的黄铜罗盘到熔岩角的黑曜石箭坠，一共能收集 17 种珍藏。</li><li>每座市场高价收购一种外地珍藏。图鉴和背包标明收购地与报价，市场售卖页可查看本地需求。一键售卖仍保留珍藏。</li><li>新增 5 枚珍藏成就，记录寻宝、跨海收集、展柜陈列和异地售卖的进度。</li><li>博物馆捐满 180 种生物，爷爷会送来永潮护符。体力不再减少，不占随身道具的佩戴位。旧档达标也能收到，潜水仍需留意氧气。</li><li>修正红树长廊里鱼虾游到水族箱立柱前的问题。</li><li>修正斜向行走时腿与髋部的错位，调整重心、步幅和脚印，移动速度与捕捉距离不变。</li><li>调暗头灯中心，柔化光圈边缘。三级照明范围改为约占探索区域的 30%、45% 和 60%，装备商店会显示下一级的范围。已有头灯保留等级。</li></ul></section>
 <section><h3><b>v2.5.0</b>夜海里的第一束光</h3><time>2026-12-30</time>
 <ul><li>海岸从 17:30 开始变暗，20:00 后无灯时一片漆黑。凌晨 04:30 天色渐亮，06:00 自动关灯。夜里仍能看时钟、回家或等待天亮。</li><li>市场新增三级防水头灯。傍晚会提醒开灯，也可以随时点小地图下的头灯，或按 L 键。灯光会跟着你走，潜水时也能用。</li><li>第一章新增可选调查「第一束灯光」。夜里开灯停在水边，试试让日本囊对虾、玉筋鱼等鱼虾游近。</li><li>选档页可以把三格进度一起导出为 JSON 文件。换设备时，先预览章节、天数和金币，再选择要导入的空格。相同的存档会自动跳过。</li><li>地图里的主角换成了剧情中长大的少女。红发带、马尾、黄背包和长筒胶靴会跟着她走进小屋、博物馆和出行过场。童年照片保持原样。</li><li>放大海滩和水下的少女，让她在鱼虾蟹之间更醒目，捕捉距离保持不变。</li><li>重新调整走路、蹲下翻找和潜水踢水的动作。水下换上同一位主角的潜水服、面镜和脚蹼。</li></ul></section>
 <section><h3><b>v2.4.0</b>小满号的来信</h3><time>2026-12-29</time>
@@ -145,6 +147,18 @@ boot.progress(2,'正在整理行囊')
 <section><h3><b>v1.0.0</b>第一次出海</h3><time>2026-12-23</time>
 <ul><li>从月牙湾出发，探索沙滩、礁石、红树林、珊瑚礁和深水区。可以手动赶海、自动采集，也可以下地笼。</li><li>去市场卖收获、升级装备，回小屋休息或陈列标本。解锁图鉴、珍藏和成就。</li></ul></section>
 </template>
+<dialog id="tideParcel" aria-labelledby="parcelTitle">
+  <form method="dialog">
+    <small>海洋博物馆　·　爷爷的包裹</small>
+    <i class="whaleTail" aria-hidden="true"></i>
+    <h2 id="parcelTitle">永潮护符</h2>
+    <p>丫头，名录里已经有一百八十种了！这条小鲸尾，爷爷从第一次出海就带在身边。现在交给你啦。</p>
+    <p>有了它，你就能一直赶海。可别忘了抬头看看天，该回家吃饭的时候，爷爷还在老地方等你。</p>
+    <strong>体力不再减少 · 永久生效</strong>
+    <small>不占佩戴位，潜水仍需留意氧气。</small>
+    <button class="action">收好爷爷的礼物</button>
+  </form>
+</dialog>
 <dialog id="profiles" aria-label="选择存档"></dialog><dialog id="comic" aria-label="回到海边"></dialog>
 <script src="quests.js"></script><script src="weather.js"></script><script src="world.js"></script><script src="records.js"></script><script src="graphics.js"></script><script src="motion.js"></script><script src="wildlife.js"></script><script src="coastLayers.js"></script><script src="scenery.js"></script><script src="camera.js"></script><script src="house.js"></script><script src="supplies.js"></script><script src="specimens.js"></script><script src="expansion.js"></script><script src="museum.js"></script><!-- portable-sound -->
 <script src="soundscape.js"></script><script src="journal.js"></script><script src="forecast.js"></script><script src="expeditions.js"></script><script src="story.js"></script><script src="game.js"></script>

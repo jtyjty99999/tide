@@ -96,7 +96,34 @@ vm.runInNewContext(['quests','weather','world','records'].map(name=>fs.readFileS
     advance(s,1440-s.time%1440+420);s.energy=100
   }
   assert.ok(buy(s,5)&&buy(s,5)&&buy(s,3)&&buy(s,3)&&buy(s,2)&&buy(s,0))
-  assert.equal(species.length,203)
+  assert.equal(species.length,217)
+  const trader=fresh()
+  trader.lv.fill(3)
+  assert.equal(treasures.length,17)
+  for(const site of sites){
+    assert.equal(localTreasures.filter(a=>a.site===site.id).length,2)
+    assert.equal(localTreasures.filter(a=>a.bid?.[0]===site.id).length,1)
+  }
+  for(const a of localTreasures){
+    trader.site=a.site
+    assert.equal(sellPrice(trader,a),a.price)
+    assert.ok(keep(trader,a.id)&&mountCatch(trader,a.id))
+    if(!a.bid)continue
+    const [market,pct]=a.bid
+    assert.notEqual(market,a.site)
+    keep(trader,a.id);sell(trader,a.id,1)
+    assert.ok(!trader.premiumSales[a.id])
+    trader.site=market
+    const old=trader.gold
+    keep(trader,a.id);keep(trader,a.id);sell(trader,a.id,2)
+    assert.equal(trader.gold-old,2*Math.round(a.price*(100+pct)/100))
+    assert.ok(trader.premiumSales[a.id]&&trader.show[a.id])
+  }
+  for(const i of [3,11,15])assert.ok(keep(trader,i))
+  const returned=restore(JSON.parse(JSON.stringify(trader)))
+  assert.equal(premiumCount(returned),7)
+  assert.equal(medals.filter(m=>m[4]&&m[2](returned)).length,5)
+  assert.equal(premiumCount(restore({...trader,premiumSales:undefined})),0)
   assert.equal(new Set(tiers.flat()).size,species.length)
   const all=sites.flatMap(site=>site.ids.filter(i=>species[i].latin))
   assert.equal(new Set(all).size,200)
@@ -163,6 +190,25 @@ vm.runInNewContext(['quests','weather','world','records'].map(name=>fs.readFileS
   }
   assert.deepEqual(species.filter(a=>!seen.has(a.id)).map(a=>a.name),[])
   assert.equal(count(restore(guild).donations),200)
+  const patron=fresh()
+  patron.energy=1
+  for(const a of marineLife.slice(0,179)){
+    assert.ok(keep(patron,a.id)&&donate(patron,a.id))
+  }
+  assert.ok(!patron.tideGift&&!donate(patron,0)&&cost(patron)>0)
+  const last=marineLife[179].id
+  assert.ok(keep(patron,last)&&donate(patron,last))
+  assert.ok(patron.tideGift&&patron.energy===100&&!grantTideGift(patron))
+  assert.ok(restore({...patron,tideGift:undefined}).tideGift)
+  assert.ok(!restore({...fresh(),tideGift:true}).tideGift)
+  patron.lv.fill(3)
+  const targetCrab={id:48,sign:'ghost',x:50,y:84,band:0}
+  patron.patches={0:[targetCrab]};patron.tool=0
+  assert.ok(attempt(patron,targetCrab,100,true).won)
+  assert.ok(drop(patron,50,84))
+  assert.equal(patron.energy,100)
+  patron.site=4;patron.air=40;advance(patron,15)
+  assert.equal(cost(patron),0);assert.equal(patron.air,25)
   assert.ok(medals.find(m=>m[0]==='海洋馆长')[2](guild))
   for(const [id,start] of Object.entries(windows)){
     s=fresh();s.site=sites.find(v=>v.ids.includes(+id)).id;s.time=start*60
@@ -203,7 +249,7 @@ vm.runInNewContext(['quests','weather','world','records'].map(name=>fs.readFileS
   old.bag=old.bag.slice(0,16);old.bag[5]=2;old.show[9]=1;old.patches={0:[{}]}
   const restored=restore(old)
   assert.equal(restored.bag[5],2);assert.equal(restored.show[9],1)
-  assert.equal(restored.bag.length,203);assert.equal(patch(restored)[4].id,0)
+  assert.equal(restored.bag.length,217);assert.equal(patch(restored)[4].id,0)
   // Existing scrolling saves acquire a free beach tank without regenerating the coast.
   const legacy=fresh()
   legacy.version=3
@@ -367,7 +413,7 @@ vm.runInNewContext(['quests','weather','world','records'].map(name=>fs.readFileS
   console.log('OK: oxygen upgrades and exhaustion, coastal limits, sales, room storage and 200 donations')
   console.log('OK: seven local shops, food and cooking, exclusivity, sale, costs and trap clock')
   console.log('OK: seven tank habitats, all species, prices, storage limits and v3 migration')
-  console.log('OK: manual catch, reveal, energy, sale, gear, diving, traps, capacity, tide, night, progression, all 203 records, limited species and migration')
+  console.log('OK: manual catch, reveal, energy, sale, gear, diving, traps, capacity, tide, night, progression, all 217 records, limited species and migration')
 }
 `,{assert,console})
 
@@ -392,6 +438,17 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/motion.js','utf8')+`
     }
   }
   console.log('OK: limb positions, foot contacts, starting and stopping in 7 routes')
+  for(const x of [-280,280])for(const y of [-300,300]){
+    const route=planRoute(x,y,100,155)
+    assert.equal(route.duration,planRoute(x,y,100).duration)
+    for(let beat=0;beat<route.count;beat+=.05){
+      const {limbs,roll,sway,rise}=poseAt(route,beat)
+      for(const {hip,side} of limbs){
+        const seam=y>0?side*31/6:(-side*32-1)/6.2
+        assert.ok(Math.hypot(hip[0]-sway-seam*Math.cos(roll),hip[1]-48+rise-seam*Math.sin(roll))<.01)
+      }
+    }
+  }
 }
 `,{assert,console})
 
@@ -586,9 +643,10 @@ console.log('OK: frontal arm projection, alternating kicks, progressive immersio
 vm.runInNewContext(['quests','weather','world','specimens'].map(name=>fs.readFileSync(__dirname+'/'+name+'.js','utf8')).join('\n')+`
   const ids=Object.values(portraitSheets).flat().filter(i=>i!=null)
   assert.equal(ids.length,portraits.size,'Duplicate species ID in portrait sheets')
-  assert.deepEqual(ids.sort((a,b)=>a-b),marineLife.filter(a=>a.id>=65).map(a=>a.id))
+  assert.deepEqual(ids.sort((a,b)=>a-b),species.filter(a=>a.id>=65).map(a=>a.id))
+  for(const a of localTreasures)assert.deepEqual(portraits.get(a.id),{sheet:'treasures',cell:a.cell})
   for(const [sheet,rows] of Object.entries(portraitSheets)){
     assert.ok([4,16].includes(rows.length)&&sheetExists(sheet),'Missing portrait sheet '+sheet)
   }
-  console.log('OK: all '+ids.length+' additional species have individually assigned portrait cells')
+  console.log('OK: all '+ids.length+' additional records have individually assigned portrait cells')
 `,{assert,console,sheetExists:sheet=>fs.existsSync(__dirname+'/assets/'+sheet+'.webp')})

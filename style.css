@@ -22,7 +22,7 @@ button:disabled{cursor:default;opacity:.58;filter:grayscale(.55)}
 #scene{cursor:crosshair;isolation:isolate}
 #lighting{pointer-events:none;background:radial-gradient(ellipse at center,transparent 61%,#1034551c);transition:background-color .4s}
 #nightfall{position:absolute;inset:0;background:var(--sky,#000);pointer-events:none}
-#nightfall.lit{background:radial-gradient(circle var(--radius) at var(--lx) var(--ly),#ffdf711f,#ffd2630d 40%,#251d201a 62%,#13142796 83%,var(--sky) 100%)}
+#nightfall.lit{background:radial-gradient(circle var(--radius) at var(--lx) var(--ly),#18162e38,#111a324a 40%,#0d172765 62%,#080e1bae 83%,var(--sky) 100%)}
 .indoors #nightfall{display:none}
 #hud .lampSwitch{top:calc(var(--gap) + 266px);left:var(--gap);gap:3px;padding:6px 8px;font-size:14px}
 #hud .lampSwitch.lit{background:#ffe275;box-shadow:0 3px #63341c,0 0 14px #ffcf5680}
@@ -792,6 +792,10 @@ article>.seal,article>.action,article>.pending{display:flex;margin:8px auto}
 #scene .offscreen,#scene .offscreen *,#scene .offscreen:before,#scene .offscreen:after{animation-play-state:paused!important}
 
 .portraitArt{image-rendering:auto}
+.treasureHint{background:#fff4d3;border:2px solid #d59b45;padding:8px 11px;border-radius:10px;margin:9px 0;text-align:left}
+.treasureHint small{display:block;line-height:1.55}
+#paper .bidHint{color:#964114;font-weight:bold}
+.portraitArt.treasures{background-image:url(assets/treasures.webp);background-size:400% 400%}
 .portraitArt.crabs{background-image:url(assets/crabs.webp)}
 .portraitArt.prawns{background-image:url(assets/prawns.webp)}
 .portraitArt.shells{background-image:url(assets/shells.webp)}
@@ -1335,6 +1339,12 @@ article>.seal,article>.action,article>.pending{display:flex;margin:8px auto}
 #visitor{position:absolute;translate:-50% -93%;width:var(--visitor);aspect-ratio:1;pointer-events:none}
 #wingFloor .windowLife{position:absolute;background:none;pointer-events:none}
 #wingFloor .windowLife:after{content:none}
+/* The mangrove glass spans x=280..788 in the 1022 px painting. Keep the
+   posts at x=432..441 and 582..591 in front of every moving silhouette. */
+#wingFloor.wing3 .windowLife{
+  --glass:linear-gradient(to right,#000 29.7%,transparent 29.7% 31.9%,#000 31.9% 59.2%,transparent 59.2% 61.4%,#000 61.4%);
+  -webkit-mask-image:var(--glass);mask-image:var(--glass)
+}
 #wingFloor .aquatic{max-height:95%}
 #wingFloor .hallSpot{position:absolute;transform:translate(-50%,-50%);min-height:38px;font-size:clamp(12px,2.3cqh,16px)}
 .hallSpot b{position:absolute;top:0;transform:translateY(-85%);border-radius:5px;background:#102432da;border:1px solid #efd093ab;box-shadow:0 2px 6px #180e0944;padding:5px 11px}
@@ -1420,3 +1430,17 @@ article>.seal,article>.action,article>.pending{display:flex;margin:8px auto}
   .taskAside:not([hidden]){animation:inkAppears .18s ease-out}
   @keyframes inkAppears{from{opacity:0;transform:translateY(7px)}}
 }
+
+/* Grandfather's parcel */
+.whaleTail{display:inline-block;flex:none;width:54px;height:54px;background:url(assets/tideGift.webp) center/contain no-repeat}
+.health .whaleTail{width:24px;height:24px}
+#giftProgress{font-size:13px;font-weight:bold;text-align:center;color:#845327;padding:6px 2px}
+.giftLink{color:#156860}
+#tideParcel{width:min(390px,92vw);max-height:90dvh;overflow:auto;border:4px solid #6a4126;border-radius:18px;background:linear-gradient(#fff4d5,#ffe8ab);color:#603415;box-shadow:var(--shadow);text-align:center;padding:20px 24px}
+#tideParcel::backdrop{background:#081c2db3}
+#tideParcel .whaleTail{display:block;margin:12px auto 0;width:min(136px,20dvh);height:min(136px,20dvh);filter:drop-shadow(0 4px 2px #a7592544)}
+#tideParcel h2{margin:6px 0;color:#146059;font-size:24px;letter-spacing:3px}
+#tideParcel p{text-align:left;font-size:15px;line-height:1.65;margin:7px 0 12px}
+#tideParcel strong{display:block;color:#146059;border-top:2px dashed #dcb478;padding-top:12px}
+#tideParcel small{display:block;font-size:13px;line-height:1.6}
+#tideParcel button{margin:14px auto 0}

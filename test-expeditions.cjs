@@ -107,8 +107,18 @@ async function run(){
       const point=patch(s).find(p=>p.id===202)
       s.tool=0;attempt(s,point,100,true);draw()
     })
+    const beforeChoice=await p.evaluate(()=>JSON.stringify(s))
     await call('diary');await tap('decide');await tap('fate:keep');await dismiss()
     assert.ok(await p.evaluate(()=>s.story.fate==='keep'&&s.individuals.at(-1).locked))
+    await p.evaluate(data=>{
+      s=restore(JSON.parse(data))
+      for(const a of marineLife.slice(0,179))s.donations[a.id]=s.found[a.id]=1
+      s.individuals.find(r=>r.serial===s.story.shellSerial).locked=false
+      command('diary')
+    },beforeChoice)
+    await tap('decide');await tap('fate:give');await dismiss()
+    await p.locator('#tideParcel[open] button').tap()
+    assert.ok(await p.evaluate(()=>s.tideGift&&s.gifts[202].serial===s.story.shellSerial))
     await load(8,6)
     await tap('gallery');await tap('galleryStep:windowRoom');await dismiss()
     await tap('hall:0');await tap('fit:0');await tap('fit:1');await tap('restoreHall:0');await dismiss()
@@ -127,6 +137,7 @@ async function run(){
     await tap('close','#panel');await tap('diary','#hud');await tap('gallery');await tap('welcome')
     assert.equal(await p.evaluate(()=>selected),1)
     await tap('visitPage:2');await screen('tour')
+    assert.match(await p.locator('.reunionBook').textContent(),/180 种/)
     await tap('visitPage:3');await dismiss()
     await tap('welcome');await tap('visitPage:1');await tap('visitPage:2');await tap('visitPage:3')
     assert.ok(await p.evaluate(()=>!discovery.open&&s.story.photos[42]!=null))

@@ -173,8 +173,10 @@ const welcomePages=[
 function welcomeView(n){
   const [title,line,quote,label]=welcomePages[n]
   const replay=s.story.done.guest!=null
+  const promise=s.tideGift?'“还记得捐满 '+giftGoal+' 种那天，爷爷送你的鲸尾吗？它陪我走了半辈子海路，往后就陪你了。”':
+    '“等你给博物馆捐满 '+giftGoal+' 种生物，爷爷就送你一份珍藏了好多年的大礼。”'
   return volume(illustration('r'+n)+'<h3>'+title+'</h3><small>开馆日　·　'+(n+1)+' / 3</small>',
-    '<p>'+line+'</p><p class="hand">'+quote+'</p>'+(n?btn('visitPage:'+(n-1),'‹ 上一页'):'')+
+    '<p>'+line+'</p><p class="hand">'+quote+'</p>'+(n===2?'<p>爷爷指了指捐赠名录，眨眨眼。'+promise+'</p>':'')+(n?btn('visitPage:'+(n-1),'‹ 上一页'):'')+
     action('visitPage:'+(n+1),replay&&n===2?'回到第八展厅':label,false,'gold'),'reunionBook')
 }
 function lateNarrative(){
@@ -295,7 +297,12 @@ function expeditionCommand(cmd,arg,i){
       if(photograph(s,i,cmd==='freeShot')){sound('get');save();openMenu('narrative','roll')}
       break
     case 'decide':if(pendingQuest(s,'shellFate'))openMenu('narrative','decide');break
-    case 'fate':if(storyEvent(s,'shellFate',arg)){save();openMenu('diary')}break
+    case 'fate':
+      if(storyEvent(s,'shellFate',arg)){
+        save();openMenu('diary')
+        if(arg==='give'&&count(s.donations)===giftGoal)queueMicrotask(showTideGift)
+      }
+      break
     case 'gallery':if(b.chapter===8)openMenu('narrative','gallery');break
     case 'welcome':
       if(pendingQuest(s,'guest')||b.done.guest!=null)openMenu('narrative','welcome',b.done.guest!=null?0:b.visitPage||0)

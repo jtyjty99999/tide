@@ -109,6 +109,7 @@ const day=m=>1+Math.floor(m/1440)
 const phase=m=>Math.floor((m+360)/180)%4
 const dark=m=>m%1440>=1080||m%1440<360
 const lampPrices=[60,240,650]
+const lampCoverage=[0,.30,.45,.60]
 const lampNight=m=>Math.floor((m+360)/1440)
 function darkness(time){
   const m=time%1440
@@ -223,10 +224,21 @@ function cook(s,fish,shrimp){
 function canDonate(s,id){
   return !!species[id]?.latin&&s.found[id]>0&&!s.donations[id]&&expendable(s,id)>=1
 }
+const giftGoal=180
+function grantTideGift(s){
+  if(s.tideGift||count(s.donations)<giftGoal)return false
+  s.tideGift=true
+  s.energy=100
+  return true
+}
+function registerExhibit(s,id,serial){
+  s.gifts[id]=removeCatch(s,id,serial)
+  s.donations[id]=1
+  grantTideGift(s)
+}
 function donate(s,id){
   if(!canDonate(s,id))return false
-  s.gifts[id]=removeCatch(s,id)
-  s.donations[id]=1
+  registerExhibit(s,id)
   storyEvent(s,'register',id)
   return true
 }
@@ -257,8 +269,8 @@ function restAtHome(s){
 }
 function fresh(){
   const zero=()=>Array(species.length).fill(0)
-  const state={version:10,mode:"free",story:null,lamp:0,lampOn:false,lampPrompt:-1,bulletins:[],plans:[],diaryClues:[],serial:0,individuals:[],records:{},tankNotes:sites.map(()=>[]),mounts:{},gifts:{},
-    today:null,reports:[],lastReport:null,song:null,air:null,donations:zero(),layout:defaultLayout(),food:meals.map(()=>0),souvenirs:sites.map(()=>false),charms:sites.map(()=>false),worn:null,
+  const state={version:10,mode:"free",story:null,lamp:0,lampOn:false,lampPrompt:-1,premiumSales:{},bulletins:[],plans:[],diaryClues:[],serial:0,individuals:[],records:{},tankNotes:sites.map(()=>[]),mounts:{},gifts:{},
+    today:null,reports:[],lastReport:null,song:null,air:null,donations:zero(),tideGift:false,layout:defaultLayout(),food:meals.map(()=>0),souvenirs:sites.map(()=>false),charms:sites.map(()=>false),worn:null,
     tanks:aquariums.map(a=>a.price?null:[]),seed:Math.floor(Math.random()*4294967296),time:420,energy:100,gold:120,lv:[1,1,1,0,1,0,1],bag:zero(),found:zero(),show:zero(),site:0,tool:1,
     visits:[0],patches:{},trap:null,night:0,sales:0,caged:0,sound:true,music:true,ambience:true}
   state.today=blankDay(state)
@@ -268,6 +280,7 @@ function restore(data){
   const state=fresh()
   if(!Array.isArray(data?.bag))return state
   const saved={...state,...data,version:state.version}
+  saved.premiumSales=Object.fromEntries(localTreasures.filter(a=>a.bid&&data.premiumSales?.[a.id]===true).map(a=>[a.id,true]))
   saved.lamp=[1,2,3].includes(data.lamp)?data.lamp:0
   saved.lampOn=saved.lamp>0&&data.lampOn===true
   for(const field of ['bag','show','found']){
@@ -281,6 +294,8 @@ function restore(data){
     return Array.isArray(list)?list.filter(id=>fitsTank(tank,id)).slice(0,tankLimit):initial
   })
   saved.donations=species.map(a=>a.latin&&saved.found[a.id]>0&&data.donations?.[a.id]===1?1:0)
+  saved.tideGift=data.tideGift===true&&count(saved.donations)>=giftGoal
+  grantTideGift(saved)
   const full=airSupply(saved)
   saved.air=full?(Number.isFinite(data.air)?Math.min(full,Math.max(0,data.air)):full):null
   saved.layout=defaultLayout()
@@ -319,7 +334,7 @@ const medals=[
   ['四海为家','到访 5 处海域',s=>s.visits.length>=5],
   ['小小博物馆','陈列 5 种不同的标本或珍藏',s=>s.show.filter(Boolean).length>=5],
   ['渔市常客','累计卖出 1,000 金币',s=>s.sales>=1000],
-  ['寻宝专家','找到 3 种珍藏',s=>[3,11,15].every(id=>s.found[id])],
+  ['寻宝专家','找到海玻璃、粉珍珠和鎏金螺饰',s=>[3,11,15].every(id=>s.found[id])],
   ['珊瑚花园','找到星砂礁的 12 种生物',s=>sites[3].ids.filter(i=>species[i].latin&&s.found[i]).length>=12],
   ['追潮人','收获一种限定时段的生物',s=>Object.keys(windows).some(i=>s.found[i])],
   ['暗夜双星','记录虎斑宝贝和豆点裸胸鳝',s=>s.found[39]&&s.found[44]],
@@ -553,6 +568,42 @@ expeditions.forEach((records,site)=>{
   }
 })
 addWeatherLife()
+// IDs and art cells are permanent. A bid is [market site, premium percent].
+// Each regional find has its own search area, even before the first pickup.
+const localTreasures=[
+  [203,0,0,0,'黄铜罗盘',115,2,'铜盖上刻了半个月牙。指针已经生锈，轻轻一拍，它还会转向北边。',[1,80]],
+  [204,1,0,1,'碧海浮球',82,1,'玻璃球里封着一小团空气，旧麻绳上还系着渔船的结。'],
+  [205,2,1,4,'锚形船坠',132,2,'一枚掌心大的铁锚，锚爪缠着短短一截褪色的缆绳。'],
+  [206,3,1,2,'浪纹青花瓷片',156,3,'青花浪尖停在断口上，翻到背面还能看见修补过的小孔。',[2,75]],
+  [207,4,2,2,'叶影琥珀',172,3,'透过金黄的坠子，能看清一片小叶的每道叶脉。',[3,90]],
+  [208,5,2,1,'翠鸟木哨',126,2,'把海水甩干，朝尾端吹一口气，红嘴边就传出一声短鸣。'],
+  [209,6,3,1,'红晶星徽',215,3,'五角星中央嵌着一粒红晶，背面弯曲的别针上挂着蓝线。',[4,70]],
+  [210,7,3,4,'暮紫瓷灯塔',158,2,'一盏小小的瓷灯塔。底座缺了一块，紫色釉面上绕着白浪。'],
+  [211,8,4,0,'铜潜盔模型',208,2,'老式潜水盔的袖珍模型，圆窗上的铜格栅还能掀起来。'],
+  [212,9,4,2,'鲸歌珐琅别针',236,3,'深蓝珐琅上有一条金线，顺着鲸尾的弧度，一直游到浪尖。',[5,80]],
+  [213,10,5,3,'回航铜铃',224,3,'绳结已经泛白。铜铃一响，像是浓雾里传来的靠岸声。',[6,70]],
+  [214,11,5,4,'旧航线图卷',189,2,'红绳扎着一卷油纸。图上只有几笔海岸线，还有一个小小的家。'],
+  [215,12,6,1,'黑曜石箭坠',268,4,'一段橙色编绳绕过石片的凹口，转动时能看见紫黑色的亮边。',[0,100]],
+  [216,13,6,3,'扶桑花木面具',235,3,'木面具笑得眯起了眼。额头上的花瓣里，还藏着几粒黑沙。']
+].map(([id,cell,site,zone,name,price,rarity,note,bid])=>{
+  const a={id,cell,site,zone,name,price,rarity,note,bid,latin:'',sign:'shine',group:'珍藏',tool:0,need:1,hurt:0,
+    habit:['中部','西南侧','东北侧','西北侧','东南侧'][zone]}
+  species[id]=a
+  sites[site].ids.push(id)
+  tiers[rarity].push(id)
+  substrates.shine.push(id)
+  return a
+})
+const treasures=species.filter(a=>!a.latin)
+const treasureCount=(s,key)=>treasures.filter(a=>s[key][a.id]>0).length
+const coastsCollected=s=>new Set(localTreasures.filter(a=>s.found[a.id]).map(a=>a.site)).size
+const premiumCount=s=>localTreasures.filter(a=>a.bid&&s.premiumSales[a.id]).length
+medals.push(
+  ['潮汐寻宝人','找到 6 种珍藏',s=>treasureCount(s,'found')>=6,s=>treasureCount(s,'found')+'/6',14],
+  ['七海信物','每处海域至少找到一种当地专属珍藏',s=>coastsCollected(s)===7,s=>coastsCollected(s)+'/7',14],
+  ['识货的旅人','在指定高价市场卖出 3 种不同的珍藏',s=>premiumCount(s)>=3,s=>premiumCount(s)+'/3',15],
+  ['一柜海风','把 8 种珍藏放入小屋展柜',s=>treasureCount(s,'show')>=8,s=>treasureCount(s,'show')+'/8',14],
+  ['拾全海岸','找到全部 17 种珍藏',s=>treasureCount(s,'found')===17,s=>treasureCount(s,'found')+'/17',14])
 const marineLife=species.filter(a=>a.latin)
 const originSite=species.map(a=>sites.find(site=>site.ids.includes(a.id)).id)
 
@@ -745,8 +796,10 @@ function populate(s){
     if(s.site===3&&night)settle(40)
     if(s.site===4){settle(7);settle(14)}
     if(zone===3&&s.site<3)for(const id of [[8,19,18,8],[12,24,25,12],[9,6,9]][s.site])settle(id)
-    const treasures=site.ids.filter(i=>!species[i].latin)
-    if(!zone&&!count(s.found)||Math.random()<.16)settle(roll(treasures,night))
+    const local=localTreasures.find(a=>a.site===s.site&&a.zone===zone)
+    const first=!zone&&!count(s.found)
+    if(local&&!first&&Math.random()<.25)settle(local.id)
+    else if(first||Math.random()<.14)settle(roll(site.ids.filter(i=>!species[i].latin&&species[i].site==null),night))
   }
   reserveDinner(s,map)
   reserveSurvey(s,map)
@@ -828,19 +881,21 @@ function keep(s,id,fromTrap=false){
   recordCatch(s,id,fromTrap)
   return true
 }
-function sellPrice(s,a){
-  const base=Math.round(a.price*(100+(a.latin?diveBonus[originSite[a.id]]:0))/100)
+function sellPrice(s,a,site=s.site){
+  const bonus=a.latin?diveBonus[originSite[a.id]]:a.bid?.[0]===site?a.bid[1]:0
+  const base=Math.round(a.price*(100+bonus)/100)
   return wearing(s,6)?Math.floor(base*1.2):base
 }
 function sell(s,id,qty){
   if(!Number.isInteger(qty)||qty<=0||qty>expendable(s,id))return
   for(let n=0;n<qty;n++)removeCatch(s,id)
   const gold=qty*sellPrice(s,species[id])
+  if(species[id].bid?.[0]===s.site)s.premiumSales[id]=true
   tallyDay(s).income+=gold
   s.gold+=gold;s.sales+=gold
   storyEvent(s,'sale',gold)
 }
-const effort=s=>wearing(s,3)?.5:1
+const effort=s=>s.tideGift?0:wearing(s,3)?.5:1
 const trapCost=s=>3*effort(s)
 const trapMinutes=s=>wearing(s,5)?60:120
 function cost(s){return effort(s)*(4+Math.max(0,sites[s.site].dive*2-(s.lv[5]===3?2:0)))}
@@ -858,7 +913,7 @@ function attempt(s,p,skill=0,manual=true){
     return {reveal:true}
   }
   const won=Math.random()*100<Math.min(100,odds+skill)
-  const damage=!wearing(s,1)&&a.hurt&&Math.random()<(won?.16:.6)?Math.ceil(a.hurt/s.lv[0]):0
+  const damage=!s.tideGift&&!wearing(s,1)&&a.hurt&&Math.random()<(won?.16:.6)?Math.ceil(a.hurt/s.lv[0]):0
   p.gone=true
   s.energy=Math.max(0,s.energy-cost(s)-damage)
   if(won&&keep(s,p.id)&&s.story){

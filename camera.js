@@ -22,6 +22,15 @@ function placeLight(){
   style.setProperty('--lx',Math.round(px*view.width/100)-Math.round(view.x)+'px')
   style.setProperty('--ly',Math.round(py*view.height/100-lightLift)-Math.round(view.y)+'px')
 }
+// Give each upgrade the same additional area, independent of screen shape.
+// Measure the playfield between controls, never the camera's map position.
+function lampRadius(level){
+  const bounds=selector=>el('hud').querySelector(selector).getBoundingClientRect()
+  const top=Math.max(bounds('.time').bottom,bounds('.location').bottom)
+  const bottom=Math.min(bounds('.tools').top,bounds('.auto').top)
+  const area=view.w*Math.max(0,bottom-top)
+  return Math.round(Math.sqrt(area*lampCoverage[level]/Math.PI))
+}
 function lightCoast(){
   const shade=el('nightfall'),amount=darkness(s.time)
   shade.hidden=!amount
@@ -33,7 +42,7 @@ function lightCoast(){
   if(!s.lampOn)return
   const size=el('player').offsetWidth
   lightLift=Math.round(size*.56)
-  lightRadius=Math.round(Math.max(size*1.46,Math.min(view.w,view.h)*.32)*[0,1,1.45,1.95][s.lamp])
+  lightRadius=lampRadius(s.lamp)
   shade.style.setProperty('--radius',lightRadius+'px')
   placeLight()
 }

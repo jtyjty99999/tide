@@ -50,7 +50,7 @@ function lampIcon(size){
 }
 function lampRow(){
   const lv=s.lamp,cost=lampPrices[lv]
-  const text=['点亮身边的海滩','照明半径增加 45%','照明半径接近初级的两倍','夜潜也能照亮身边的鱼群'][lv]
+  const text=lv===3?'已达最大范围，约照亮六成海面':(lv?'升级后':'初级')+'约照亮 '+Math.round(lampCoverage[lv+1]*100)+'% 的探索区域'
   return `<div id="gear7" class="row ${selected===7?'focus':''}">${lampIcon(46)}
     <div><b>防水头灯　${rank[lv]}</b><small>${text}。夜间停下脚步，部分鱼虾会向灯光靠拢。</small></div>
     ${action('buyLamp',lv===3?'已满级':(lv?'升级 ':'购买 ')+money(cost),lv===3||s.gold<cost,'gold')}</div>`
@@ -75,7 +75,7 @@ function hud(){
     <div class="stats panel">
       ${btn('bag:charms',s.worn===null?'':provision(17+s.worn,27),'face','随身道具')}
       <div class="readout">
-        <div class="health">${icon('heart',24)}<div class="meter"><i style="width:${s.energy}%"></i><strong>${s.energy} / 100</strong></div></div>
+        <div class="health">${s.tideGift?'<i class="whaleTail" title="永潮护符"></i>':icon('heart',24)}<div class="meter"><i style="width:${s.energy}%"></i><strong>${s.tideGift?'∞ 体力':s.energy+' / 100'}</strong></div></div>
         ${btn('market',money(s.gold)+'<b>＋</b>','balance','前往市场')}
       </div>
     </div>
@@ -211,7 +211,8 @@ function walk(x,y,then,faceX=x){
     .filter(q=>['rock','ledge','roots','log','whelk','mussel'].includes(q.bed))
     .map(q=>({x:q.x*w/100,y:q.y*h/100})):[]
   const path=footpath({x:px*w/100,y:py*h/100},{x:x*w/100,y:y*h/100},w,h,size,obstacles)
-  const route=planRoute(dx*w/100,dy*h/100,size)
+  const displaySize=player.getBoundingClientRect().width
+  const route=planRoute(dx*w/100,dy*h/100,size,displaySize)
   const dive=s.site>=3,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
   const duration=reduce?0:dive?Math.min(3400,route.duration*.65):Math.min(5400,route.duration)
   const start=performance.now()
@@ -249,8 +250,8 @@ function walk(x,y,then,faceX=x){
       while(nextPrint<=beat+.39&&nextPrint<route.count){
         const side=nextPrint%2?-1:1,f=nextPrint/route.count
         const contact=path(f)
-        tracks.push([contact.x*100/w+side*6*route.z*size/w,
-          contact.y*100/h+(5-side*6*route.x*depth)*size/h,now,Math.atan2(dy*h,dx*w)])
+        tracks.push([contact.x*100/w+side*6*route.z*displaySize/w,
+          contact.y*100/h+(5-side*6*route.x*depth)*displaySize/h,now,Math.atan2(dy*h,dx*w)])
         nextPrint++
       }
     }
@@ -455,6 +456,22 @@ const action=(cmd,label,disabled=false,cls='')=>btn(cmd,label,'action '+cls,'',d
 const tabs=options=>'<div class="tabs">'+options.map(([key,label])=>btn('tab:'+key,label,tab===key?'active':'')).join('')+'</div>'
 const owned=()=>species.filter(a=>s.bag[a.id])
 const sumSell=()=>owned().reduce((v,a)=>v+(a.latin?expendable(s,a.id)*sellPrice(s,a):0),0)
+function bidHint(a){
+  if(!a.bid)return ''
+  const [site,bonus]=a.bid
+  const label=s.site===site?'本站高价':sites[site].name+'收购'
+  return '<small class="bidHint">'+label+' · '+sellPrice(s,a,site)+' 金币（+'+bonus+'%）</small>'
+}
+function treasureGuide(a){
+  if(a.latin)return ''
+  return '<div class="treasureHint"><b>拾珍手记</b><small>'+
+    (a.site==null?'沿海岸寻找金色闪光。':'在'+sites[a.site].name+a.habit+'寻找金色闪光，换潮后再来碰碰运气。')+
+    '</small>'+bidHint(a)+(a.bid&&s.premiumSales[a.id]?'<small>✓ 已在高价市场售出过</small>':'')+'</div>'
+}
+function marketBid(){
+  const a=localTreasures.find(v=>v.bid?.[0]===s.site)
+  return a?btn('detail:'+a.id,sites[s.site].name+'高价收购 · '+a.name+'　'+sellPrice(s,a)+' 金币 ›','museumLink'):''
+}
 function inventory(mode){
   return (owned().length?owned().map(a=>{
     const i=a.id,n=expendable(s,i),locked=s.bag[i]-n,items=bagRecords(s,i)
@@ -462,7 +479,7 @@ function inventory(mode){
       mode==='sell'?action('sell:'+i,'卖一个',!n)+action('all:'+i,'全卖 '+money(sellPrice(s,a)*n),!n,'gold'):action('detail:'+i,'查看图鉴')
     return '<div class="row catchRow">'+animal(i,54)+'<div><b>'+(items.some(r=>r.star)?'<span class="special">★ </span>':'')+a.name+(neededForTask(s,i)?'<span class="needed">任务需要</span>':'')+' × '+s.bag[i]+'</b>'+
       '<small>'+badge(a)+' '+a.group+' · 单价 '+sellPrice(s,a)+' 金币'+(locked?' · 已保护 '+locked+' 只':'')+'</small>'+
-      (a.latin&&items.length<s.bag[i]?'<small>旧藏 '+(s.bag[i]-items.length)+' 只 · 未测量</small>':'')+
+      bidHint(a)+(a.latin&&items.length<s.bag[i]?'<small>旧藏 '+(s.bag[i]-items.length)+' 只 · 未测量</small>':'')+
       (items.length?'<small>'+recordLine(items.at(-1))+'</small>':'')+'</div>'+control+'</div>'+bagDetails(a,mode)
   }).join(''):'<div class="empty">'+sprite(15,72)+'背包还是空的，去海边看看吧。</div>')
 }
@@ -486,7 +503,7 @@ const pages={
       if(i===5&&diveLesson(s))return '<div class="row" id="gear5">'+sprite(5,48)+'<div><b>潜具 · '+rank[lv]+'</b><small>'+diveLesson(s)+'</small></div>'+action('diary','看日记')+'</div>'
       return `<div id="gear${i}" class="row ${i===selected?'focus':''}">${sprite(i,48)}<div><b>${a.name}　${rank[lv]}</b><small>${a.desc}${i===5&&lv<3?'<br>下一级满瓶 · 浅潜 '+[180,240,300][lv]+' 分钟'+(lv?'，深潜 '+[0,195,255][lv]+' 分钟':''):''}</small></div>
       ${i===4&&lv&&pendingQuest(s,'net')?action('checkNet','检查地笼'):''}${action('buy:'+i,lv===3?'已满级':(lv?'升级 ':'购买 ')+money(gold),lv===3||s.gold<gold,'gold')}</div>`
-    }).join(''):`<div class="summary">一键售卖保留珍藏和保护个体 ${action('sellBio','卖出未保护生物 '+money(sumSell()),!sumSell())}</div>`+inventory('sell'))
+    }).join(''):marketBid()+`<div class="summary">一键售卖保留珍藏和保护个体 ${action('sellBio','卖出未保护生物 '+money(sumSell()),!sumSell())}</div>`+inventory('sell'))
   },
   kitchen:kitchenView,
   bag(){
@@ -533,14 +550,14 @@ const pages={
     <small>线索　${a.habit} · ${a.condition?.trace||clues[a.sign]}</small><small>工具　${tools[a.tool].name} ${rank[a.need]} 级${site.dive?' · 潜具 '+rank[site.dive]:''}</small></div>
     ${limited?'<div class="window">'+windowLabel(selected)+'<br>'+tip+
       (eligible&&s.site===site.id&&!current?action('wait:'+wait,el('house').hidden&&s.air!=null&&wait>=s.air?'等候将返岸':'等到出没'):'')+'</div>':''}
-    ${diaryHint(a)}${weatherHint(a)}
+    ${treasureGuide(a)}${diaryHint(a)}${weatherHint(a)}
     ${fieldRecord(a)}
     <small>基础成功率　${chance(s,a)}%　${money(sellPrice(s,a))}</small>
     <small>${seen?'累计收获 '+seen+' 件 · 背包 '+s.bag[selected]+' 件':'尚未收获'} ${a.hurt?' · 当心受伤':''}</small>${a.url?'<a href="'+a.url+'" target="_blank" rel="noopener noreferrer">查阅物种资料 ↗</a>':''}</article></div>`
   },
   medal(){
-    return `<p>已获得 ${achieved.filter(Boolean).length} / ${medals.length} 枚　·　累计销售 ${money(s.sales)}</p>`+medals.map(([name,desc,,progress],i)=>
-      `<div class="row ${achieved[i]?'':'unknown'}">${sprite(11,43)}<div><b>${name}</b><small>${desc}${progress?' · '+progress(s):''}</small></div><strong>${achieved[i]?'已达成':'未达成'}</strong></div>`).join('')
+    return `<p>已获得 ${achieved.filter(Boolean).length} / ${medals.length} 枚　·　累计销售 ${money(s.sales)}</p>`+medals.map(([name,desc,,progress,cell],i)=>
+      `<div class="row ${achieved[i]?'':'unknown'}">${cell==null?sprite(11,43):sprite(cell,43,'animal portraitArt treasures')}<div><b>${name}</b><small>${desc}${progress?' · '+progress(s):''}</small></div><strong>${achieved[i]?'已达成':'未达成'}</strong></div>`).join('')
   },
   trap(){
     const t=s.trap
@@ -587,7 +604,7 @@ function chooseTool(i){
 }
 function command(key,hit=false){
   if(el('seaMemory').open)return
-  if(!activeSlot||discovery.open||saleCheck.open||comic.open||menu==='voyage'||daily.open)return
+  if(!activeSlot||tideParcel.open||discovery.open||saleCheck.open||comic.open||menu==='voyage'||daily.open)return
   if(key==='recenter'){recenter();return}
   if(busy&&key!=='sound')cancelWalk()
   const [cmd,arg]=key.split(':'),i=+arg
@@ -758,7 +775,7 @@ document.addEventListener('click',e=>{
   }
 })
 document.addEventListener('keydown',e=>{
-  if(!activeSlot||el('seaMemory').open||discovery.open||saleCheck.open||comic.open||daily.open||el("voyage").open||guide.open||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return
+  if(!activeSlot||el('seaMemory').open||tideParcel.open||discovery.open||saleCheck.open||comic.open||daily.open||el("voyage").open||guide.open||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return
   if(e.target.matches('input,textarea,select'))return
   if(e.key==='Escape'){if(menu)closeMenu();else if(auto)command('auto');return}
   if(menu)return

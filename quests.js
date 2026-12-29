@@ -658,8 +658,7 @@ function expeditionStep(s,q,value){
     if(!r||!['give','keep','release'].includes(value)||value!=='keep'&&r.locked)return false
     if(value==='give'){
       if(s.donations[202])return false
-      s.gifts[202]=removeCatch(s,202,r.serial)
-      s.donations[202]=1
+      registerExhibit(s,202,r.serial)
     }else if(value==='release')removeCatch(s,202,r.serial)
     else r.locked=true
     markPhoto(s,r)

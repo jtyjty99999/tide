@@ -213,6 +213,7 @@ profiles.onclick=e=>{
   else if(s.story?.museumNotice)openMenu('museum','notice')
   else if(!data&&guide.showModal)startGuide()
   else if(s.story&&(!s.story.finished||chapterReady(s)))openMenu('diary')
+  if(s.tideGift&&!data?.tideGift)queueMicrotask(showTideGift)
 }
 function storeSlot(){
   if(s.story){

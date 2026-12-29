@@ -302,7 +302,7 @@ async function run(){
       tray.style.cssText='position:absolute;visibility:hidden;width:400px'
       document.body.append(tray)
       const urls=new Set(),seen=new Set()
-      for(const a of marineLife){
+      for(const a of species){
         tray.innerHTML=animal(a.id,100)
         const node=tray.firstElementChild
         if(!node.matches('svg')){
@@ -312,7 +312,7 @@ async function run(){
           if(!url||seen.has(key))throw Error('Duplicate or missing portrait '+a.name)
           seen.add(key);urls.add(url)
         }
-        if(a.group==='贝类')continue
+        if(!a.latin||a.group==='贝类')continue
         const canvas=document.createElement('canvas')
         canvas.width=canvas.height=52
         const poses=new Set()

@@ -23,7 +23,8 @@ function foodView(){
     '<p class="stockInfo">料理装在饭盒里，不占收获格。体力最高恢复到 100。</p>'
 }
 function charmView(){
-  return '<p>同时只能佩戴一件，换海域后仍然有效。'+(s.worn===null?'当前未佩戴。':'正在佩戴「'+charms[s.worn].name+'」。')+'</p>'+
+  const gift=s.tideGift?'<div class="row goods focus"><i class="whaleTail"></i><div><b>永潮护符 · 爷爷的礼物</b><small>赶海不减体力 · 永久生效，不占佩戴位</small></div>'+action('tideGift','读信')+'</div>':''
+  return gift+'<p>同时只能佩戴一件，换海域后仍然有效。'+(s.worn===null?'当前未佩戴。':'正在佩戴「'+charms[s.worn].name+'」。')+'</p>'+
     charms.map(({id,name,note})=>`<div class="row goods ${wearing(s,id)?'focus':''}">${provision(17+id)}
       <div><b>${name}${wearing(s,id)?' · 已佩戴':''}</b><small>${sites[id].name} · ${note}</small></div>
       ${s.charms[id]?wearButton(id):id===s.site?action('market:local','去小铺'):action('map','看地图',false,'gold')}</div>`).join('')

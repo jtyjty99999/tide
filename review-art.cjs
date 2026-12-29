@@ -20,10 +20,10 @@ async function review(){
       tray.id='proof'
       document.body.append(tray)
     })
-    for(const group of ['宝螺','蟹类','虾类','贝类','鱼类']){
+    for(const group of ['宝螺','蟹类','虾类','贝类','鱼类','珍藏']){
       await page.evaluate(async group=>{
         const list=group==='宝螺'?[39,64,136,137,154,188].map(i=>species[i]):
-          marineLife.filter(a=>a.group===group)
+          species.filter(a=>a.group===group)
         const cols=group==='宝螺'?3:group==='鱼类'?8:6
         const size=cols===8?88:108
         const tray=el('proof')
