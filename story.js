@@ -37,7 +37,7 @@ function openProfiles(confirm='',index=0){
       <p>${del?'这格存档的收获、旅程和照片都会永久删除，无法撤销。其他存档不受影响。':'保留工具、金币、背包、收藏和房间，从序章重新踏上旅程。只有任务开放后的新动作才算进度。读完终章后恢复自由探索。'}</p>
       <footer>${slotButton(index,'back','取消')}${slotButton(index,del?'remove':'start',del?'确认删除':'从序章开始',del?'erase':'primary')}</footer>`:
       `<h3>选择存档 <small>本机自动保存</small></h3>${cards}
-      <p>故事模式跟随爷爷的日记探索海岸。自由模式可随时接入故事。</p>`}</main></div>`
+      <p>爷爷出海后失联了。沿着日记找寻他的足迹，修好小镇的博物馆。自由模式可随时接入故事。</p>`}</main></div>`
   if(!profiles.open)profiles.showModal()
   profiles.querySelector('h3').tabIndex=-1
   profiles.querySelector('h3').focus()
@@ -101,6 +101,7 @@ function illustration(code){
   if(code==='p0'||code==='b2')return '<span class="frameArt homecoming '+(code==='p0'?'childhood':'arrival')+'"></span>'
   const i=Number(code.slice(1))
   if(code[0]==='p'&&memories[i]?.[2])return illustration(memories[i][2])
+  if(code[0]==='r')return '<span class="frameArt reunionArt" style="background-position:'+i%2*100+'% '+Math.floor(i/2)*100+'%"></span>'
   if('defghij'.includes(code[0]))return '<span class="frameArt coastArt coast'+('defghij'.indexOf(code[0])+2)+'" style="background-position:'+i%2*100+'% '+Math.floor(i/2)*50+'%"></span>'
   return `<span class="frameArt ${code[0]==='p'?'snapshot':code[0]==='c'?'storyboard flashback':'storyboard'}" style="background-position:${i%2*100}% ${Math.floor(i/2)*(code[0]==='p'?50:100)}%"></span>`
 }
@@ -166,9 +167,12 @@ function questHud(){
   if(!s.story||guideReturn)return ''
   const b=s.story,q=nextTask()
   const label=chapterReady(s)&&!b.focus?(nextChapter(s)?'进入下一章':'完成本章'):q?q.name:'旧相册'
-  return '<div class="questHud panel">'+btn('diary',b.fold?'日记':'<em>日记</em><span>'+label+'</span>','','日记 · '+label)+btn('fold',b.fold?'＋':'－','','收起或展开任务')+'</div>'
+  const manual=q?.manual&&label===q.name
+  return '<div class="questHud panel">'+btn('diary',b.fold?'日记':(manual?'<em class="handTag">亲手</em>':'<em>日记</em>')+'<span>'+label+'</span>','','日记 · '+label)+btn('fold',b.fold?'＋':'－','','收起或展开任务')+'</div>'
 }
 const photoCount=()=>Object.keys(s.story.photos).length
+// Keep the original group photo (41) in the final slot of older albums.
+const albumOrder=memories.map((_,i)=>i).sort((a,b)=>(a===41?Infinity:a)-(b===41?Infinity:b))
 const photoChapter=i=>errands.find(q=>q.photo===i).chapter
 const chapterShort=i=>chapters[i].title.split(' · ')[0]
 function taskRoute(q){
@@ -205,6 +209,36 @@ function chapterChoice(){
     '<p>'+(next?'下一章　'+next.title:'日记写完了。回月牙湾，沿着当年的脚印再走一遍。')+'</p>'+
     action('pageTurn',next?'进入下一章':'看尾声 · 自由探索',false,'gold')+btn('close','先留在本章')+'</div>'
 }
+// Reveal only visible rows, once per chapter and save slot. Keep normal flow
+// throughout so tapping a task never shifts its neighbours.
+let sheetObserver
+function bindTaskSheet(){
+  sheetObserver?.disconnect()
+  sheetObserver=null
+  const b=s.story
+  if(!b||menu!=='diary'||tab!=='tasks'||b.shownSheet===b.chapter)return
+  const rows=el('paper').querySelectorAll('.assignments .recto > .errand')
+  if(!rows.length)return
+  function markRead(){
+    if(b.shownSheet===b.chapter)return
+    b.shownSheet=b.chapter
+    save()
+  }
+  if(reducedMotion()||!window.IntersectionObserver)return markRead()
+  const observer=sheetObserver=new IntersectionObserver(entries=>{
+    if(observer!==sheetObserver||menu!=='diary'||s.story!==b)return
+    let i=0
+    for(const {target,isIntersecting} of entries){
+      if(!isIntersecting)continue
+      markRead()
+      observer.unobserve(target)
+      target.style.setProperty('--lag',Math.min(i++,7)*105+'ms')
+      target.classList.add('inkIn')
+      target.addEventListener('animationend',()=>target.classList.remove('inkIn'),{once:true})
+    }
+  })
+  rows.forEach(row=>observer.observe(row))
+}
 function taskPage(ch){
   const b=s.story,list=errands.filter(q=>q.chapter===ch),main=list.filter(q=>!q.optional)
   const left=main.filter(q=>b.done[q.id]==null).length
@@ -215,12 +249,16 @@ function taskPage(ch){
   const focus=nextTask()
   return title+end+list.map(q=>{
     const done=b.done[q.id]!=null,open=available(s,q)
-    const progress=fitPlans[q.id]?' · '+fitCount(s,q.id)+'/'+fitPlans[q.id].length:q.id==='sale'?' · '+b.sales+'/200':q.id==='supper'||q.id==='basket'?' · '+dinnerText(s,true,q.id==='basket'?lunchItems:dinnerItems):
-      q.goal>1?' · '+(b[q.id]?.length||0)+'/'+q.goal:''
+    const progress=fitPlans[q.id]?fitCount(s,q.id)+'/'+fitPlans[q.id].length:q.id==='sale'?b.sales+'/200':q.id==='supper'||q.id==='basket'?dinnerText(s,true,q.id==='basket'?lunchItems:dinnerItems):
+      q.goal>1?(b[q.id]?.length||0)+'/'+q.goal:''
     const records=open&&q.chapter>=4?expeditionProgress(q):open&&Array.isArray(b[q.id])?'<small>已记录　'+b[q.id].map(id=>q.id==='clawSides'?(id===1?'画面右侧':'画面左侧'):species[id].name).join('、')+'</small>':''
-    return `<div class="errand ${open?'live':''}">
-      <div><b>${done?'✓ ':q===focus?'◆ ':'◇ '}${q.optional?'调查 · ':''}${q.name}${open?progress:''}</b>
-      <small>${done?'第 '+day(b.done[q.id])+' 天 · '+clock(b.done[q.id]):open?taskHint(s,q)+tideHelp(q):'先完成「'+q.requires.filter(id=>b.done[id]==null).map(id=>errands.find(v=>v.id===id).name).join('」「')+'」'}</small>${records}${open?taskLinks(q):''}</div>
+    const hint=open?taskHint(s,q).replace('亲手','<strong class="byHand">亲手</strong>')+tideHelp(q):''
+    return `<div class="errand ${open?'live':''}" data-task="${q.id}">
+      <div><div class="taskHeading"><b>${done?'✓ ':q===focus?'◆ ':'◇ '}${q.optional?'调查 · ':''}${q.name}</b>
+        <button class="marginToggle" data-act="aside:${q.id}" aria-label="${q.name}的小记" aria-expanded="false" aria-controls="aside-${q.id}"><svg width="14" height="17" viewBox="0 0 14 17" aria-hidden="true"><path fill="currentColor" d="M2 1H12V16L7 12L2 16Z"/><path fill="none" stroke="#fff2c9" d="M4 5h6M4 8h4"/></svg>小记</button>
+        ${q.manual?'<em class="handTag">亲手</em>':''}${open&&progress?'<span>'+progress+'</span>':''}</div>
+      <div class="taskAside" id="aside-${q.id}" hidden>${q.note}${q.manual&&(!open||q.id!=='fiddlers')?'<small>需手动捕获，自动赶海与地笼不计入。</small>':''}</div>
+      <small>${done?'第 '+day(b.done[q.id])+' 天 · '+clock(b.done[q.id]):open?hint:'先完成「'+q.requires.filter(id=>b.done[id]==null).map(id=>errands.find(v=>v.id===id).name).join('」「')+'」'}</small>${records}${open?taskLinks(q):''}</div>
       ${open?'<aside>'+taskRoute(q)+(q===focus?'<small>追踪中</small>':btn('track:'+q.id,'追踪'))+'</aside>':done&&q.photo!=null?btn('photo:'+q.photo,'看照片 ›'):''}</div>`
   }).join('')
 }
@@ -236,7 +274,7 @@ function townView(){
   if(visit){[say,buttons]=visit}
   else if(i===4){say='我在海的另一边做调查。等你读到那封旧信，再来找我。'}
   else if(i===0&&pendingQuest(s,'ticket')){
-    say='这张票我认得。那年他带了十二件展品来，一件件搬上课桌。收摊时他问我，能借他一张纸画个展柜吗？'
+    say='这是最近的票。司机记得你爷爷下车就去了旧校舍。以前，他借两张课桌摆了十二件展品。我带你去找那两张桌子。'
     buttons=action('meet:ticket','接过车费 · '+sites[1].fare+' 金币')
   }else if(i===0&&pendingQuest(s,'bus')){
     say='早班车六点开。上车记得坐左边，转过弯就能看见海。那十五枚硬币够你买票了。'
@@ -248,7 +286,7 @@ function townView(){
     say='那两张课桌，放学后得搬回教室。如今终于有间展厅，让孩子们天天都能看了。'
     buttons=action('hall:1','去礁石展厅')
   }else if(i===3&&pendingQuest(s,'ranger')){
-    say='你爷爷在同一个洞口坐了三个下午。你猜他在等什么？一只招潮蟹，举起一只大螯。来吧，坐渡船去白鹭滩，我教你怎么看。'
+    say='手册收到了，夹着一页新航线。你爷爷画这本手册时，在同一个洞口坐了三个下午。来白鹭滩吧，看看那只大螯还在不在。'
     buttons=action('meet:ranger','记下渡口的位置')
   }else if(i===3&&pendingQuest(s,'estuary')){
     say='上船前备好抄网和鱼叉。退潮以后，先去倒木边找找。'
@@ -257,7 +295,7 @@ function townView(){
     say='巡林的人快回来了。你带虾和牡蛎，我来生火，晚上一起吃。'
     buttons='<p>可用 '+dinnerText(s,true,lunchItems)+'</p>'+action('meet:basket','交给林伯',!dinnerReady(s,lunchItems))+taskLinks(errands.find(q=>q.id==='basket'))
   }else if(i===3&&pendingQuest(s,'manual')){
-    say='他先说要把整片红树林搬进博物馆。后来他说，应该让来博物馆的人，好奇到想亲自去看看这片森林。'
+    say='翻到最后一页。看见气瓶旁那行蓝字了吗？出海前他去星砂礁试过电台，跟他通话的是老周的女儿阿岚。'
     buttons=action('meet:manual','接过调查手册',false,'gold')
   }else if(i===3&&b?.done.manual!=null){
     say='手册的背面画着老周的潜具。他女儿阿岚就在港口，等你布好展墙，去问问她吧。'
@@ -265,13 +303,13 @@ function townView(){
   }else if(i===3&&b?.done.basket!=null){
     say='虾和牡蛎都收到了。等你记完洞口和盘根的住客，再做好海鲜炖锅，就来取手册。'
   }else if(i===0&&pendingQuest(s,'captain')){
-    say='咦，这顶小草帽……你小时候可喜欢跟着你爷爷往海边跑了。每次回来，鞋子里装的沙子比桶里的贝壳还多！'
-    buttons=action('remember','他提过博物馆吗？')
+    say='港口已经请沿途的船帮忙留意了。我守着电台。咦，这顶小草帽……你爷爷出发前也带着这张照片！'
+    buttons=action('remember','他出发前说过什么？')
   }else if(!i&&b?.done.captain!=null){
-    say='他一直说，等你回来，要带你去看一座特别的博物馆。还记得那把旧沙铲吗？他给换了新柄，搁在你家工具架上。'
+    say='他说回来要跟你比一场。那把沙铲换了新柄，搁在小屋的工具架上。你去看看，他在木头上刻了什么。'
     if(pendingQuest(s,'rack'))buttons=action('visitRack','回小屋检查工具')
   }else if(i===1&&b?.done.supper!=null){
-    say='这个做法是你爷爷教我妈妈的。他说，赶海最开心的时候，一半是在沙子里找到东西，另一半是在晚上和大家一起吃掉它。'
+    say='这个做法是你爷爷教我妈妈的。他出海前还和小满号的轮机员来吃过。两人走得急，把车票落在这张老照片底下了。'
     buttons='<p>得到了花蛤汤面和一张旧照片。照片上的姑娘，是小葵的妈妈。</p>'+action('photo:5','翻看海边的晚餐')
   }else if(i===1&&b?.chapter===1){
     say='你爷爷说过，汤里得有两种鲜味。帮我带'+dinnerText(s)+'来吧，咱们按老方子做一碗。'
@@ -350,6 +388,14 @@ function storyCommand(cmd,arg,i){
       break
     case 'albumLeaf':openMenu('diary','photos',i+1);break
     case 'fold':s.story.fold=!s.story.fold;hud();save();break
+    case 'aside':{
+      const note=el('aside-'+arg)
+      if(menu!=='diary'||!note)break
+      note.hidden=!note.hidden
+      note.previousElementSibling.querySelector('button').setAttribute('aria-expanded',String(!note.hidden))
+      if(!note.hidden)note.scrollIntoView({block:'nearest'})
+      break
+    }
     case 'track':s.story.focus=arg;refresh();break
     case 'replayFilm':playComic(true,i||0);break
     case 'taskBook':{
@@ -452,7 +498,7 @@ function diaryView(){
   const controls='<div class="bookTools">'+btn('replayFilm','重看序章')+btn('town:0','小镇居民')+(activeSlot>0?btn('switchSlot','存档 0'+activeSlot+' ›'):'临时试玩')+'</div>'
   if(tab==='photos'){
     const page=selected?selected-1:Math.max(0,b.chapter-1)
-    const ids=memories.map((_,i)=>i).filter(i=>Math.max(0,photoChapter(i)-1)===page)
+    const ids=albumOrder.filter(i=>Math.max(0,photoChapter(i)-1)===page)
     const pages=albumFoot(page)
     return volume(ids.slice(0,3).map(photoMount).join(''),ids.slice(3).map(photoMount).join(''),'album',top,pages)
   }
@@ -461,7 +507,7 @@ function diaryView(){
     const ch=selected?selected-1:b.chapter
     const turns='<div class="turnLeaves">'+btn('leaf:'+(ch-1),'‹ 上一篇','',null,!ch)+
       '<small>第 '+(ch+1)+' / '+(b.chapter+1)+' 篇</small>'+btn('leaf:'+(ch+1),'下一篇 ›','',null,ch===b.chapter)+'</div>'+btn('replayFilm:'+ch,ch?'▷ 重看本章过场':'▷ 重看片头','replayChapter')
-    const mounts=memories.map((_,i)=>(photoChapter(i)===ch?photoMount(i):'')).join('')
+    const mounts=albumOrder.map(i=>(photoChapter(i)===ch?photoMount(i):'')).join('')
     return volume(diaryPage(ch)+turns,'<div class="insertions">'+mounts+'</div>','entries',top,controls)
   }
   const left=b.done.letter==null?frontispiece():diaryPage(b.chapter)+photoMount(memories.findIndex((_,i)=>photoChapter(i)===b.chapter))

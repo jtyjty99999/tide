@@ -300,6 +300,15 @@ function searchBare(p,marker){
     if(auto)timer=setTimeout(autoNext,400)
   })
 }
+let remindedHandsOn=false
+function autoTaskWarning(id){
+  if(!s.story||remindedHandsOn)return ''
+  const q=errands.find(q=>q.manual&&available(s,q)&&taskSpecies[q.id]?.includes(id)&&
+    !s.story[q.id]?.includes?.(id))
+  if(!q)return ''
+  remindedHandsOn=true
+  return '「'+q.name+'」需亲手捕获，自动赶海不计任务进度'
+}
 function gather(i,hit=false){
   const p=patch(s)[i]
   if(!p)return
@@ -330,6 +339,8 @@ function gather(i,hit=false){
       const scale=marker.getBoundingClientRect().width/marker.offsetWidth
       splash({id:p.id,x:x+(actor?.x||0)*scale*100/scene.clientWidth,y:y+(actor?.y||0)*scale*100/scene.clientHeight},result.won)
       const msg=result.won?encounter(a,s.individuals.at(-1)):a.name+(wearing(s,2)?' 捕捉失败':' 逃走了')
+      const reminder=auto&&result.won?autoTaskWarning(p.id):''
+      if(reminder)notify(reminder)
       notify(msg+(result.damage?' · 受伤 −'+result.damage+' 体力':''))
     }
     draw()
@@ -376,6 +387,7 @@ function autoNext(){
 }
 const headings={diary:'爷爷的日记',narrative:'潮间手记',town:'小镇居民',television:'海岸电视台',calendar:'赶海日历',gossip:'码头闲聊',jukebox:'海岸音乐盒',museum:'海洋博物馆',kitchen:'小屋厨房',map:'出海地图',market:'海港市场',cabinet:'标本与珍藏',bed:'休息',rack:'工具架',tank:'水族箱',book:'潮间图鉴',medal:'我的成就',bag:'我的背包',trap:'我的地笼',time:'潮汐时钟',help:'潮间日记',updates:'更新记录'}
 function closeMenu(){
+  sheetObserver?.disconnect()
   if(menu==='museum'&&leaveMuseumPage())return
   if(menu==='book'&&taskOrigin)return returnToTask()
   if(menu==='narrative'&&tab==='photo'&&photoOrigin)return putPhotoBack()
@@ -407,6 +419,7 @@ function openMenu(id,section='',index=0,keepScroll=false){
   el('house').inert=true
   el('panel').innerHTML=`<header><h2 id="heading">${headings[id]}</h2>${['market','map','bag','tank'].includes(id)?money(s.gold):''}${btn('close',icon('close',17),'mini','关闭')}</header><div id="paper">${pages[id]()}</div>`
   if(id==='museum'&&section==='room')bindMuseumRoom()
+  bindTaskSheet()
   bindAquarium(el('paper'))
   el('paper').scrollTop=old
   if(!el('house').hidden)save()
@@ -567,6 +580,9 @@ function command(key,hit=false){
   if(cmd==='auto'){
     if(auto){stop();draw();return}
     if(busy||menu)return
+    remindedHandsOn=false
+    const task=s.story&&nextTask()
+    if(task?.manual)notify('「'+task.name+'」需亲手捕获，自动赶海不计进度')
     auto=true;draw();autoNext();return
   }
   if(auto){stop();draw()}

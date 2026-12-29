@@ -190,7 +190,7 @@ function museumRoom(n){
   }else if(ch>=2&&ch<=8){
     const site=(ch-1)%7,key=hallKeys[site]
     if(b.done[key]==null)task=btn('hall:'+site,pendingQuest(s,key)?'动手修缮':ch===2?'展签 '+(b.register?.length||0)+'/5':'修缮计划','buildNow')
-    else if(ch===8)task=btn('gallery','第八展厅','buildNow')
+    else if(ch===8)task=btn('gallery',pendingQuest(s,'guest')?'去第八展厅迎客':'第八展厅','buildNow')
     else if(chapterReady(s))task=btn('diary','翻开日记','buildNow')
   }
   return `<div id="museumRoom" class="${tour.wide?'overview':''}">

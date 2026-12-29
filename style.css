@@ -1366,3 +1366,28 @@ article>.seal,article>.action,article>.pending{display:flex;margin:8px auto}
 .fitPlan button:enabled{z-index:1;box-shadow:0 0 0 5px #f8b72c80,0 3px 10px #4d2e08;background:#ffc14f}
 .fitPlan button.fixed{background:#216663;color:#fff4c1;filter:none;opacity:1}
 @media(max-width:400px){.fitPlan button{width:28px;height:28px;font-size:14px}}
+
+/* Voyage notes and the four panels of the homecoming. */
+.reunionArt{aspect-ratio:1.5;background-image:url(assets/reunion.webp);background-size:200% 200%}
+.photoWell:has(.reunionArt){aspect-ratio:1.5}
+.reunionBook .reunionArt{border:6px solid #fff8e6;box-shadow:0 3px 7px #4e2f1f45;transform:rotate(-1deg);margin-top:7px}
+.reunionBook .recto{align-self:center}
+.reunionBook .recto button{margin:6px 10px 6px 0}
+.reunionBook .hand{font-weight:bold}
+.volume .leaf .voyageNote{margin:18px 0;padding:6px 0 6px 14px;border-left:3px solid #4f8a86;color:var(--sea)}
+.volume .leaf .voyageNote p{margin:4px 0;font-size:16px;line-height:1.65}
+.taskHeading{display:flex;align-items:center;flex-wrap:wrap;gap:1px 6px}
+.volume .taskHeading>span{font-size:13px;font-weight:600;color:#745031}
+.volume .errand .marginToggle{min-height:32px;gap:3px;padding:2px;font-size:12px;color:#976439}
+.volume .errand .marginToggle[aria-expanded="true"]{color:var(--sea);text-decoration:underline;text-underline-offset:4px}
+.volume .errand .marginToggle:hover{color:#b54321}
+.taskHeading .handTag,#hud .questHud .handTag{display:inline-block;flex:none;border-radius:3px;background:#a44020;color:#fff9e5;padding:2px 6px;font-weight:700;font-style:normal;font-size:12px;line-height:1.35;letter-spacing:.05em}
+.byHand{background:linear-gradient(transparent 57%,#ffbf598f 57%);color:#a1371a;font-weight:900}
+.taskAside{font:500 16px/1.65 'Kaiti SC','STKaiti',KaiTi,serif;color:#205750;border-left:2px solid #52837b85;margin:6px 0 9px;padding-left:10px}
+.volume .errand .taskAside small{color:#903b20;font:600 13px/1.6 sans-serif}
+@media(prefers-reduced-motion:no-preference){
+  .volume .errand.inkIn{animation:inkAppears .42s ease-out var(--lag) backwards}
+  .volume .errand.inkIn:focus-within,.volume .errand.inkIn:active{animation:none}
+  .taskAside:not([hidden]){animation:inkAppears .18s ease-out}
+  @keyframes inkAppears{from{opacity:0;transform:translateY(7px)}}
+}

@@ -95,7 +95,19 @@ async function run(){
     assert.equal(await p.evaluate(()=>s.story.done.tidy!=null),true)
     await screen('clean')
     await tap('close')
+    await p.evaluate(()=>{
+      window.seenInk=[]
+      document.addEventListener('animationstart',e=>{
+        if(e.animationName==='inkAppears'&&e.target.dataset.task)window.seenInk.push(e.target.dataset.task)
+      })
+    })
     await tap('diary')
+    await p.waitForFunction(()=>s.story.shownSheet===1&&window.seenInk.length>=2)
+    assert.deepEqual(await p.evaluate(()=>window.seenInk.slice(0,2)),['clam','razor'])
+    assert.equal(await p.locator('.recto > .errand .marginToggle').count(),11)
+    await tap('aside:clam')
+    assert.ok(await p.locator('#aside-clam').isVisible())
+    await tap('aside:clam')
     await screen('chapter')
     await tap('taskBook:0')
     assert.match(await p.locator('#paper article h3').textContent(),/菲律宾蛤仔/)

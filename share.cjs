@@ -11,7 +11,7 @@ fs.mkdirSync(out, { recursive: true })
 const files = ['beach', 'hero', 'angles', 'diver', 'items', 'species', 'habitats', 'coastal', 'tropics', 'terrain','cottage','aquariums','pacific','oceanlife','provisions']
 const phone = process.argv.includes('--mobile')
 const source = Object.fromEntries(files.map(name => [name, 'assets/'+name+'.png']))
-for(const sheet of ['museum0','museum1','museum2','museum3','museum4','museum5','museum6','museum7','museum8','coast2','coast3','coast4','coast5','coast6','coast7','coast8','homecoming','summer1978','storyphotos','storybook','townfolk','weatherlife','gramophone','crabs','prawns','shells','cowries','inshore','lagoon','offshore','reefFish','details','sandcrab','rockShore','mangrove','mangroveFlood','forestFinds','tidalFinds','starReef','whaleBay','kelpForest','lavaCape','coralHall','sandSigns','mudDens','reefDens'])source[sheet]='assets/'+sheet+'.webp'
+for(const sheet of ['museum0','museum1','museum2','museum3','museum4','museum5','museum6','museum7','museum8','coast2','coast3','coast4','coast5','coast6','coast7','coast8','reunion','homecoming','summer1978','storyphotos','storybook','townfolk','weatherlife','gramophone','crabs','prawns','shells','cowries','inshore','lagoon','offshore','reefFish','details','sandcrab','rockShore','mangrove','mangroveFlood','forestFinds','tidalFinds','starReef','whaleBay','kelpForest','lavaCape','coralHall','sandSigns','mudDens','reefDens'])source[sheet]='assets/'+sheet+'.webp'
 Object.assign(source,{shore:'mobile/assets/shore.png'})
 async function build(){
 const images = {}

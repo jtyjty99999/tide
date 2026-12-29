@@ -11,14 +11,14 @@ const residentLines=[
   '让我把明年的调查表也带来。说不定，今天就有孩子想报名。'
 ]
 const guides={
-  lesson:[2,'这副面镜是我爸老周留下的。下去以后记得回头看看船底，氧气还有余量就从地图返航。等你学会回来，我带你去看一场雪。','检查面镜与气瓶'],
+  lesson:[2,'电台那头说要绕过鲸尾礁。我爸老周有一张那里的照片。来，先试试这副面镜。下去以后回头看看船底，氧气还有余量就从地图返航。','检查面镜与气瓶'],
   comparePrint:[2,'这张照片是他们十年前拍的。你瞧，右下角那块礁石还在，长在它上面的珊瑚却不见了。爸爸说，从那天起，你爷爷就很少带网兜出海了。','把两张照片叠在一起'],
-  deliverMail:[2,'爸爸一直想知道那封信里写了什么。这台水下相机送给你。给背包里的生物拍完照，还能把它们送回海里。','读完信，接过相机'],
-  emma:[4,'收到你的来信时，我正在装订今年的调查表。巨藻湾还缺一位记录员，愿意带着相机来吗？','接过邀请函'],
+  deliverMail:[2,'信封背面的地址还看得清！给艾玛写信吧，她能查船报。我爸托我把这台水下相机送给你，拍完照也可以把鱼放回海里。','读完信，接过相机'],
+  emma:[4,'录音是失联后收到的。我在等北汊的下一份船报。先到巨藻湾来吧，你爷爷在这里留了好些调查表。','接过邀请函'],
   reportBass:[4,'最大的那条有多长？我把五条鱼的记录都抄一份。明年，咱们再到原来的地方量一次。','提交五条测量记录'],
   homeGift:[4,'你爷爷说，月牙湾刮东风的时候，整条街的贝壳风铃都会响。我一直没听过。','送出贝壳风铃'],
-  studyBook:[4,'这些纸页是他亲手撕下来的。每到一个地方，他就留一页，托朋友们接着写。你以为他没写完？看，已经写了几十年啦。','收下调查笔记与合影'],
-  blueprint:[0,'你爷爷找了许多年，最后只带回来一张照片。他说，也许很多年后，还会有一个人发现它。那个人，原来是你啊。','打开空盒的夹层']
+  studyBook:[4,'那些纸页是他亲手撕下来的，每到一处，托朋友们接着写。这一叠里还有今天的船报。北汊有人见到小满号了！去熔岩角问问转报站。','收下调查笔记与合影'],
+  blueprint:[0,'快来听！熔岩角转来了小满号的电文。你爷爷平安，船在北汊修天线。他还问博物馆哪天开门。来，先把图纸从夹层里拿出来。','打开空盒的夹层']
 }
 function meeting(i){
   const b=s.story
@@ -31,6 +31,16 @@ function meeting(i){
     if(who!==i||!pendingQuest(s,key))continue
     const gift=key==='homeGift'&&!s.souvenirs[0]
     return [line,(key==='reportBass'?measurements():'')+(gift?(s.site===0?action('market:local','去买贝壳风铃'):action('map','回月牙湾购买')):action('meetLate:'+key,label,false,'gold'))]
+  }
+  if(b.done.guest!=null){
+    const lines=[
+      b.finished?'刚收到小满号的呼叫。你爷爷说船上一切都好，还问你今天带队挖了几只蛤蜊。':'你爷爷一下船就问我，博物馆还有没有讲解员的空缺。连包都没放下就跑了。',
+      '爷爷点了两碗面，还指名要那张靠窗的桌子。另一碗是给你的。',
+      '你们抱在一起的时候，我刚好举着相机。这张照片，可别忘了翻过来看。',
+      '你爷爷在红树缸前蹲了好久，说站在这儿能看清一整条潮沟。',
+      '他借走了我的尺子，说下回交表时，要亲自把空白那一行补上。'
+    ]
+    return [lines[i],action('gallery','重访第八展厅')]
   }
   if(b.chapter===8)return [residentLines[i],action('gallery','回第八展厅')]
   if(i===4)return ['我把原来的调查表留在了船上，你的这份，随时可以在日记里核对。',action('diary','看调查进度')]
@@ -96,9 +106,23 @@ function chartPages(){
   const b=s.story
   return '<details class="folioIndex"><summary>寻回的残页　'+collectedPages(s)+' / 7</summary>'+fragmentNotes.map((line,i)=>b.done[hallKeys[i]]!=null?'<p>'+line+'</p>':'').join('')+'</details>'
 }
+// Pencil notes belong to the present voyage, separate from the dated entries.
+const sailingLog=[
+  ['letter','爷爷跟小满号去雾灯群岛找一片浅礁。阿潮说，岸台已经两次没等到他们的呼叫。'],
+  ['supper','小葵认出了轮机员。和爷爷吃完面，他们一起赶了黑石屿的早班车。'],
+  ['reefHall','拼课桌时掉出一张寄存单。爷爷把手册寄到了白鹭滩，林伯签的收。'],
+  ['manual','调查手册的旧铅笔画旁，有一行新添的蓝字。阿岚帮爷爷试过小满号的电台。'],
+  ['coralHall','阿岚把最后那次通话的位置圈在照片上。鲸尾礁，离蓝鲸湾的沉船很近。'],
+  ['deliverMail','防水盒里只有一封旧信，却让我找到了接收船报的人。我照着信封上的地址给艾玛写了信。'],
+  ['studyBook','爷爷的声音出现在失联后的录音里。北汊有船见过他们，转报站就在熔岩角。'],
+  ['blueprint','电报抄了三遍，我还有点不敢信。全员平安。爷爷问我，开馆是哪一天？'],
+  ['guest','开馆日。爷爷说，电台坏掉的那些天，他每天都在纸上写一封报平安的信。今天整整一摞都交到了我手里。']
+]
 function entryExtra(ch){
   const b=s.story
-  let text=ch===b.chapter?chartPages():''
+  const [key,note]=sailingLog[ch]
+  let text=b.done[key]!=null?'<div class="voyageNote"><b>我的航线笔记　·　小满号</b><p>'+note+'</p></div>':''
+  if(ch===b.chapter)text+=chartPages()
   if(ch===3&&b.done.forestHall!=null)text+='<p>林伯送了我一幅白鹭滩挂画。回小屋点「布置」可以摆放，点画查看设计图。</p>'
   if(ch===8&&b.finalText)text='<h3>第 '+b.finalDay+' 天 · 我的第一篇</h3><p class="hand">'+escapeNote(b.finalText)+'</p>'+text
   if(ch===5&&b.done.letterBox!=null)text+=action('readMail','展开爷爷的信')
@@ -124,7 +148,9 @@ function exhibitView(){
   if(pendingQuest(s,'invite'))right+='<p>给老朋友留个口信。</p>'+locals.map(([name],i)=>action('town:'+i,(b.invite?.includes(i)?'✓ ':'')+name,b.invite?.includes(i))).join('')
   if(pendingQuest(s,'curate'))right+='<p>选一件物品放到下一处展位。</p>'+roomObjects.map((name,i)=>action('placeStory:'+i,name,b.curate?.includes(i))).join('')
   if(pendingQuest(s,'openDoors'))right+='<p>小葵端来热汤，阿潮已经把校舍的铜铃挂在门口。窗外，第一批孩子正在排队。</p>'+action('galleryStep:openDoors','打开大门',false,'gold')
-  if(pendingQuest(s,'groupPhoto'))right+='<p>林伯蹲在红树缸前，艾玛教孩子们用尺子。阿岚拿出旧相机。<br>“等等，你不是说日记里还缺一张照片吗？”</p>'+action('galleryStep:groupPhoto','站到大家中间 · 拍合影',false,'gold')
+  if(pendingQuest(s,'guest'))right+='<p>门口的铜铃又响了。有人在问，“请问，这里还缺个讲解员吗？”</p>'+action('welcome','去门口看看',false,'gold')
+  if(done.guest!=null)right+=action('welcome','重温相逢')
+  if(pendingQuest(s,'groupPhoto'))right+='<p>爷爷悄悄绕到相机后面，在阿岚头顶比了一对蟹钳。<br>“最后那张照片，该贴上了吧？”</p>'+action('galleryStep:groupPhoto','站到大家中间 · 拍合影',false,'gold')
   if(done.groupPhoto!=null)right+=albumPhoto(41)+(done.writeLast==null?action('finalPage','写下今天'):action('diary','重读日记'))
   const displayed=(b.curate||[]).map(i=>btn(['photo:0','readMail','photo:38','fragments'][i],illustration(['p0','g5','j1','e3'][i])+roomObjects[i],'storyObject')).join('')
   return volume(illustration(open?'j3':done.curate!=null?'j2':'j0')+'<h3>第八展厅 · 留给来过海边的人</h3><div class="storyWall">'+displayed+'</div>'+action('fragments','七地残页 · '+collectedPages(s)+'/7'),right+action('diary','任务日记'),'galleryBook')
@@ -139,8 +165,21 @@ function expeditionHall(i){
 }
 
 const mailText='老周，今天我又去了那片珊瑚礁。十年前我们拍照的那一丛珊瑚已经不在那里了。那时候我总想着，等有了自己的博物馆，就把所有漂亮的东西都带回去。现在我更想知道，十年以后，还能不能带着我的孙辈来这里，看见同样的景色。'
+const welcomePages=[
+  ['刚下船的客人','那人还背着旧帆布包，头发白了好些。门外的渡船拉响汽笛，他笑着冲我挥手。','“爷爷！”我喊了两遍。第二遍，他已经张开了胳膊。','跑过去抱住他'],
+  ['一摞没寄出的信','“对不起，让你担心了。”爷爷说，风暴折断了天线。船在北汊避风，直到碰见补给船，才把电文捎出来。','他从包里拿出一摞写着日期的信。我攥着他的袖口，半天没松手。','带爷爷参观'],
+  ['这次，换我带路','从第一口水箱到鲸骨下的大厅，爷爷每张展签都看。走到两张课桌前，他弯下腰，数了数玻璃瓶。','“这五位住客，谁来给我讲讲？”我牵起他的手，学着他当年的口气说，“跟紧点。”','给爷爷当一回讲解员']
+]
+function welcomeView(n){
+  const [title,line,quote,label]=welcomePages[n]
+  const replay=s.story.done.guest!=null
+  return volume(illustration('r'+n)+'<h3>'+title+'</h3><small>开馆日　·　'+(n+1)+' / 3</small>',
+    '<p>'+line+'</p><p class="hand">'+quote+'</p>'+(n?btn('visitPage:'+(n-1),'‹ 上一页'):'')+
+    action('visitPage:'+(n+1),replay&&n===2?'回到第八展厅':label,false,'gold'),'reunionBook')
+}
 function lateNarrative(){
   const b=s.story
+  if(tab==='welcome')return welcomeView(selected)
   if(tab==='gallery')return exhibitView()
   if(tab==='fragments')return volume(illustration('j1')+'<h3>寻回的纸页 · '+collectedPages(s)+' / 7</h3><p>原来那些缺页，一直有人替爷爷接着写。</p>',fragmentNotes.map((note,i)=>b.done[hallKeys[i]]!=null?'<p>'+note+'</p>':'').join('')+action(b.chapter===8?'gallery':'diary','返回'))
   if(tab==='letterBox'||tab==='mail')return volume(illustration('g5')+'<h3>一封没有寄出的信</h3><p>信封上没有邮票，只有一个名字。</p>','<p>'+mailText+'</p>'+action(pendingQuest(s,'deliverMail')?'town:2':'diary',pendingQuest(s,'deliverMail')?'把信带给阿岚':'收起信件'))
@@ -170,10 +209,10 @@ function lateNarrative(){
     return '<div class="filmRoll"><p>水下相机 · '+roll.length+' 张　'+action('cameraBag','给背包里的生物拍照')+'</p>'+roll.map(r=>'<div class="rollFrame">'+animal(r.id,78)+'<div><b>'+species[r.id].name+'</b><small>'+sites[r.site].name+' · '+stamp({time:r.photographed})+(r.released!=null?' · 已放归':'')+'</small><small>'+measuredText(r)+'</small></div></div>').join('')+action('diary','回日记')+'</div>'
   }
   if(tab==='last'){
-    const draft=b.draft??'爷爷，今天博物馆开门了。来了很多人。还有一个小朋友问我，沙滩上为什么会有两个挨在一起的小孔。我告诉他，明天退潮的时候，我带他去看看。'
+    const draft=b.draft??'今天，爷爷回小镇了。我给他讲了五个展示瓶的故事，他给我看了雾灯群岛的新海图。明早他又要起航了。这次我们约好，每到一站，他报平安，我给他念一页新日记。'
     return volume(albumPhoto(41),'<h3>第 '+day(s.time)+' 天 · '+weatherName(0,s.time)+'</h3><label for="finalText">最后一页，换我来写。</label><textarea id="finalText" maxlength="220" rows="7">'+escapeNote(draft)+'</textarea><small>可以修改这段话。落笔后永久收入本格日记。</small>'+action('signLast','写下手记',!draft.trim(),'gold'))
   }
-  if(tab==='end')return volume(illustration('j5')+'<h3>尾声 · 明天退潮的时候</h3><p>我牵起那孩子的手。沙地上，两行小小的脚印并排往前走。</p>','<p class="hand">'+escapeNote(b.finalText)+'</p><p>第 '+b.finalDay+' 天　全书完</p>'+action('close','回月牙湾 · 自由探索',false,'gold')+action('gallery','重访第八展厅'))
+  if(tab==='end')return volume(illustration('r3')+'<h3>尾声 · 下一次退潮</h3><p>第二天清晨，装上新天线的小满号又出海了。爷爷要回雾灯群岛，画完浅礁背面那片海。</p><p>船还没绕过灯塔，电台就响了。“小满号呼叫博物馆。今天，谁带队呀？”</p><p>我看着门口那群提着小桶的孩子，按下通话键。“我带队。你可得跟紧点。”</p>','<p class="hand">'+escapeNote(b.finalText)+'</p><p>第 '+b.finalDay+' 天　全书完</p>'+action('close','回月牙湾 · 自由探索',false,'gold')+action('gallery','重访第八展厅'))
 }
 function cameraButtons(r){
   const b=s.story
@@ -258,6 +297,19 @@ function expeditionCommand(cmd,arg,i){
     case 'decide':if(pendingQuest(s,'shellFate'))openMenu('narrative','decide');break
     case 'fate':if(storyEvent(s,'shellFate',arg)){save();openMenu('diary')}break
     case 'gallery':if(b.chapter===8)openMenu('narrative','gallery');break
+    case 'welcome':
+      if(pendingQuest(s,'guest')||b.done.guest!=null)openMenu('narrative','welcome',b.done.guest!=null?0:b.visitPage||0)
+      break
+    case 'visitPage':
+      if(menu!=='narrative'||tab!=='welcome'||Math.abs(i-selected)!==1||i<0)break
+      if(i<welcomePages.length){
+        if(pendingQuest(s,'guest')){b.visitPage=i;save()}
+        openMenu('narrative','welcome',i)
+      }else if(i===welcomePages.length){
+        if(storyEvent(s,'guest')){delete b.visitPage;save()}
+        openMenu('narrative','gallery')
+      }
+      break
     case 'galleryStep':
       if(tab==='gallery'&&['windowRoom','rollCall','openDoors','groupPhoto'].includes(arg)&&storyEvent(s,arg)){
         sound('get')
