@@ -300,6 +300,7 @@ function mountCatch(s,id,serial){
   if(item===false)return false
   s.mounts[id]=item
   s.show[id]++
+  storyEvent(s,'caseCrab',id)
   return true
 }
 function restoreJournal(s){

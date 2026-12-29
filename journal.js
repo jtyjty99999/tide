@@ -31,7 +31,7 @@ function bagDetails(a,mode){
   return '<details class="personal" '+(items.length===1&&starred?'open':'')+'><summary>'+label+' · '+items.length+' 只'+(starred?' · ★ '+starred:'')+'</summary>'+
     items.map(r=>'<div><span>'+recordLine(r)+'<small>'+stamp(r)+(r.trap?' · 地笼':'')+(r.sky!=null?' · '+(r.event||skyTitle(r.sky,r.time)):'')+'</small></span>'+
     (mode==='home'?action('mount:'+a.id+':'+r.serial,'选这只',!!s.show[a.id]):
-      action('protect:'+r.serial,r.locked?'取消保护':'保护',false,r.locked?'gold':''))+'</div>').join('')+'</details>'
+      action('protect:'+r.serial,r.locked?'取消保护':'保护',false,r.locked?'gold':''))+(mode==='bag'?cameraButtons(r):'')+'</div>').join('')+'</details>'
 }
 function tankSlots(id){
   const items=bagRecords(s,id)

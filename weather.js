@@ -134,5 +134,8 @@ function pinEvent(s,date){
   if(e.end<=s.time||date>day(s.time)+13)return
   const idx=s.plans.findIndex(p=>p.date===date&&p.type==='sea')
   if(idx>=0)s.plans.splice(idx,1)
-  else s.plans.push({type:'sea',site:e.site,date,note:e.name})
+  else{
+    s.plans.push({type:'sea',site:e.site,date,note:e.name})
+    if(e.site===6&&s.story?.chapter===7)storyEvent(s,'blueDate',date)
+  }
 }

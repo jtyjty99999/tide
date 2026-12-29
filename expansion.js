@@ -50,9 +50,10 @@ function donationButton(a){
     btn(s.bag[id]?'bag':'detail:'+id,s.bag[id]?'已保护 · 去背包解锁':s.found[id]?'背包暂无':'未捐赠 · 待捕获','pending','查看图鉴与出没地点')
 }
 function museumCommand(cmd,i){
+  if(museumRoomCommand(cmd,i))return true
   switch(cmd){
-    case 'museum':openMenu('museum','visit',s.site);break
-    case 'museumList':openMenu('museum','list',menu==='museum'?selected:s.site);break
+    case 'museum':enterMuseum();break
+    case 'museumList':openMenu('museum','list',menu==='museum'?(['room','desk'].includes(tab)?roomSite(selected):selected):s.site);break
     case 'hall':openMenu('museum','visit',i);break
     case 'donate':
       if(!donate(s,i)){
@@ -99,8 +100,11 @@ el('panel').addEventListener('input',e=>{
   filterDirectory()
 })
 function museumView(){
+  if(tab==='room')return museumRoom(selected)
+  if(tab==='notice')return museumNotice()
+  if(tab==='desk')return museumDesk(selected)
   const total=count(s.donations),list=tab==='list'
-  const bar=`<div class="museum"><div class="hallBar"><b>入馆 <span id="given">${total}</span> / ${marineLife.length}</b>${list?action('hall:'+selected,'参观展厅'):action('museumList','捐赠名录')}</div>`
+  const bar=`<div class="museum"><div class="hallBar">${btn('foyer','‹ 馆内','tenant')}<b>入馆 <span id="given">${total}</span> / ${marineLife.length}</b>${list?action('hall:'+selected,'参观展厅'):action('museumList','捐赠名录')}</div>`
   if(list){
     const option=(key,label,items)=>`<select aria-label="${label}" data-filter="${key}"><option value="">${label}</option>${items.map(v=>'<option '+(directory[key]===v?'selected':'')+'>'+v+'</option>').join('')}</select>`
     const search=`<div class="filters"><input type="search" aria-label="搜索生物" placeholder="搜索中文名或学名" data-filter="query" value="${directory.query.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')}">
@@ -129,9 +133,10 @@ function museumView(){
     }).join('')
   }
   const bubbles=Array.from({length:15},(_,j)=>`<i style="left:${(j*31+8)%95}%;animation-delay:-${j*1.07}s;animation-duration:${5+j%4}s"></i>`).join('')
-  const tank=`<div class="panorama"><div class="waterbox gallery habitat${i}"><span class="aeration">${bubbles}</span>${school(swimming,false)}${school(benthic,true)}${live.length?'':btn('museumList','捐赠第一位住客 ›','invite')}</div></div>`
+  const holding=s.story&&s.story.done[hallKeys[i]]==null
+  const tank=`<div class="panorama"><div class="waterbox gallery ${holding?'holding':'habitat'+i}"><span class="aeration">${bubbles}</span>${school(swimming,false)}${school(benthic,true)}${live.length?'':btn('museumList','捐赠第一位住客 ›','invite')}</div></div>`
   const labels=live.map(id=>btn('exhibit:'+id,species[id].name,'tenant')).join('')
-  return bar+title+tank+'<div id="placard" class="row"><div>'+ (live.length?'点缸里的生物或下方名字，看看它的习性。':'这里等待第一位住客。去捐赠名录看看背包里有哪些生物可以入馆。')+'</div></div><div class="tenants">'+labels+'</div></div>'
+  return bar+title+hallRestoration(i,live)+(holding?'<small>临时养护缸 · 展厅修缮期间照常接收捐赠</small>':'')+tank+'<div id="placard" class="row"><div>'+ (live.length?'点缸里的生物或下方名字，看看它的习性。':'这里等待第一位住客。去捐赠名录看看背包里有哪些生物可以入馆。')+'</div></div><div class="tenants">'+labels+'</div></div>'
 }
 
 // Render a short trip over the already saved destination. No extra game time.
@@ -239,7 +244,7 @@ function sail(from,to){
   dialog.querySelector('h2').textContent=sites[from].name+'　→　'+site.name
   dialog.querySelector('p').textContent=site.boat+(site.fare?' · 票价 '+site.fare+' 金币':' · 免费返程')
   dialog.querySelector('button').onclick=()=>dialog.close()
-  dialog.onclose=()=>{menu='';arrive()}
+  dialog.onclose=()=>{menu='';arrive();save()}
   dialog.showModal()
   frame(start)
 }

@@ -36,6 +36,7 @@ function bindAnimals(nodes){
       a={p,kind,mode:sleeping?'rest':'roam',x:0,y:0,age:0,duration:0,side:i%2?1:-1}
       animals.set(p,a)
     }
+    if(fiddlerIds.includes(p.id))a.claw=p.clawSide??=Math.random()<.5?-1:1
     if(wearing(s,2)&&['dash','hide'].includes(a.mode))moveAnimal(a,'peek',0,0,380)
     if(node!==a.node){
       a.node=node;a.runner=node.querySelector('.runner')
@@ -55,7 +56,7 @@ function paintAnimal(a){
   const size=buried?.36:mode==='peek'?.88:1-retreat*.72
   const group=species[p.id].group
   const heading=group==='鱼类'?-side:group==='虾类'?(mode==='dash'?side:-side):1
-  const face=a.face??heading
+  const face=a.claw??a.face??heading
   if(a.body)a.body.style.transform='scaleX('+face+')'
   runner.style.transform='translate('+x+'px,'+y+'px) rotate('+(a.tilt||0)+'deg) scale('+(a.body?1:face)*size+','+size+')'
   if(a.body&&mode!=='hide'&&!(mode==='rest'&&kind==='rock'))strokePose(a.body,p.id,a.cycle)
@@ -170,7 +171,9 @@ function updateAnimal(a,dt,automatic=false,paintRoam=true){
     case 'dash':
       if(kind==='rock'){
         p.opened=false;moveAnimal(a,'rest',0,0,0);a.x=a.y=0
-        notify('螃蟹钻回石缝了，可以再翻一次')
+        if(!automatic&&markStone(s,p)){
+          notify('它躲回去了，再点一下石头就能放回原位');draw()
+        }else notify('螃蟹钻回石缝了，可以再翻一次')
       }else{
         a.x=a.y=0
         moveAnimal(a,'hide',0,0,1800+Math.random()*1100)
@@ -180,12 +183,21 @@ function updateAnimal(a,dt,automatic=false,paintRoam=true){
       if(busy&&distanceTo(a)<=reach()*1.3){a.age=0;a.duration=1200}
       else{
         moveAnimal(a,'peek',a.side*22,kind==='burrow'?5:-12,2200)
+        if(!automatic&&s.site===2&&s.story&&fiddlerIds.includes(p.id)&&distanceTo(a)<=reach()*1.5){
+          const first=storyEvent(s,'still')
+          const before=s.story.clawSides?.length||0
+          storyEvent(s,'clawSides',a.claw)
+          if(first||s.story.clawSides?.length>before){
+            notify('记下了画面'+(a.claw===1?'右':'左')+'侧挥动的大螯')
+            hud();save()
+          }
+        }
         if(!automatic&&p.id===48&&distanceTo(a)<=reach()*1.5&&storyEvent(s,'watch')){hud();save()}
       }
       break
     case 'peek':
       if(wearing(s,2))break
-      if(kind==='rock'){p.opened=false;moveAnimal(a,'rest',0,0,0);break}
+      if(kind==='rock'){p.opened=false;moveAnimal(a,'rest',0,0,0);if(!automatic&&markStone(s,p))draw();break}
       if(['bait','brush','find'].includes(kind)){a.x=a.y=0;moveAnimal(a,'rest',0,0,0)}
       else moveAnimal(a,'roam',a.x,a.y,100)
       break

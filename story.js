@@ -24,7 +24,7 @@ function openProfiles(confirm='',index=0){
   const cards=[1,2,3].map(n=>{
     const {invalid,data:d}=readSlot(n),btn=(...args)=>slotButton(n,...args)
     const story=d?.story
-    const label=invalid?'无法读取':story?.finished?'自由探索 · 第一章完':story?chapters[story.chapter].title:d?'自由模式':'新的旅程'
+    const label=invalid?'无法读取':story?.finished?(chapters[story.chapter+1]?'可续读 · '+chapters[story.chapter+1].title:'自由探索 · '+chapters[story.chapter].title.split(' · ')[0]+'完'):story?chapters[story.chapter].title:d?'自由模式':'新的旅程'
     const detail=invalid?'数据异常或版本较新，已禁止覆盖':d?'第 '+day(d.time)+' 天 · '+sites[d.site].name+' · '+Number(d.gold)+' 金币':'选择一种模式开始'
     const buttons=invalid?'':!d?btn('story','故事模式','primary')+btn('free','自由模式'):
       btn('continue','继续','primary')+(!story?btn('join','接入故事'):'')+btn('delete','删除','erase')
@@ -34,7 +34,7 @@ function openProfiles(confirm='',index=0){
   profiles.innerHTML=`<div class="logbook">
     <div class="jacket"><strong>潮间日记</strong><span>${releaseVersion}　回到海边</span></div>
     <main>${confirm?`<h3>存档 0${index}　·　${del?'删除这段旅程？':'接入故事模式？'}</h3>
-      <p>${del?'这格存档的收获、旅程和照片都会永久删除，无法撤销。其他存档不受影响。':'保留工具、金币、背包、收藏和房间，从序章重新踏上旅程。只有任务开放后的新动作才算进度。读完第一章后恢复自由探索。'}</p>
+      <p>${del?'这格存档的收获、旅程和照片都会永久删除，无法撤销。其他存档不受影响。':'保留工具、金币、背包、收藏和房间，从序章重新踏上旅程。只有任务开放后的新动作才算进度。读完终章后恢复自由探索。'}</p>
       <footer>${slotButton(index,'back','取消')}${slotButton(index,del?'remove':'start',del?'确认删除':'从序章开始',del?'erase':'primary')}</footer>`:
       `<h3>选择存档 <small>本机自动保存</small></h3>${cards}
       <p>故事模式跟随爷爷的日记探索海岸。自由模式可随时接入故事。</p>`}</main></div>`
@@ -71,8 +71,9 @@ profiles.onclick=e=>{
   lastEarned=Object.keys(s.story?.done||{}).length
   draw()
   if(s.story?.intro>=0)playComic(false)
+  else if(s.story?.museumNotice)openMenu('museum','notice')
   else if(!data&&guide.showModal)startGuide()
-  else if(s.story&&!s.story.finished)openMenu('diary')
+  else if(s.story&&(!s.story.finished||chapterReady(s)))openMenu('diary')
 }
 function storeSlot(){
   if(s.story){
@@ -99,6 +100,8 @@ function storeSlot(){
 function illustration(code){
   if(code==='p0'||code==='b2')return '<span class="frameArt homecoming '+(code==='p0'?'childhood':'arrival')+'"></span>'
   const i=Number(code.slice(1))
+  if(code[0]==='p'&&memories[i]?.[2])return illustration(memories[i][2])
+  if('defghij'.includes(code[0]))return '<span class="frameArt coastArt coast'+('defghij'.indexOf(code[0])+2)+'" style="background-position:'+i%2*100+'% '+Math.floor(i/2)*50+'%"></span>'
   return `<span class="frameArt ${code[0]==='p'?'snapshot':code[0]==='c'?'storyboard flashback':'storyboard'}" style="background-position:${i%2*100}% ${Math.floor(i/2)*(code[0]==='p'?50:100)}%"></span>`
 }
 let frameIndex=0,frameTimer,playing=false,rewatching=false
@@ -123,6 +126,7 @@ function frameAt(i){
     if(!rewatching)s.story.intro=-1
     save()
     if(rewatching)openMenu('diary','pages',filmChapter+1)
+    else if(s.story.museumNotice)openMenu('museum','notice')
     else if(filmChapter)openMenu('narrative','chapter',filmChapter)
     else openMenu('diary','tasks')
     return
@@ -130,7 +134,7 @@ function frameAt(i){
   frameIndex=i
   if(!rewatching){s.story.intro=i;save()}
   const [art,title,line,quote]=film[i]
-  comic.innerHTML=`<div class="strip${filmChapter===1?' chapterFilm':''}">
+  comic.innerHTML=`<div class="strip${filmChapter===1?' chapterFilm':filmChapter>1?' coastFilm':''}">
     <header>${chapterTitle} <button data-film="skip">${rewatching?'返回日记':filmChapter?'跳过过场':'跳过片头'} ›</button></header>
     <button class="panels" data-film="next" aria-label="下一幅">${illustration(art)}<b>${title}</b></button>
     <div class="lines" aria-live="polite"><p>${line}</p><strong>${quote}</strong></div>
@@ -156,19 +160,39 @@ document.addEventListener('visibilitychange',()=>{if(comic.open)scheduleFrame()}
 
 function nextTask(){
   const b=s.story,open=errands.filter(q=>available(s,q))
-  return open.find(q=>q.id===b.focus)||open.find(q=>!q.optional)||open[0]
+  return open.find(q=>q.id===b.focus)||open.find(q=>!q.optional)||open.find(q=>q.chapter===b.chapter)||open[0]
 }
 function questHud(){
   if(!s.story||guideReturn)return ''
   const b=s.story,q=nextTask()
-  return '<div class="questHud panel">'+btn('diary','日记'+(b.fold?'':'　'+(chapterReady(s)?(nextChapter(s)?'进入下一章':'完成本章'):q?q.name:'旧相册')))+btn('fold',b.fold?'＋':'－','','收起或展开任务')+'</div>'
+  const label=chapterReady(s)&&!b.focus?(nextChapter(s)?'进入下一章':'完成本章'):q?q.name:'旧相册'
+  return '<div class="questHud panel">'+btn('diary',b.fold?'日记':'<em>日记</em><span>'+label+'</span>','','日记 · '+label)+btn('fold',b.fold?'＋':'－','','收起或展开任务')+'</div>'
 }
 const photoCount=()=>Object.keys(s.story.photos).length
+const photoChapter=i=>errands.find(q=>q.photo===i).chapter
+const chapterShort=i=>chapters[i].title.split(' · ')[0]
 function taskRoute(q){
+  if(q.chapter>=4)return expeditionRoute(q)
+  if(q.chapter>=2){
+    const route={
+      ticket:['town:0','问阿潮'],bus:['town:0','乘早班车'],caseCrab:['cabinet:make','去标本柜'],
+      register:['hall:1','核对展签'],reefHall:['hall:1','去修复'],forestHall:['hall:2','去修复'],
+      ranger:['town:3','找林伯'],basket:['town:3','交食材'],manual:['town:3','取手册'],stew:['kitchen','去厨房']
+    }[q.id]
+    if(route)return action(...route)
+    if(s.site!==q.chapter-1||!el('house').hidden||q.id==='estuary')return action('fieldTrip:'+(q.chapter-1),'去'+sites[q.chapter-1].name)
+    if(['highMark','lowMark'].includes(q.id)){
+      const desired=q.id==='highMark'?2:0
+      return phase(s.time)===desired?action('markTide:'+q.id,'记水线',false,'gold'):action('wait:'+(((desired-phase(s.time)+4)%4)*180-s.time%180),'等到'+stages[desired])
+    }
+    if(q.id==='replaceRock'&&s.story.looseStone!=null)return action('returnRock','放回原位')
+    if(q.id==='greenCrab'&&!dark(s.time)||['still','walker','fiddlers','clawSides'].includes(q.id)&&dark(s.time))return action('time','看时钟')
+    return action('close','去海边')
+  }
   const options={
     home:['home','回小屋'],letter:['readLetter','读信'],captain:['town:0','见阿潮'],rack:['visitRack','看工具架'],
     sale:['market:sell','去售卖'],net:['gear:4','去市场'],shrimp:['trap','看地笼'],moon:['time','看时钟'],supper:['town:1','找小葵'],
-    fog:['detail:189','看线索']
+    tidy:['museum','去打扫'],fog:['detail:189','看线索']
   }
   const bay=['shore','clam','razor','crab','watch','moon','shrimp','fog'].includes(q.id)
   if(bay&&(s.site!==0||!el('house').hidden))return action('toBay','去月牙湾')
@@ -178,8 +202,8 @@ function taskRoute(q){
 function chapterChoice(){
   const next=nextChapter(s)
   return '<div class="chapterChoice"><strong>'+chapters[s.story.chapter].title.split(' · ')[0]+'完</strong>'+
-    '<p>'+(next?'下一章　'+next.title:'本期故事已读完。自由探索中还可以继续调查。')+'</p>'+
-    action('pageTurn',next?'进入下一章':'完成本章 · 自由探索',false,'gold')+btn('close','先留在本章')+'</div>'
+    '<p>'+(next?'下一章　'+next.title:'日记写完了。回月牙湾，沿着当年的脚印再走一遍。')+'</p>'+
+    action('pageTurn',next?'进入下一章':'看尾声 · 自由探索',false,'gold')+btn('close','先留在本章')+'</div>'
 }
 function taskPage(ch){
   const b=s.story,list=errands.filter(q=>q.chapter===ch),main=list.filter(q=>!q.optional)
@@ -187,14 +211,16 @@ function taskPage(ch){
   const finish=b.finished&&ch===b.chapter
   const title=`<div class="chapterLine"><b>${chapters[ch].title}</b><small>主线 ${main.length-left} / ${main.length}</small></div>`
   const end=left?'':ch===b.chapter&&chapterReady(s)?chapterChoice():
-    '<p>本章已读完。'+(finish?'你可以继续自由探索，补完调查。下一站，黑石屿。':'')+'</p>'
+    '<p>本章已读完。'+(finish?'你可以继续自由探索，补完调查。':'')+'</p>'+(finish?action('gallery','重访第八展厅')+action('narrative:end','重看尾声'):'')
   const focus=nextTask()
   return title+end+list.map(q=>{
     const done=b.done[q.id]!=null,open=available(s,q)
-    const progress=q.id==='sale'?' · '+b.sales+'/200':q.id==='supper'?' · '+dinnerText(s,true):''
+    const progress=fitPlans[q.id]?' · '+fitCount(s,q.id)+'/'+fitPlans[q.id].length:q.id==='sale'?' · '+b.sales+'/200':q.id==='supper'||q.id==='basket'?' · '+dinnerText(s,true,q.id==='basket'?lunchItems:dinnerItems):
+      q.goal>1?' · '+(b[q.id]?.length||0)+'/'+q.goal:''
+    const records=open&&q.chapter>=4?expeditionProgress(q):open&&Array.isArray(b[q.id])?'<small>已记录　'+b[q.id].map(id=>q.id==='clawSides'?(id===1?'画面右侧':'画面左侧'):species[id].name).join('、')+'</small>':''
     return `<div class="errand ${open?'live':''}">
       <div><b>${done?'✓ ':q===focus?'◆ ':'◇ '}${q.optional?'调查 · ':''}${q.name}${open?progress:''}</b>
-      <small>${done?'第 '+day(b.done[q.id])+' 天 · '+clock(b.done[q.id]):open?taskHint(s,q)+tideHelp(q):'先完成「'+errands.find(v=>v.id===q.after).name+'」'}</small>${open?taskLinks(q):''}</div>
+      <small>${done?'第 '+day(b.done[q.id])+' 天 · '+clock(b.done[q.id]):open?taskHint(s,q)+tideHelp(q):'先完成「'+q.requires.filter(id=>b.done[id]==null).map(id=>errands.find(v=>v.id===id).name).join('」「')+'」'}</small>${records}${open?taskLinks(q):''}</div>
       ${open?'<aside>'+taskRoute(q)+(q===focus?'<small>追踪中</small>':btn('track:'+q.id,'追踪'))+'</aside>':done&&q.photo!=null?btn('photo:'+q.photo,'看照片 ›'):''}</div>`
   }).join('')
 }
@@ -203,9 +229,42 @@ function townView(){
   let say=[
     '我这条船一天跑四趟。每回靠岸，都有一群鸥比我先到。',
     '蛤蜊得等它自己开口。你要是心急，汤就老啦。',
-    '我爸老周以前跟一位老先生潜过水。每次出海，他都仔细包好那台旧相机。'
+    '我爸老周以前跟一位老先生潜过水。每次出海，他都仔细包好那台旧相机。',
+    '鹭鸟落脚的地方，等潮退了再走。泥地上有好多脚印，够看上半天。'
   ][i],buttons=''
-  if(i===0&&pendingQuest(s,'captain')){
+  const visit=meeting(i)
+  if(visit){[say,buttons]=visit}
+  else if(i===4){say='我在海的另一边做调查。等你读到那封旧信，再来找我。'}
+  else if(i===0&&pendingQuest(s,'ticket')){
+    say='这张票我认得。那年他带了十二件展品来，一件件搬上课桌。收摊时他问我，能借他一张纸画个展柜吗？'
+    buttons=action('meet:ticket','接过车费 · '+sites[1].fare+' 金币')
+  }else if(i===0&&pendingQuest(s,'bus')){
+    say='早班车六点开。上车记得坐左边，转过弯就能看见海。那十五枚硬币够你买票了。'
+    const wait=(360-s.time%1440+1440)%1440
+    buttons=s.site===1?action('toBay','先回月牙湾车站'):
+      action('morningBus',(wait?'等到'+(s.time%1440>360?'明早':'早上')+'六点乘车':'现在乘车')+' · 15 金币',s.gold<15,'gold')+
+      (s.gold<15?action('market:sell','售卖筹车费'):'')
+  }else if(i===0&&b?.done.bus!=null){
+    say='那两张课桌，放学后得搬回教室。如今终于有间展厅，让孩子们天天都能看了。'
+    buttons=action('hall:1','去礁石展厅')
+  }else if(i===3&&pendingQuest(s,'ranger')){
+    say='你爷爷在同一个洞口坐了三个下午。你猜他在等什么？一只招潮蟹，举起一只大螯。来吧，坐渡船去白鹭滩，我教你怎么看。'
+    buttons=action('meet:ranger','记下渡口的位置')
+  }else if(i===3&&pendingQuest(s,'estuary')){
+    say='上船前备好抄网和鱼叉。退潮以后，先去倒木边找找。'
+    buttons=s.site===2?action('toBay','先回月牙湾码头'):action('map','去码头')
+  }else if(i===3&&pendingQuest(s,'basket')){
+    say='巡林的人快回来了。你带虾和牡蛎，我来生火，晚上一起吃。'
+    buttons='<p>可用 '+dinnerText(s,true,lunchItems)+'</p>'+action('meet:basket','交给林伯',!dinnerReady(s,lunchItems))+taskLinks(errands.find(q=>q.id==='basket'))
+  }else if(i===3&&pendingQuest(s,'manual')){
+    say='他先说要把整片红树林搬进博物馆。后来他说，应该让来博物馆的人，好奇到想亲自去看看这片森林。'
+    buttons=action('meet:manual','接过调查手册',false,'gold')
+  }else if(i===3&&b?.done.manual!=null){
+    say='手册的背面画着老周的潜具。他女儿阿岚就在港口，等你布好展墙，去问问她吧。'
+    buttons=action('hall:2','去红树林展厅')
+  }else if(i===3&&b?.done.basket!=null){
+    say='虾和牡蛎都收到了。等你记完洞口和盘根的住客，再做好海鲜炖锅，就来取手册。'
+  }else if(i===0&&pendingQuest(s,'captain')){
     say='咦，这顶小草帽……你小时候可喜欢跟着你爷爷往海边跑了。每次回来，鞋子里装的沙子比桶里的贝壳还多！'
     buttons=action('remember','他提过博物馆吗？')
   }else if(!i&&b?.done.captain!=null){
@@ -219,18 +278,27 @@ function townView(){
     buttons=(pendingQuest(s,'supper')?'<p>可用 '+dinnerText(s,true)+'</p>'+action('serve','交付食材，一起做面',!dinnerReady(s)):'<p>先亲手挖到'+species[0].name+'，再找'+species[1].name+'。</p>')+taskLinks(errands.find(q=>q.id==='supper'))
   }
   return '<div class="tabs">'+locals.map(([n],j)=>btn('town:'+j,n,j===i?'active':'')).join('')+
-    `</div><div class="townTalk"><span class="portrait face${[0,1,3][i]}"></span><div><h3>${name} · ${job}</h3><p>「${say}」</p>${buttons}</div></div>`+
+    `</div><div class="townTalk"><span class="portrait face${[0,1,3,4,5][i]}"></span><div><h3>${name} · ${job}</h3><p>「${say}」</p>${buttons}</div></div>`+
     '<div class="bookTools">'+btn('talk:'+i,'打听海况')+btn('market','去市场')+(b?btn('diary','任务日记'):'')+'</div>'
 }
 function diaryHint(a){
-  if(s.story?.chapter!==1)return ''
+  if(!s.story?.chapter)return ''
+  const ch=originSite[a.id]+1
+  if(ch>s.story.chapter)return ''
   const note={
     0:'爷爷画了两个并排的小孔，在旁边写下「先轻轻挖开一圈」。',
     1:'我发现一条又细又长的缝，沙铲慢了半拍，蛏子已经钻下去了。',
     48:'高处的沙滩上有成串小沙球。别急着追，在洞口守一会儿。',
+    32:'在星砂礁的海葵触手间，找一点橘红。',10:'桌珊瑚下的触角，放下诱饵再等一等。',39:'凌晨三点到六点，带Ⅲ级手套去星砂礁的桌珊瑚。',196:'阿岚在星砂礁的排卵日记下过这种细长的吻。',
+    44:'午夜到三点，在蓝鲸湾的鳝洞旁守候。',49:'顺着巨藻向上找藻冠，鱼群经过的时候，记下长度和体重。',165:'下午三点至六点，在巨藻湾藻冠下留心它的斑纹。',202:'蓝色夜光潮的晚上，在熔岩角找发光的玄武岩缝，带上Ⅱ级手套。',
+    21:'蚝床上露出螺尖，拨开附着物再用手套取下。',22:'退潮后看看岩面，藤壶旁有一颗颗小螺。',
+    4:'石缝边有动静。戴手套轻抬石头，追上逃开的蟹。',191:'黑石屿起风时，翻看海带下的扇形轮廓。',
+    27:'白天去白鹭滩，在倒木附近带着鱼叉等它。',5:'白天靠近泥洞，停下脚步，等挥着大螯的住客回来。',
+    6:'夜里翻看白鹭滩的盘根，带上Ⅱ级手套。',193:'白鹭滩下雨时，到盘根间找一抹金黄。',
+    194:'电视预报河口大潮的那天，带上Ⅱ级鱼叉到白鹭滩盘根下守候。',
     189:'有雾的日子去月牙湾，退潮后留意浅水里那片会动的沙。'
   }[a.id]
-  return note?'<div class="weatherHint"><b>爷爷的日记 · 第一章</b><p>'+note+'</p></div>':''
+  return note?'<div class="weatherHint"><b>爷爷的日记 · '+chapterShort(ch)+'</b><p>'+note+'</p></div>':''
 }
 let photoOrigin=null
 function putPhotoBack(){
@@ -242,11 +310,45 @@ function putPhotoBack(){
   el('paper').querySelector('.recto').scrollTop=origin.right
 }
 function storyCommand(cmd,arg,i){
+  if(expeditionCommand(cmd,arg,i))return true
   switch(cmd){
     case 'switchSlot':
       save()
       if(!storageOK)return notify('当前进度未写入，暂不切换，请检查可用空间和其他窗口。')
       location.reload();break
+    case 'meet':
+      if(['ticket','ranger','basket','manual'].includes(arg)&&storyEvent(s,arg))sound('get')
+      refresh();break
+    case 'morningBus':
+      if(!pendingQuest(s,'bus')||s.site===1||s.gold<sites[1].fare)break
+      advanceClock(s,(360-s.time%1440+1440)%1440)
+      command('go:1');break
+    case 'fieldTrip':
+      if(s.site===i&&pendingQuest(s,'estuary'))return openMenu('town','3')
+      if(s.site!==i)openMenu('map')
+      else if(!el('house').hidden)leaveHouse()
+      else closeMenu()
+      break
+    case 'markTide':
+      if(!el('house').hidden||!['lowMark','highMark'].includes(arg))break
+      if(storyEvent(s,arg)){save();openMenu('narrative',arg)}
+      break
+    case 'returnRock':
+      if(s.site===1&&s.story.looseStone!=null&&storyEvent(s,'replaceRock')){
+        delete s.story.looseStone;delete s.story.stoneIndex
+        draw();openMenu('narrative','rock')
+      }
+      break
+    case 'reviewCrab':
+      if(menu==='cabinet'&&storyEvent(s,'caseCrab',i))refresh()
+      break
+    case 'reviewGift':
+      if(menu==='museum'&&selected===1){storyEvent(s,'register',i);refresh()}
+      break
+    case 'forestPrint':
+      if(s.story?.done.forestHall!=null)openMenu('narrative','print')
+      break
+    case 'albumLeaf':openMenu('diary','photos',i+1);break
     case 'fold':s.story.fold=!s.story.fold;hud();save();break
     case 'track':s.story.focus=arg;refresh();break
     case 'replayFilm':playComic(true,i||0);break
@@ -301,9 +403,12 @@ function storyCommand(cmd,arg,i){
       save();openMenu('town','1');break
     case 'pageTurn':
       if(turnPage(s)){
-        save()
-        if(s.story.finished)openMenu('narrative','end')
-        else playComic(false)
+        if(s.story.finished){
+          if(!el('house').hidden)leaveHouse()
+          px=landing(0).x;py=landing(0).y;tracks=[]
+          el('player').style.left=px+'%';el('player').style.top=py+'%'
+          draw();openMenu('narrative','end')
+        }else{save();playComic(false)}
       }
       break
     default:return false
@@ -312,24 +417,24 @@ function storyCommand(cmd,arg,i){
 }
 function photoMount(i){
   const q=errands.find(v=>v.photo===i),locked=s.story.photos[i]==null
-  const name=locked?(q.chapter>s.story.chapter?'下一章':q.name):memories[i][0]
+  const name=locked?(q.chapter>s.story.chapter?chapterShort(q.chapter):q.name):memories[i][0]
   return btn('photo:'+i,`<span class="photoWell"><span class="photoPaper">${locked?'':illustration('p'+i)}</span><i></i><i></i><i></i><i></i></span><span>${name}</span>`,'mountPhoto'+(locked?' vacant':''),locked?'未收集 · '+name:'抽出照片 · '+name,locked)
 }
 function albumPhoto(i){
-  return '<div class="journalPrint">'+photoMount(i)+'<p>'+memories[i][1]+'</p></div>'
+  return '<div class="journalPrint">'+photoMount(i)+'<p>'+memoryNote(i)+'</p></div>'
 }
 function loosePhoto(i){
   const t=s.story.photos[i]
   return `<div class="loosePrint">
     <button data-act="flipPrint" aria-label="翻转照片" aria-pressed="false"><span class="printCard">
     <span class="frontPrint">${illustration('p'+i)}<b>${memories[i][0]}</b></span>
-    <span class="backPrint"><small>${i<2?'序章':'第一章'}　·　第 ${day(t)} 天　${clock(t)}</small><span>${memories[i][1]}</span><em>月牙湾</em></span></span></button>
+    <span class="backPrint"><small>${chapterShort(photoChapter(i))}　·　第 ${day(t)} 天　${clock(t)}</small><span>${memoryNote(i)}</span><em>${photoChapter(i)===8?'海洋博物馆':sites[Math.max(0,photoChapter(i)-1)].name}</em></span></span></button>
     <div class="bookTools">${btn('putBack','‹ 放回原位')}${btn('flipPrint','翻到背面 ↻')}${btn('diary','任务日记')}</div></div>`
 }
 function diaryPage(i){
   const c=chapters[i]
   return `<div class="inkPage"><small>${c.title}</small><h3>${c.date}</h3>
-    <p>${c.text}</p><strong>—— 爷爷</strong>${i?'<p class="pencil">页边还有行小字，「雾一起，趁潮落，找找伏在沙底的牙鲆。」</p>'+action('detail:189','查看图鉴线索'):''}</div>`
+    <p>${c.text}</p><strong>—— 爷爷</strong>${i?'<p class="pencil">页边还有行小字，「'+c.margin+'」</p>'+(c.clue!=null?action('detail:'+c.clue,'查看图鉴线索'):''):''}${entryExtra(i)}</div>`
 }
 function volume(left,right,format='',nav='',foot=''){
   return `<div class="volume ${format}">${nav}<div class="leaves">
@@ -343,29 +448,48 @@ function diaryView(){
   const b=s.story
   if(!b)return '<h3>爷爷的日记</h3><p>目前是自由模式。从存档页选择「接入故事」，可以从头读起，保留现有收获与工具。</p>'+action('switchSlot','存档管理')
   if(!tab)tab='tasks'
-  const top=tabs([['tasks','任务'],['pages','日记'],['photos','相册 '+photoCount()+'/6']])
+  const top=tabs([['tasks','任务'],['pages','日记'],['photos','相册 '+photoCount()+'/'+memories.length]])
   const controls='<div class="bookTools">'+btn('replayFilm','重看序章')+btn('town:0','小镇居民')+(activeSlot>0?btn('switchSlot','存档 0'+activeSlot+' ›'):'临时试玩')+'</div>'
-  if(tab==='photos')return volume([0,1,2].map(photoMount).join(''),[3,4,5].map(photoMount).join(''),'album',top,controls)
+  if(tab==='photos'){
+    const page=selected?selected-1:Math.max(0,b.chapter-1)
+    const ids=memories.map((_,i)=>i).filter(i=>Math.max(0,photoChapter(i)-1)===page)
+    const pages=albumFoot(page)
+    return volume(ids.slice(0,3).map(photoMount).join(''),ids.slice(3).map(photoMount).join(''),'album',top,pages)
+  }
   if(tab==='pages'){
     if(b.done.letter==null)return volume(frontispiece(),action(b.done.home==null?'home':'readLetter','回小屋读信'),'entries',top,controls)
     const ch=selected?selected-1:b.chapter
     const turns='<div class="turnLeaves">'+btn('leaf:'+(ch-1),'‹ 上一篇','',null,!ch)+
       '<small>第 '+(ch+1)+' / '+(b.chapter+1)+' 篇</small>'+btn('leaf:'+(ch+1),'下一篇 ›','',null,ch===b.chapter)+'</div>'+btn('replayFilm:'+ch,ch?'▷ 重看本章过场':'▷ 重看片头','replayChapter')
-    const mounts=memories.map((_,i)=>((i<2?0:1)===ch?photoMount(i):'')).join('')
+    const mounts=memories.map((_,i)=>(photoChapter(i)===ch?photoMount(i):'')).join('')
     return volume(diaryPage(ch)+turns,'<div class="insertions">'+mounts+'</div>','entries',top,controls)
   }
-  const left=b.done.letter==null?frontispiece():diaryPage(b.chapter)+photoMount(b.chapter?2:0)
-  return volume(left,taskPage(b.chapter) +chapters.slice(0,b.chapter).map((c,i)=>'<details><summary>'+c.title+' · 已完成</summary>'+taskPage(i)+'</details>').join(''),'assignments',top,controls)
+  const left=b.done.letter==null?frontispiece():diaryPage(b.chapter)+photoMount(memories.findIndex((_,i)=>photoChapter(i)===b.chapter))
+  const history=chapters.slice(0,b.chapter).map((c,i)=>{
+    const missing=errands.filter(q=>q.chapter===i&&available(s,q))
+    const tracking=missing.some(q=>q.id===b.focus)
+    return '<details '+(tracking?'open':'')+'><summary>'+c.title+(missing.length?' · 调查 '+missing.length:' · 已完成')+'</summary>'+taskPage(i)+'</details>'
+  }).join('')
+  return volume(left,taskPage(b.chapter)+history,'assignments',top,controls)
 }
 function narrativeView(){
+  if(tab==='chapter'&&selected>=4)return entryStart(selected)
   if(tab==='photo')return loosePhoto(selected)
   if(tab==='tools')return volume('<h3>木柄上的刻痕</h3><p>工具架上还搁着一截旧木柄，上面有两道歪歪扭扭的刻痕。我记得那是我量过的两只蛤蜊，一只比另一只大一点。</p><p>「明天再来，说不定能碰见更大的呢。」</p>',
     sprite(1,84)+'<p>我握住新换的木柄。原来，他把那截旧木头也留了下来。</p>'+action('toBay','带上沙铲，回月牙湾'))
   if(tab==='bay')return volume(albumPhoto(1),'<p>站在沙地上回望，窗外那弯海，和照片里的一模一样。翻过信封，第一张还读得清的日记写于 1978 年。</p>'+chapterChoice())
   if(tab==='letter')return volume(diaryPage(0),albumPhoto(0)+action('town:0','带着照片去找阿潮'))
-  if(tab==='chapter'&&selected!==1)return volume(diaryPage(selected),action('diary','查看本章任务'))
+  if(tab==='print')return volume(illustration('e0'),'<h3>白鹭滩 · 展墙设计图</h3><p>前景留给潮沟，后面画上树根。把孩子们的视线放低一点，就能看见泥面上的洞口。</p>'+action('hall:2','参观红树林展厅'))
+  if(tab==='lowMark'||tab==='highMark'||tab==='rock'){
+    const low=tab==='lowMark',stone=tab==='rock'
+    return volume(illustration(low?'d1':'d2'),'<h3>黑石屿 · '+clock(s.time)+'</h3><p>'+(stone?'我轻轻把石头放回原处，让潮水沿着原来的缝隙流过。':low?'最低的一级台阶露了出来。我在水线旁画下两个潮池，池沿有螺爬过的痕迹。':'海水盖过石阶。我把这条水线描在日记上，才发现海水每天都要爬这么高。')+'</p>'+action('diary','夹进日记'))
+  }
+  if(tab==='chapter'&&selected>=2){
+    const ids=selected===2?[4,21,22,191]:[27,5,6,193,194]
+    return volume(diaryPage(selected),photoMount(selected===2?6:11)+'<p>图鉴补上了'+ids.map(id=>species[id].name).join('、')+'的手记。</p>'+action('town:'+(selected===2?0:3),selected===2?'去问阿潮':'拜访林伯',false,'gold')+action('diary','查看本章任务'))
+  }
   if(tab==='chapter')return volume(diaryPage(1),photoMount(2)+'<p>图鉴已补上'+[0,1,48,189].map(id=>species[id].name).join('、')+'的手记。等我亲手挖到'+species[0].name+'，就能补上这张照片。</p>'+action('diary','看看第一章任务'))
-  if(tab==='end')return volume(albumPhoto(5),'<h3>第一章完 · 自由探索已开启</h3><p>我把爷爷的展柜草图夹回日记。明早，去问问阿潮还记不记得那班车。<br>本期故事到这里，未完成的调查仍可继续。</p>'+action('close','继续自由探索'))
+  return lateNarrative()
 }
 
 function shovelRow(){
@@ -375,7 +499,7 @@ let taskOrigin=null
 function taskLinks(q){
   const ids=taskIds(s,q)
   if(!ids.length)return ''
-  return '<div class="taskRefs">'+ids.map(id=>btn('taskBook:'+id,animal(id,30)+(ids.length>1?species[id].name+' · ':'')+'查看图鉴 ›','','查看图鉴 · '+species[id].name)).join('')+'</div>'
+  return '<div class="taskRefs">'+ids.map(id=>btn('taskBook:'+id,(Array.isArray(s.story[q.id])&&s.story[q.id].includes(id)?'✓ ':'')+animal(id,30)+(ids.length>1?species[id].name+' · ':'')+'查看图鉴 ›','','查看图鉴 · '+species[id].name)).join('')+'</div>'
 }
 function returnToTask(){
   const origin=taskOrigin
@@ -401,11 +525,11 @@ function showDiscovery(){
   const id=s.story?.unseen[0]
   if(id==null||!activeSlot||guideReturn||guide.open||daily.open||comic.open||discovery.open||saleCheck.open||el('voyage').open)return
   stop()
-  const [name,note]=memories[id]
+  const [name]=memories[id],note=memoryNote(id)
   discovery.innerHTML=`<div class="newMemory">
     <div class="memoryHeading">✧　获得新照片　✧</div>
     <div class="newPrint">${illustration('p'+id)}<h2 id="discoveryTitle">${name}</h2></div>
-    <p>${note}</p><small>${id<2?'序章':'第一章'}　·　相册 ${photoCount()} / ${memories.length}</small>
+    <p>${note}</p><small>${chapterShort(photoChapter(id))}　·　相册 ${photoCount()} / ${memories.length}</small>
     <button class="action gold">夹进日记</button></div>`
   discovery.showModal()
   sound('get')
@@ -457,3 +581,22 @@ function requestSale(cmd,id){
   saleCheck.showModal()
 }
 saleCheck.onclose=()=>{showDiscovery();showReport()}
+
+function hallRestoration(i,live){
+  if(![1,2].includes(i)||s.story?.chapter===8)return expeditionHall(i)
+  const b=s.story,key=i===1?'reefHall':'forestHall'
+  if(!b||![1,2].includes(i)||b.chapter<i+1)return ''
+  if(b.done[key]!=null){
+    return '<div class="hallMemory">'+illustration(i===1?'d4':'e0')+'<div><b>修复于第 '+day(b.done[key])+' 天</b><p>'+
+      (i===1?'两张课桌 · 阿潮捎来了旧校舍的木牌。桌上五张展签沿着退潮线排开。':'三个下午 · 展墙从树冠一直延伸到潮沟，孩子们蹲下就能看到洞口。')+'</p>'+
+      btn('photo:'+(i===1?9:16),'翻看纪念照 ›')+'</div></div>'
+  }
+  const ready=pendingQuest(s,key)
+  let content=ready?workOrder(i):action('diary','查看修复任务')
+  if(i===1&&pendingQuest(s,'register')){
+    const signed=b.register||[]
+    content='<p>礁石展签 '+signed.length+' / 5　可捐新物种，也可以复核旧藏。</p>'+
+      live.filter(id=>!signed.includes(id)).map(id=>btn('reviewGift:'+id,'核对 · '+species[id].name,'tenant')).join('')+content
+  }
+  return '<div class="hallProject"><b>待修复 · '+(i===1?'旧教室的展柜':'林伯的调查墙')+'</b>'+content+'</div>'
+}

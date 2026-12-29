@@ -36,7 +36,7 @@ def audit(action):
 
 def pages(push=False):
     rev = run('git', 'rev-parse', 'HEAD')
-    paths = ['index.html','game.js','story.js','quests.js','records.js','journal.js','mobile/Play.html']
+    paths = ['index.html','game.js','expeditions.js','story.js','quests.js','records.js','journal.js','mobile/Play.html']
     proxy_args = []
     if sys.platform == 'darwin':
         proxy = run('scutil','--proxy')

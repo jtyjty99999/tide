@@ -6,12 +6,11 @@ function centerRoom(x){
   const box=el('interior')
   box.scrollLeft=el('room').offsetWidth*x/100-box.clientWidth/2
 }
-function walkIndoors(x,y){
-  const r=roomState,node=el('resident'),floor=el('room')
+function walkIndoors(x,y,r=roomState,node=el('resident'),floor=el('room'),canvas=el('houseRig')){
   const dx=x-r.x,dy=y-r.y,startX=r.x,startY=r.y
   const route=planRoute(dx*floor.offsetWidth/100,dy*floor.offsetHeight/100,node.offsetWidth)
   const start=performance.now()
-  r.rig??=makeWalker(el('houseRig'))
+  r.rig??=makeWalker(canvas)
   cancelAnimationFrame(r.walk)
   function step(now){
     const f=reducedMotion()||!route.duration?1:clamp01((now-start)/route.duration)
@@ -80,7 +79,7 @@ function roomControls(){
       '<div class="houseDock">'+[['cabinet','标本柜'],['tank:0','水族箱'],['kitchen','厨房'],['television','电视'],['calendar','日历'],['rack','工具架'],['bed','休息']].map(([act,name])=>btn(act,name,'panel')).join('')+'</div>'
     return
   }
-  const list=Object.entries(roomItems).map(([id,[name]])=>`<option value="${id}" ${arranging===id?'selected':''}>${name}${s.layout[id]?'':' · 已收起'}</option>`).join('')
+  const list=Object.entries(roomItems).filter(([id])=>id!=='forestPrint'||s.story?.done.forestHall!=null).map(([id,[name]])=>`<option value="${id}" ${arranging===id?'selected':''}>${name}${s.layout[id]?'':' · 已收起'}</option>`).join('')
   bar.innerHTML=`<div class="arrangeBar panel"><select aria-label="选择家具">${list}</select>${action('toggleItem',s.layout[arranging]?'收起':'摆回',false,'gold')}${btn('resetRoom','复原')}${action('finish','完成')}</div>`
   bar.querySelector('select').onchange=e=>{
     arranging=e.target.value
@@ -180,6 +179,7 @@ function paintRoom(){
   }
   soundscape.sync()
   roomLayer.innerHTML='<div class="timber"></div>'+btn('leave','<b>出门</b>','door')+
+    (s.story?.done.forestHall!=null?piece('forestPrint',illustration('e0'),'forestPrint','白鹭滩挂画'):'')+
     piece('television',forecastIcon(14,100)+'<b>电视</b>','forecastProp')+
     piece('calendar',forecastIcon(15,90)+'<b>日历</b>','forecastProp')+
     piece('desk','<span class="portrait face2"></span><b>日记</b>','diaryTable')+

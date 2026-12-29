@@ -87,5 +87,11 @@ const soundscape=(()=>{
   for(const event of ['click','keydown'])document.addEventListener(event,e=>{
     if(activeSlot&&e.isTrusted&&e.target.closest?.('[data-act="sound"]')==null&&ctx?.state!=='running')wake()
   },true)
-  return {sync,wake,pause,resume}
+  function quiet(on){
+    if(!ctx||!score.level)return
+    const gain=score.level.gain
+    gain.cancelScheduledValues(ctx.currentTime)
+    gain.setTargetAtTime(on?.1:.48,ctx.currentTime,.28)
+  }
+  return {sync,wake,pause,resume,quiet}
 })()

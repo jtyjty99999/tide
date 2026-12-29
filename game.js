@@ -55,7 +55,7 @@ function hud(){
       </div>
     </div>
     <div class="utils">${btn('sound',icon(s.sound?'sound':'mute',22),'mini panel',s.sound?'关闭声音':'开启声音')}${btn('help','?','mini panel','玩法帮助')}
-      ${btn('updates',releaseVersion+(unread?'<i class="dot"></i>':''),'version panel','更新记录 '+releaseVersion+(unread?' · 有新内容':''))}</div>
+      </div>
     ${btn('map',icon('pin',23)+site.name+'<span class="conditionNow"> · '+weatherName(s.site,s.time)+'</span>'+icon('down',13),'location panel','切换赶海地')}
     ${btn('time',`<span class="date">${icon(dark(s.time)?'moon':'sun',27)} 第 ${day(s.time)} 天 <b>${clock(s.time)}</b></span>
       <span class="tide">${icon('wave',22)}${stages[phase(s.time)]}<em>${clock((Math.floor(s.time/180)+1)*180)} ${stages[(phase(s.time)+1)%4]}</em></span><i>${icon('next',19)}</i>`,'time panel','查看潮汐与等待')}
@@ -125,10 +125,11 @@ function renderSpots(first){
     const live=visible(s,p),submerged=wet(s,p)
     if(!live&&['shine','ripple'].includes(p.bed))return update(i,null)
     const hint=first&&i===4&&s.tool===1
-    const key=[p.id,p.sign,p.bed,p.variant,p.x,p.y,live,p.opened,p.checked,p.gone,submerged,hint,live&&locator].join('/')
+    const replace=canReplace(s,i)
+    const key=[replace,p.id,p.sign,p.bed,p.variant,p.x,p.y,live,p.opened,p.checked,p.gone,submerged,hint,live&&locator].join('/')
     update(i,key,()=>{
-      const text=live&&p.opened?species[p.id].name:(live&&species[p.id].condition?.trace)||bedNames[p.bed]||clues[p.sign]
-      const cls='spot '+(live?p.sign:p.bed)+' n'+i+(hint?' intro':'')+(p.checked||p.gone?' checked':'')
+      const text=replace?'放回原位':live&&p.opened?species[p.id].name:(live&&species[p.id].condition?.trace)||bedNames[p.bed]||clues[p.sign]
+      const cls='spot '+(live?p.sign:p.bed)+' n'+i+(replace?' putStone':'')+(hint?' intro':'')+(p.checked||p.gone?' checked':'')
       const v=p.variant
       const pos=`left:${p.x}%;top:${p.y}%;--offset:-${i*.47}s;--tilt:${v%23-11}deg;--flip:${v%5<2?-1:1};--width:${.83+(v%17)/50};--light:${.83+(v%19)/60}`
       if(submerged)return `<span class="${cls} submerged" style="${pos}">${bedArt(p)}</span>`
@@ -293,7 +294,7 @@ function searchBare(p,marker){
     sound('dig')
     if(!auto){
       const msg=p.bed==='rock'?'石下只有湿沙':s.site>=3?'水流掠过，没有动静':s.site===2?'泥面上只剩旧痕':'没有发现，换一处看看'
-      notify(msg+' · 2 分钟')
+      notify(markStone(s,p)?'石下只有湿沙，再点一下把石头放回原位':msg+' · 2 分钟')
     }
     draw()
     if(auto)timer=setTimeout(autoNext,400)
@@ -306,6 +307,7 @@ function gather(i,hit=false){
   if(wet(s,p))return
   const marker=el('spots').querySelector('.n'+i)
   if(!marker)return
+  if(!auto&&canReplace(s,i))return examine(marker,()=>{if(canReplace(s,i))command('returnRock')})
   if(!visible(s,p))return searchBare(p,marker)
   const a=species[p.id],actor=animals.get(p),habitat=habitats[p.sign]
   if(blocked()){stop();hud();notify(blocked());return}
@@ -374,6 +376,7 @@ function autoNext(){
 }
 const headings={diary:'爷爷的日记',narrative:'潮间手记',town:'小镇居民',television:'海岸电视台',calendar:'赶海日历',gossip:'码头闲聊',jukebox:'海岸音乐盒',museum:'海洋博物馆',kitchen:'小屋厨房',map:'出海地图',market:'海港市场',cabinet:'标本与珍藏',bed:'休息',rack:'工具架',tank:'水族箱',book:'潮间图鉴',medal:'我的成就',bag:'我的背包',trap:'我的地笼',time:'潮汐时钟',help:'潮间日记',updates:'更新记录'}
 function closeMenu(){
+  if(menu==='museum'&&leaveMuseumPage())return
   if(menu==='book'&&taskOrigin)return returnToTask()
   if(menu==='narrative'&&tab==='photo'&&photoOrigin)return putPhotoBack()
   if(arranging)return finishLayout()
@@ -388,6 +391,11 @@ function openMenu(id,section='',index=0,keepScroll=false){
     try{localStorage.setItem(readKey,releaseVersion)}catch{}
   }
   stop();hud()
+  if(tour){
+    cancelAnimationFrame(tour.walk)
+    tour.rig=null
+    if(id!=='museum')tour=null
+  }
   if(menu!==id)el('messages').replaceChildren()
   const old=keepScroll?el('paper')?.scrollTop||0:0
   if(id!=='book')taskOrigin=null
@@ -398,6 +406,7 @@ function openMenu(id,section='',index=0,keepScroll=false){
   el('cover').hidden=false
   el('house').inert=true
   el('panel').innerHTML=`<header><h2 id="heading">${headings[id]}</h2>${['market','map','bag','tank'].includes(id)?money(s.gold):''}${btn('close',icon('close',17),'mini','关闭')}</header><div id="paper">${pages[id]()}</div>`
+  if(id==='museum'&&section==='room')bindMuseumRoom()
   bindAquarium(el('paper'))
   el('paper').scrollTop=old
   if(!el('house').hidden)save()
@@ -433,9 +442,10 @@ const pages={
   },
   market(){
     if(!tab)tab='gear'
-    return btn('town:0','小镇居民　·　阿潮　小葵　阿岚 ›','museumLink')+btn('gossip','码头闲聊　·　打听自然事件 ›','museumLink')+tabs([['gear','装备商店'],['local','当地特产'],['sell','售卖收获']])+(tab==='local'?localShop():tab==='gear'?tools.map(a=>{
+    return btn('town:0','小镇居民　·　阿潮　小葵　阿岚　林伯　艾玛 ›','museumLink')+btn('gossip','码头闲聊　·　打听自然事件 ›','museumLink')+tabs([['gear','装备商店'],['local','当地特产'],['sell','售卖收获']])+(tab==='local'?localShop():tab==='gear'?tools.map(a=>{
       const i=a.id,lv=s.lv[i],gold=price(s,i)
       if(i===1&&shovelLocked(s))return shovelRow()
+      if(i===5&&diveLesson(s))return '<div class="row" id="gear5">'+sprite(5,48)+'<div><b>潜具 · '+rank[lv]+'</b><small>'+diveLesson(s)+'</small></div>'+action('diary','看日记')+'</div>'
       return `<div id="gear${i}" class="row ${i===selected?'focus':''}">${sprite(i,48)}<div><b>${a.name}　${rank[lv]}</b><small>${a.desc}${i===5&&lv<3?'<br>下一级满瓶 · 浅潜 '+[180,240,300][lv]+' 分钟'+(lv?'，深潜 '+[0,195,255][lv]+' 分钟':''):''}</small></div>
       ${i===4&&lv&&pendingQuest(s,'net')?action('checkNet','检查地笼'):''}${action('buy:'+i,lv===3?'已满级':(lv?'升级 ':'购买 ')+money(gold),lv===3||s.gold<gold,'gold')}</div>`
     }).join(''):`<div class="summary">一键售卖保留珍藏和保护个体 ${action('sellBio','卖出未保护生物 '+money(sumSell()),!sumSell())}</div>`+inventory('sell'))
@@ -446,7 +456,7 @@ const pages={
     const strip=tabs([['catch','收获'],['food','料理 · '+count(s.food)],['charms','随身道具']])
     if(tab==='food')return strip+foodView()
     if(tab==='charms')return strip+charmView()
-    return strip+`<div class="summary">已用 ${count(s.bag)} / ${cap(s)} 格 ${action('market:sell','去售卖')}${action('cabinet:make','做标本',false,'gold')}</div>`+inventory('bag')
+    return strip+(s.story?.done.deliverMail!=null?btn('roll','水下相机 · 展开「查看个体」可拍照放归 ›','museumLink'):'')+`<div class="summary">已用 ${count(s.bag)} / ${cap(s)} 格 ${action('market:sell','去售卖')}${action('cabinet:make','做标本',false,'gold')}</div>`+inventory('bag')
   },
   tank:tankView,
   rack:rackView,
@@ -457,6 +467,7 @@ const pages={
   cabinet(){
     if(!tab)tab='shelf'
     return tabs([['shelf','标本与珍藏 · '+(count(s.show)+count(s.souvenirs))],['make','制作与陈列']])+
+      (pendingQuest(s,'caseCrab')?reefCrabs.filter(id=>s.show[id]).map(id=>action('reviewCrab:'+id,'重新题签 · '+species[id].name)).join(''):'')+
       (tab==='make'?'<p>每种可陈列一件。展开「挑选标本」可以指定个体，标本无法取回。</p>'+inventory('home'):
       `<div class="shelf">${souvenirs.map((name,id)=>s.souvenirs[id]?'<div class="display souvenir">'+provision(10+id,60)+name+'<small>'+sites[id].name+'</small></div>':'').join('')}${species.filter(a=>s.show[a.id]).map(a=>btn('detail:'+a.id,animal(a.id,70)+a.name+(s.mounts[a.id]?'<small>'+recordLine(s.mounts[a.id])+'<br>'+stamp(s.mounts[a.id])+'</small>':''),'display')).join('')}${btn('tab:make','＋<small>添加展品</small>','display new')}</div>`)
   },
@@ -516,7 +527,7 @@ const pages={
     return `<div class="guide"><div class="summary">${activeSlot>0?'存档 0'+activeSlot:'临时试玩'} · ${s.mode==='story'?'故事':'自由'}模式 ${activeSlot>0?action('switchSlot','保存并切换'):''}${s.story?action('diary','爷爷的日记'):''}</div><h3>海边的一天</h3>
       <div class="summary">${action('music','配乐 · '+(s.music?'开':'关'))}${action('ambience','环境音 · '+(s.ambience?'开':'关'))}<small>${s.sound?'点按可单独切换，操作音效不受影响。':'当前已静音，回到海边点喇叭可恢复声音。'}</small></div>
       ${guide.showModal?'<div class="summary">'+action('replayGuide','重温新手引导')+'<small>在练习中体验完整的一天，不影响存档。</small></div>':''}
-      <p>点主界面上的版本号查看更新记录。当前版本 ${releaseVersion}。</p>
+      <div class="summary">${action('updates','更新记录 · '+releaseVersion+(unread?'　新':''))}</div>
       <p>拖动画面、滚轮或方向键可查看周围。点击空地走过去，点小地图回到角色。白框表示视野，红点是你，金点是地笼。<br>点击冒泡的双孔挖沙。同一片礁滩里只有少数石头下藏着蟹。留意缝边的细小动静，翻石后赶紧点横跑的蟹。空查用时 2 分钟，不扣体力。走动会惊动附近的鱼虾和沙蟹，站在洞边不动，等它们探头再点。</p><p>点桌珊瑚放下诱饵，点水草拨开叶片，观察藤壶旁的螺尖。图鉴里的「限定」列出 16 种只在特定时段、海域和装备等级下出现的生物。</p>
       <p>按 1–6 或点击底栏选工具。拿错时会自动换上合适的工具。自动赶海会自己找线索和换工具，打开菜单可暂停。</p>
       <p>在海边每 5 秒流逝 1 分钟，打开菜单或切到后台暂停。每次捕捉另用 15 分钟，消耗 ${cost(s)} 点体力。蟹螯和龙虾的棘刺可能伤人。地笼要等 ${trapMinutes(s)/60} 小时，右上角可快进。</p>
@@ -537,6 +548,7 @@ function chooseTool(i){
   s.tool=i;draw();notify(sprite(i,28)+' '+tools[i].name+' '+rank[s.lv[i]]+' · '+tools[i].desc)
 }
 function command(key,hit=false){
+  if(el('seaMemory').open)return
   if(!activeSlot||discovery.open||saleCheck.open||comic.open||menu==='voyage'||daily.open)return
   if(key==='recenter'){recenter();return}
   if(busy&&key!=='sound')cancelWalk()
@@ -581,7 +593,7 @@ function command(key,hit=false){
   }
   if(['channel','date','pinEvent','addPlan','unplan','until','talk'].includes(cmd))return plannerCommand(cmd,i)
   if(cmd==='reviewDay')return showReport(true)
-  if(['kitchen','television','calendar'].includes(cmd)&&el('house').hidden)showHouse()
+  if(['kitchen','television','calendar','cabinet'].includes(cmd)&&el('house').hidden)showHouse()
   if(cmd==='home')return showHouse()
   if(cmd==='tank')return openMenu('tank','',i)
   if(pages[cmd])return openMenu(cmd,arg)
@@ -693,7 +705,7 @@ document.addEventListener('click',e=>{
   }
 })
 document.addEventListener('keydown',e=>{
-  if(!activeSlot||discovery.open||saleCheck.open||comic.open||daily.open||el("voyage").open||guide.open||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return
+  if(!activeSlot||el('seaMemory').open||discovery.open||saleCheck.open||comic.open||daily.open||el("voyage").open||guide.open||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return
   if(e.target.matches('input,textarea,select'))return
   if(e.key==='Escape'){if(menu)closeMenu();else if(auto)command('auto');return}
   if(menu)return

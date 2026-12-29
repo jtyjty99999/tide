@@ -11,7 +11,7 @@ fs.mkdirSync(out, { recursive: true })
 const files = ['beach', 'hero', 'angles', 'diver', 'items', 'species', 'habitats', 'coastal', 'tropics', 'terrain','cottage','aquariums','pacific','oceanlife','provisions']
 const phone = process.argv.includes('--mobile')
 const source = Object.fromEntries(files.map(name => [name, 'assets/'+name+'.png']))
-for(const sheet of ['homecoming','summer1978','storyphotos','storybook','townfolk','weatherlife','gramophone','crabs','prawns','shells','cowries','inshore','lagoon','offshore','reefFish','details','sandcrab','rockShore','mangrove','mangroveFlood','forestFinds','tidalFinds','starReef','whaleBay','kelpForest','lavaCape','coralHall','sandSigns','mudDens','reefDens'])source[sheet]='assets/'+sheet+'.webp'
+for(const sheet of ['museum0','museum1','museum2','museum3','museum4','museum5','museum6','museum7','museum8','coast2','coast3','coast4','coast5','coast6','coast7','coast8','homecoming','summer1978','storyphotos','storybook','townfolk','weatherlife','gramophone','crabs','prawns','shells','cowries','inshore','lagoon','offshore','reefFish','details','sandcrab','rockShore','mangrove','mangroveFlood','forestFinds','tidalFinds','starReef','whaleBay','kelpForest','lavaCape','coralHall','sandSigns','mudDens','reefDens'])source[sheet]='assets/'+sheet+'.webp'
 Object.assign(source,{shore:'mobile/assets/shore.png'})
 async function build(){
 const images = {}
@@ -53,7 +53,7 @@ const result = read('index.html')
   .replace('<link rel="stylesheet" href="style.css">', () => '<style>'+cssAssets(read('style.css'))+'</style>')
   .replace('<link rel="stylesheet" href="mobile/mobile.css">', () => '<style>'+cssAssets(read('mobile/mobile.css'))+'</style>')
   .replace(/<script src="(\w+\.js)"><\/script>/g, (_, file) => {
-    if(!['quests.js','story.js','weather.js','forecast.js','world.js','records.js','journal.js','graphics.js','coastLayers.js','scenery.js','motion.js','wildlife.js','camera.js','house.js','supplies.js','specimens.js','expansion.js','soundscape.js','game.js'].includes(file))throw Error(file)
+    if(!['quests.js','expeditions.js','story.js','weather.js','forecast.js','world.js','records.js','journal.js','graphics.js','coastLayers.js','scenery.js','motion.js','wildlife.js','camera.js','house.js','supplies.js','specimens.js','expansion.js','museum.js','soundscape.js','game.js'].includes(file))throw Error(file)
     const code = cssAssets(read(file)).replace(/'assets\/(\w+)\.png'/g, (_, name) => 'gameImages.'+name)
     return '<script>\n'+code+'\n</script>\n'
   })
@@ -81,7 +81,7 @@ const note = `《潮间日记》  ·  赶海物语  v${version}
   点左下角「自动赶海」也能收集。点右上角的时钟可以等潮、等天黑或等地笼收获。
   星标个体会自动保护。展开背包里的「查看个体」能取消保护。每日零点结算，点时钟可以回看。
   到访过的海域配乐可以在小屋音乐盒里重听。
-  去市场卖货、买鱼叉和潜具，回小屋休息或收藏标本。点问号了解更多玩法，点版本号查看更新记录。
+  去市场卖货、买鱼叉和潜具，回小屋休息或收藏标本。点问号了解更多玩法、查看版本和更新记录。
 
 进度保存在你使用的浏览器中。请固定使用同一浏览器和同一文件位置，避免使用隐私窗口。
 浏览器限制本地存储或清理网站数据时，进度可能无法保留。

@@ -196,6 +196,7 @@ function cook(s,fish,shrimp){
   if(hasFish)removeCatch(s,fish)
   if(hasShrimp)removeCatch(s,shrimp)
   s.food[dish]++
+  if(dish===9)storyEvent(s,'stew')
   return dish
 }
 function canDonate(s,id){
@@ -205,10 +206,12 @@ function donate(s,id){
   if(!canDonate(s,id))return false
   s.gifts[id]=removeCatch(s,id)
   s.donations[id]=1
+  storyEvent(s,'register',id)
   return true
 }
 // Coordinates are top left corners in percent of the room, independent of screen size.
 const roomItems={
+  forestPrint:['白鹭滩挂画',38,13,21,14],
   desk:['日记桌',18,48,13,20],
   television:['电视',56,48,11,20],calendar:['日历',83,11,8,16],
   jukebox:['音乐盒',34.5,48,10,19],
@@ -217,7 +220,7 @@ const roomItems={
   ...Object.fromEntries([5,2,1,0,3,4,6].map((id,j)=>['tank:'+id,[aquariums[id].name,1.5+j*14,70,13,27]]))
 }
 function defaultLayout(){
-  return Object.fromEntries(Object.entries(roomItems).map(([key,[,x,y]])=>[key,[x,y]]))
+  return Object.fromEntries(Object.entries(roomItems).map(([key,[,x,y]])=>[key,key==='forestPrint'?null:[x,y]]))
 }
 function roomPosition(key,x,y){
   const [,,,w,h]=roomItems[key]
@@ -723,6 +726,7 @@ function populate(s){
     if(!zone&&!count(s.found)||Math.random()<.16)settle(roll(treasures,night))
   }
   reserveDinner(s,map)
+  reserveSurvey(s,map)
   return map
 }
 function searchable(s,p){
@@ -755,7 +759,7 @@ function advanceClock(s,minutes){
   if(s.plans.length)s.plans=s.plans.filter(p=>p.date>=day(s.time))
   if(Math.floor(s.time/180)!==before)s.patches={}
 }
-function price(s,i){return i===1&&shovelLocked(s)?null:tools[i].cost[s.lv[i]]}
+function price(s,i){return (i===1&&shovelLocked(s)||i===5&&diveLesson(s))?null:tools[i].cost[s.lv[i]]}
 function buy(s,i){
   const gold=price(s,i)
   if(gold==null||s.gold<gold)return false
@@ -775,12 +779,20 @@ const travelMinutes=[10,20,30,40,50,100,150]
 function travel(s,i){
   const a=sites[i]
   if(s.site===i||s.gold<a.fare||s.lv[5]<a.dive)return false
+  const oxygenLeft=s.site===3&&s.air>0&&s.air<airSupply(s)
   s.gold-=a.fare;s.site=i
   if(!s.visits.includes(i))s.visits.push(i)
   s.air=null
   advanceClock(s,travelMinutes[i])
   storyShore(s)
+  if(i===1)storyEvent(s,'bus',s.time-travelMinutes[i])
+  if(i===2)storyEvent(s,'estuary')
   s.air=airSupply(s)
+  if(s.story?.chapter>=4){
+    if(i===0&&oxygenLeft)storyEvent(s,'reserveAir')
+    const entry=[,,, 'firstDive','ship','crossing','island'][i]
+    if(entry)storyEvent(s,entry)
+  }
   return true
 }
 function keep(s,id,fromTrap=false){
@@ -822,9 +834,8 @@ function attempt(s,p,skill=0,manual=true){
   const damage=!wearing(s,1)&&a.hurt&&Math.random()<(won?.16:.6)?Math.ceil(a.hurt/s.lv[0]):0
   p.gone=true
   s.energy=Math.max(0,s.energy-cost(s)-damage)
-  if(won&&keep(s,p.id)&&manual&&s.story){
-    const target={0:'clam',1:'razor',48:'crab',189:'fog'}[p.id]
-    if(target)storyEvent(s,target)
+  if(won&&keep(s,p.id)&&s.story){
+    recordStoryCatch(s,p,manual)
   }
   advance(s,15)
   return {won,damage}
@@ -850,6 +861,7 @@ function haul(s){
   if(!t||t.site!==s.site||offshore(s,t)||t.ready>s.time)return caught
   while(free(s)&&t.loot.length){
     const id=t.loot.shift();keep(s,id,true);caught.push(id);s.caged++
+    reefCatch(s,id,false)
     if(t.storyDrop&&species[id].group==='虾类')storyEvent(s,'shrimp')
   }
   if(!t.loot.length)s.trap=null

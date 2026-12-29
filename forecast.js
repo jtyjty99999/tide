@@ -17,6 +17,7 @@ function eventCard(e,detail=true){
   return '<div class="bulletin'+(now?' live':'')+'"><div><small>第 '+e.date+' 天　'+eventTime(e)+(done?' · 已结束':now?' · 进行中':'')+'</small>'+
     '<b>'+sites[e.site].name+' · '+e.name+'</b></div>'+
     (done?'':action('pinEvent:'+e.date,marked?'取消标记':'标记日历',false,marked?'':'gold'))+
+    (e.site===6&&marked&&pendingQuest(s,'blueDate')?action('confirmBlue:'+e.date,'确认调查日'):'')+
     (detail?'<p>'+e.forecast+'</p>':'')+'</div>'
 }
 function scheduleStrip(site){
@@ -59,7 +60,7 @@ function plannerView(){
     '<input maxlength="30" placeholder="例如  去码头赶集" aria-label="日程内容" id="planMemo">'+action('addPlan:'+date,'记下')+'</div>'+
     '<div class="planLinks">'+action(known(date)?'television:'+e.site:'television','收看预报')+action('map','出海地图',false,'gold')+'</div>'
 }
-const locals=[['阿潮','渡船船长',7],['小葵','鱼摊摊主',6],['阿岚','潜水向导',5]]
+const locals=[['阿潮','渡船船长',7],['小葵','鱼摊摊主',6],['阿岚','潜水向导',5],['林伯','退休护林员',8],['艾玛','海洋研究员',10]]
 function gossipView(){
   const i=Number(tab)||0,[name,job,item]=locals[i]
   const date=day(s.time)+(seaEvent(day(s.time)).end<=s.time?1:0)+i,e=seaEvent(date)
@@ -115,6 +116,7 @@ function coastReport(){
 function eventFlag(){
   const e=seaEvent(day(s.time))
   if(s.time>=e.end||s.time<e.start&&!pinned(e.date)||e.site!==s.site&&!pinned(e.date))return ''
+  if(currentEvent(s.site,s.time)&&(s.site===3&&pendingQuest(s,'snow')||s.site===6&&pendingQuest(s,'blue')))return btn('watchSea:'+s.site,'✧ '+e.name+' · 观察','eventFlag')
   const label=s.time<e.start?clock(e.start)+' '+sites[e.site].name:e.name
   return btn(e.site===s.site?'time':'map',(pinned(e.date)?'★ ':'')+label,'eventFlag')
 }
