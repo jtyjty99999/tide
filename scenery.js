@@ -117,7 +117,7 @@ const refreshScenery=(()=>{
   let current='',revision=0,renderer,canvas
   return async function(){
     const land=el('land')
-    const enabled=desktopCoast(view.w,view.h)&&!portraitShore()
+    const enabled=!document.documentElement.hasAttribute('data-hd')&&desktopCoast(view.w,view.h)&&!portraitShore()
     const key=enabled?land.style.backgroundImage:''
     if(key===current)return
     current=key

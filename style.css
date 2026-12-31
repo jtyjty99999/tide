@@ -15,8 +15,10 @@ button:disabled{cursor:default;opacity:.58;filter:grayscale(.55)}
 #game{isolation:isolate;overflow:clip;overflow-anchor:none}
 #sea{image-rendering:pixelated}
 @media(pointer:coarse),(max-width:999px){
-  #land{image-rendering:pixelated}
   .spot .substrate .sprite.sandSigns{--sand-scale:1.05}
+}
+@media (orientation:portrait) and (max-width:1024px){
+  #land[data-site="0"],#coastChart[data-coast^="0/"]{background-image:var(--hd-shore,url(mobile/assets/shore.png))!important;background-size:100% 121%!important}
 }
 #land>canvas{display:block;width:100%;height:100%;image-rendering:auto}
 #scene{cursor:crosshair;isolation:isolate}
@@ -471,7 +473,7 @@ article a{display:block;margin-top:8px;color:#176a73;font-size:13px}
 #house,#interior,#furniture{position:absolute;inset:0}
 #house{z-index:4;background:#472619;--dockH:0px}
 #interior{bottom:var(--dockH);overflow:auto hidden;overscroll-behavior:contain;touch-action:pan-x}
-#room{position:relative;min-width:100%;width:max(580px,calc(150dvh - 1.5 * var(--dockH)));height:100%;background:url(assets/cottage.png) center/100% 100%;image-rendering:pixelated;container-type:size}
+#room{position:relative;min-width:100%;width:max(580px,calc(150dvh - 1.5 * var(--dockH)));height:100%;background:var(--hd-cottage,url(assets/cottage.png)) center/100% 100%;image-rendering:pixelated;container-type:size}
 #room.evening:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 33% 10%,#ffae3222,transparent 32%),radial-gradient(ellipse at 72% 10%,#ffae3230,transparent 32%),#26186342}
 #homeBar{position:absolute;inset:calc(var(--st) + 10px) calc(var(--sr) + 12px) auto calc(var(--sl) + 12px);display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
 #homeBar button{pointer-events:auto}
@@ -499,7 +501,7 @@ article a{display:block;margin-top:8px;color:#176a73;font-size:13px}
 .tankLine{position:absolute;left:2.5%;right:2.5%;top:70%;height:27%;display:flex;gap:1.4%}
 .fishcase{display:flex;flex:1;flex-direction:column;position:relative;min-width:0;gap:0;touch-action:pan-x;filter:drop-shadow(0 .65cqh .25cqh #4e210a66)}
 .fishcase:hover:not(:disabled){filter:brightness(1.1) drop-shadow(0 0 5px #fffdb4)}
-.waterbox{position:relative;isolation:isolate;display:block;overflow:hidden;container-type:size;background:url(assets/aquariums.png) no-repeat;background-size:303% 202%;image-rendering:pixelated}
+.waterbox{position:relative;isolation:isolate;display:block;overflow:hidden;container-type:size;background:var(--hd-aquariums,url(assets/aquariums.png)) no-repeat;background-size:303% 202%;image-rendering:pixelated}
 .habitat0{background-position:.25% .5%}
 .habitat1{background-position:50% .5%}
 .habitat2{background-position:99.75% .5%}
@@ -600,7 +602,7 @@ article a{display:block;margin-top:8px;color:#176a73;font-size:13px}
 
 /* Pacific expedition and harbour supplies */
 .sprite.oceanlife{background-image:url(assets/oceanlife.png)}
-.habitat5,.habitat6{background-image:url(assets/pacific.png);background-size:202% 202%;background-position:0% 100%}
+.habitat5,.habitat6{background-image:var(--hd-pacific,url(assets/pacific.png));background-size:202% 202%;background-position:0% 100%}
 .habitat6{background-position:100% 100%}
 .under .spot .substrate{scale:.92}
 .provision{clip-path:inset(4% 2% 2%);background-image:url(assets/provisions.png);background-size:500% 500%;image-rendering:pixelated}
@@ -685,7 +687,7 @@ body:has(#guide[open]) #panel{animation:none}
 .timber:after{left:63.5%;width:36.5%;clip-path:polygon(0 0,55% 0,55% 36%,83% 36%,83% 56%,92% 56%,92% 36%,100% 36%,100% 100%,0 100%)}
 .timber{position:absolute;inset:0}
 .timber{background:linear-gradient(#a45824,#d87e37 25%,#f9ad59 49%,#c16c30 52%,#b96732 56%,#ee9c4a 59%,#ed9f49) right 46.875% / 16.6% 4% no-repeat}
-#furniture :is(.cupboard,.pegboard,.quilt):before{content:"";position:absolute;inset:0;background:url(assets/cottage.png) var(--cut) no-repeat}
+#furniture :is(.cupboard,.pegboard,.quilt):before{content:"";position:absolute;inset:0;background:var(--hd-cottage,url(assets/cottage.png)) var(--cut) no-repeat}
 #furniture .quilt:before{clip-path:polygon(0 0,9% 0,10% 12%,33% 3%,52% 3%,72% 10%,77% 2%,87% 0,88% 36%,100% 69%,100% 100%,18% 100%,0 70%)}
 #furniture .cupboard:before{clip-path:polygon(0 5%,13% 5%,18% 0,83% 0,88% 5%,100% 5%,100% 100%,0 100%)}
 #furniture .pegboard:before{clip-path:polygon(4% 0,93% 0,93% 57%,100% 57%,100% 100%,0 100%,0 57%,4% 57%)}
@@ -720,7 +722,7 @@ article>.seal,article>.action,article>.pending{display:flex;margin:8px auto}
 .hallTitle span{font-size:13px}
 .panorama{overflow:auto;border:4px solid #593623;border-radius:13px;background:#0e3d55}
 .gallery{height:clamp(285px,49dvh,525px);min-width:540px}
-.gallery.habitat3{background:url(assets/coralHall.webp) center/100% 100%;height:clamp(435px,65dvh,640px)}
+.gallery.habitat3{background:var(--hd-coralHall,url(assets/coralHall.webp)) center/100% 100%;height:clamp(435px,65dvh,640px)}
 .gallery .aquatic{max-width:86px}
 .gallery .swimmer .animal{animation:none}
 .gallery :is(.swimmer,.prawn){animation-name:cruise}
@@ -947,10 +949,10 @@ article>.seal,article>.action,article>.pending{display:flex;margin:8px auto}
 /* 2.0 · The saved journeys, opening comic and grandfather's diary. */
 #profiles,#comic{margin:auto;max-width:none;max-height:none;width:100%;height:100%;border:none;padding:0;overflow:auto;color:var(--ink);overscroll-behavior:contain}
 #profiles[open],#comic[open]{display:flex;padding:calc(var(--st,0px) + 14px) 12px calc(var(--sb,0px) + 16px)}
-#profiles{background:linear-gradient(#14384655,#0d3148ad),url(assets/beach.png) center/cover}
+#profiles{background:linear-gradient(#14384655,#0d3148ad),var(--hd-beach,url(assets/beach.png)) center/cover}
 #profiles::backdrop,#comic::backdrop{background:#163b46}
 .logbook{width:min(650px,100%);margin:auto;background:#fff4d4;border:4px solid #522f20;border-radius:20px;overflow:hidden;box-shadow:0 6px #603627,0 15px 38px #092a3677}
-.jacket{background:linear-gradient(0deg,#112536a6,transparent 78%),url(assets/storyphotos.webp) 100% 0 /200% 300%;aspect-ratio:2.68;display:flex;flex-direction:column;justify-content:end;align-items:start;padding:4%;color:white;text-shadow:0 2px 3px #2b1a11;border-bottom:3px solid var(--ink)}
+.jacket{background:linear-gradient(0deg,#112536a6,transparent 78%),var(--hd-storyphotos,url(assets/storyphotos.webp)) 100% 0 /200% 300%;aspect-ratio:2.68;display:flex;flex-direction:column;justify-content:end;align-items:start;padding:4%;color:white;text-shadow:0 2px 3px #2b1a11;border-bottom:3px solid var(--ink)}
 .jacket strong{font-size:clamp(29px,5vw,44px);letter-spacing:.16em;color:#fff8d8}
 .jacket span{letter-spacing:.12em;font-size:14px}
 .logbook main{padding:15px 4%}
@@ -976,8 +978,8 @@ article>.seal,article>.action,article>.pending{display:flex;margin:8px auto}
 #comic header button{color:#d9dfdb;min-height:36px}
 .panels{display:block;position:relative;width:100%;overflow:hidden;border:6px solid #fff8df;background:#f9e3b6;box-shadow:0 6px 18px #071a2a66;aspect-ratio:2.45;animation:expose .6s ease both}
 .frameArt{display:block;width:100%;background-repeat:no-repeat;pointer-events:none}
-.snapshot{aspect-ratio:2.68;background-image:url(assets/storyphotos.webp);background-size:200% 300%}
-.storyboard{aspect-ratio:1.799;background-image:url(assets/storybook.webp);background-size:200% 200%}
+.snapshot{aspect-ratio:2.68;background-image:var(--hd-storyphotos,url(assets/storyphotos.webp));background-size:200% 300%}
+.storyboard{aspect-ratio:1.799;background-image:var(--hd-storybook,url(assets/storybook.webp));background-size:200% 200%}
 .panels .frameArt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100%,var(--fill));animation:revealPage .9s ease both}
 .panels .snapshot{--fill:112%}
 .panels .storyboard{--fill:108%}
@@ -1186,7 +1188,7 @@ article>.seal,article>.action,article>.pending{display:flex;margin:8px auto}
 #comic header button{flex-shrink:0}
 @media(max-width:360px){.chapterChoice .action{padding-inline:7px}.chapterChoice button{margin-inline:2px}}
 
-.flashback{aspect-ratio:762/506;background-image:url(assets/summer1978.webp)}
+.flashback{aspect-ratio:762/506;background-image:var(--hd-summer1978,url(assets/summer1978.webp))}
 @media(orientation:portrait),(min-height:556px){
   .strip.chapterFilm{width:min(100%,860px,83dvh)}
   .chapterFilm .panels{aspect-ratio:762/506}
@@ -1195,7 +1197,7 @@ article>.seal,article>.action,article>.pending{display:flex;margin:8px auto}
   .chapterFilm .panels .snapshot{--fill:180%}
 }
 
-.homecoming{aspect-ratio:2;background:url(assets/homecoming.webp) center top / 100% 200% no-repeat}
+.homecoming{aspect-ratio:2;background:var(--hd-homecoming,url(assets/homecoming.webp)) center top / 100% 200% no-repeat}
 .homecoming.arrival{background-position:center bottom}
 .photoWell:has(.childhood){aspect-ratio:1.92}
 .panels .homecoming{--fill:120%}
@@ -1229,13 +1231,13 @@ article>.seal,article>.action,article>.pending{display:flex;margin:8px auto}
   .questHud button{min-height:28px;padding:3px 6px}
 }
 .coastArt{aspect-ratio:762/334;background-size:200% 300%}
-.coast2{background-image:url(assets/coast2.webp)}
-.coast3{background-image:url(assets/coast3.webp)}
+.coast2{background-image:var(--hd-coast2,url(assets/coast2.webp))}
+.coast3{background-image:var(--hd-coast3,url(assets/coast3.webp))}
 .photoWell:has(.coastArt){aspect-ratio:2.17}
 .strip.coastFilm .panels{aspect-ratio:762/334}
 .coastFilm .panels .coastArt{--fill:100%}
 .coastFilm .panels .snapshot{--fill:119%}
-.face4{background:url(assets/coast3.webp) 66.8% 100%/456.3% 300% no-repeat}
+.face4{background:var(--hd-coast3,url(assets/coast3.webp)) 66.8% 100%/456.3% 300% no-repeat}
 .hallProject,.hallMemory{padding:12px;background:#fff5d7;border:1px solid #c7a870;border-radius:9px;margin:6px 0 12px}
 .hallProject>b{margin-right:12px}
 .hallMemory{display:flex;gap:14px;align-items:center}
@@ -1249,12 +1251,12 @@ article>.seal,article>.action,article>.pending{display:flex;margin:8px auto}
   .hallMemory .frameArt{width:32%}
 }
 
-.coast4{background-image:url(assets/coast4.webp)}
-.coast5{background-image:url(assets/coast5.webp)}
-.coast6{background-image:url(assets/coast6.webp)}
-.coast7{background-image:url(assets/coast7.webp)}
-.coast8{background-image:url(assets/coast8.webp)}
-.face5{background:url(assets/coast6.webp) 17.5% 0/456.3% 300% no-repeat}
+.coast4{background-image:var(--hd-coast4,url(assets/coast4.webp))}
+.coast5{background-image:var(--hd-coast5,url(assets/coast5.webp))}
+.coast6{background-image:var(--hd-coast6,url(assets/coast6.webp))}
+.coast7{background-image:var(--hd-coast7,url(assets/coast7.webp))}
+.coast8{background-image:var(--hd-coast8,url(assets/coast8.webp))}
+.face5{background:var(--hd-coast6,url(assets/coast6.webp)) 17.5% 0/456.3% 300% no-repeat}
 .volume .chapterLine{font-size:21px;margin:2px 0 12px}
 .volume .chapterLine small{color:var(--sea);font:600 13px/1.7 sans-serif}
 .volume .leaf details>summary{padding:10px 0;color:var(--sea);cursor:pointer}
@@ -1308,15 +1310,15 @@ article>.seal,article>.action,article>.pending{display:flex;margin:8px auto}
 .spot.putStone{z-index:6}.spot.putStone .tip{display:flex;color:#155747;white-space:nowrap;border-color:#277568}
 
 /* Seaside museum. Only the room currently in view needs its panorama. */
-.wing0{background-image:url(assets/museum0.webp)}
-.wing1{background-image:url(assets/museum1.webp)}
-.wing2{background-image:url(assets/museum2.webp)}
-.wing3{background-image:url(assets/museum3.webp)}
-.wing4{background-image:url(assets/museum4.webp)}
-.wing5{background-image:url(assets/museum5.webp)}
-.wing6{background-image:url(assets/museum6.webp)}
-.wing7{background-image:url(assets/museum7.webp)}
-.wing8{background-image:url(assets/museum8.webp)}
+.wing0{background-image:var(--hd-museum0,url(assets/museum0.webp))}
+.wing1{background-image:var(--hd-museum1,url(assets/museum1.webp))}
+.wing2{background-image:var(--hd-museum2,url(assets/museum2.webp))}
+.wing3{background-image:var(--hd-museum3,url(assets/museum3.webp))}
+.wing4{background-image:var(--hd-museum4,url(assets/museum4.webp))}
+.wing5{background-image:var(--hd-museum5,url(assets/museum5.webp))}
+.wing6{background-image:var(--hd-museum6,url(assets/museum6.webp))}
+.wing7{background-image:var(--hd-museum7,url(assets/museum7.webp))}
+.wing8{background-image:var(--hd-museum8,url(assets/museum8.webp))}
 #panel:has(#museumRoom),#paper:has(#museumRoom){
   padding:0;max-height:none;width:100%;height:100%;overflow:hidden;border:0;border-radius:0;box-shadow:none;animation:none;touch-action:auto;background:#102632
 }
@@ -1407,7 +1409,7 @@ article>.seal,article>.action,article>.pending{display:flex;margin:8px auto}
 @media(max-width:400px){.fitPlan button{width:28px;height:28px;font-size:14px}}
 
 /* Voyage notes and the four panels of the homecoming. */
-.reunionArt{aspect-ratio:1.5;background-image:url(assets/reunion.webp);background-size:200% 200%}
+.reunionArt{aspect-ratio:1.5;background-image:var(--hd-reunion,url(assets/reunion.webp));background-size:200% 200%}
 .photoWell:has(.reunionArt){aspect-ratio:1.5}
 .reunionBook .reunionArt{border:6px solid #fff8e6;box-shadow:0 3px 7px #4e2f1f45;transform:rotate(-1deg);margin-top:7px}
 .reunionBook .recto{align-self:center}

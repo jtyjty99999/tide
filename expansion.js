@@ -160,6 +160,11 @@ function sail(from,to){
   const arrive=()=>notify(site.name+' · '+site.hint)
   if(guide.open||reducedMotion())return arrive()
   const g=dialog.querySelector('canvas').getContext('2d')
+  // Keep the original 480 × 246 stage and animate in the same coordinates.
+  const scale=Math.min(2,Math.ceil(window.devicePixelRatio||1))
+  g.canvas.width=480*scale
+  g.canvas.height=246*scale
+  g.setTransform(scale,0,0,scale,0,0)
   const meter=dialog.querySelector('progress')
   const diver=document.createElement('canvas')
   diver.width=diver.height=256

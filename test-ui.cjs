@@ -357,7 +357,16 @@ async function run(){
       const gl=document.createElement('canvas').getContext('webgl2')
       return !!(gl&&(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float')))
     })
-    if(supported){
+    if(await wide.evaluate(()=>document.documentElement.hasAttribute('data-hd'))){
+      await wide.evaluate(()=>{s.site=2;s.time=420;draw()})
+      assert.deepEqual(await wide.evaluate(async()=>{
+        const img=new Image()
+        img.src=getComputedStyle(el('land')).backgroundImage.slice(5,-2)
+        await img.decode()
+        return [img.naturalWidth,img.naturalHeight,el('land').childElementCount]
+      }),[2244,2804,0])
+      console.log('OK: phone package keeps baked 2x scenery on wide screens')
+    }else if(supported){
       const ready=async n=>wide.waitForFunction(n=>{
         const c=el('land').querySelector('canvas')
         return c&&!c.hidden&&c.dataset.coast.startsWith(n+'/')&&c.width===2244&&c.height===2804

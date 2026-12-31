@@ -28,10 +28,10 @@ function icon(name,size=20){
 const money=n=>'<span class="money">'+icon('coin',19)+n.toLocaleString()+'</span>'
 // Whole paintings, shared by the field, map and shop. The mangrove creek
 // has a second registered painting for flood tide, including root reflections.
-const landscapes=['url(assets/beach.png)','url(assets/rockShore.webp)','url(assets/mangrove.webp)',
-  'url(assets/starReef.webp)','url(assets/whaleBay.webp)','url(assets/kelpForest.webp)','url(assets/lavaCape.webp)']
+const landscapes=['var(--hd-beach,url(assets/beach.png))','var(--hd-rockShore,url(assets/rockShore.webp))','var(--hd-mangrove,url(assets/mangrove.webp))',
+  'var(--hd-starReef,url(assets/starReef.webp))','var(--hd-whaleBay,url(assets/whaleBay.webp))','var(--hd-kelpForest,url(assets/kelpForest.webp))','var(--hd-lavaCape,url(assets/lavaCape.webp))']
 function background(n,level=0){
-  const image=n===2&&(level===1||level===2)?'url(assets/mangroveFlood.webp)':landscapes[n]
+  const image=n===2&&(level===1||level===2)?'var(--hd-mangroveFlood,url(assets/mangroveFlood.webp))':landscapes[n]
   return 'background-image:'+image+';background-size:100% 100%'
 }
 // Sprite index, field clue and the gesture used in the close-up.
@@ -151,9 +151,9 @@ function surf(){
   const sparkles=Array.from({length:160},()=>[Math.random(),Math.random(),Math.random()*6.28])
   // Keep the waves in world coordinates. Only allocate the viewport plus
   // 56 CSS pixels on each side, and refresh synchronously on large pans.
-  let last=0,ox=-Infinity,oy=-Infinity,stamp=''
+  let last=0,ox=-Infinity,oy=-Infinity,stamp='',density=1
   const outside=()=>view.x<2*ox||view.y<2*oy||
-    view.x+view.w>2*(ox+canvas.width)||view.y+view.h>2*(oy+canvas.height)
+    view.x+view.w>2*(ox+canvas.width/density)||view.y+view.h>2*(oy+canvas.height/density)
   function changed(){
     return [s.site,phase(s.time),view.w,view.h].join('/')!==stamp||outside()
   }
@@ -174,9 +174,14 @@ function surf(){
       stamp=key
       ox=bound(Math.floor(view.x/2)-28,0,w-cw)
       oy=bound(Math.floor(view.y/2)-28,0,h-ch)
-      if(cw!==canvas.width||ch!==canvas.height){canvas.width=cw;canvas.height=ch}
+      // Double the sample density on small high-DPI screens. Keep the
+      // animated layer below 720k pixels and independent of the HD panorama.
+      density=window.devicePixelRatio>1&&cw*ch<=180000?2:1
+      if(cw*density!==canvas.width||ch*density!==canvas.height){
+        canvas.width=cw*density;canvas.height=ch*density
+      }
       canvas.style.cssText=`left:${2*ox}px;top:${2*oy}px;width:${cw*2}px;height:${ch*2}px`
-      ctx.setTransform(1,0,0,1,-ox,-oy)
+      ctx.setTransform(density,0,0,density,-ox*density,-oy*density)
     }
     ctx.clearRect(ox,oy,cw,ch)
     const right=ox+cw,bottom=oy+ch,portrait=portraitShore()
@@ -188,14 +193,15 @@ function surf(){
       wash.addColorStop(.72,'#00ace896')
       wash.addColorStop(1,'#1bcccbba')
       ctx.fillStyle=wash
-      for(let x=ox-ox%2;x<right;x+=2){
-        const edge=Math.round(line(x/w))
+      const step=2/density
+      for(let x=ox-ox%step;x<right;x+=step){
+        const edge=Math.round(line(x/w)*density)/density
         if(edge<oy-1)continue
-        ctx.fillRect(x,0,2,edge)
+        ctx.fillRect(x,0,step,edge)
         ctx.fillStyle='#b0f6ed88'
-        ctx.fillRect(x,edge-8,2,8)
+        ctx.fillRect(x,edge-8,step,8)
         ctx.fillStyle='#fffff4cd'
-        ctx.fillRect(x,edge-1,2,2)
+        ctx.fillRect(x,edge-1,step,2)
         ctx.fillStyle=wash
       }
     }
@@ -214,12 +220,13 @@ function surf(){
     }
     if(!under){
       ctx.fillStyle='#fffdf1'
+      const step=3/density
       if(!marsh)for(let i=0;i<3;i++){
-        for(let x=ox-ox%3;x<right;x+=3){
+        for(let x=ox-ox%step;x<right;x+=step){
           let y=line(x/w)-9*i
           if(y<oy-2||y>bottom)continue
           ctx.globalAlpha=Math.max(0,Math.sin(x*.16+t+i))*(i?.38:.8)
-          ctx.fillRect(x,Math.round(y),3,1+(i===0?1:0))
+          ctx.fillRect(x,Math.round(y*density)/density,step,1+(i===0?1:0))
         }
       }
       ctx.fillStyle='#85522f'

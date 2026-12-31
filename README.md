@@ -219,9 +219,15 @@
 
 生成桌面版分享包需要 Node.js 和 Python 3，运行 `node share.cjs` 即可。脚本会在本地「分享」目录生成 Play.html 和 ZIP，不读取个人存档。
 
+## 手机高清背景
+
+手机访问 index.html 时，mobile-hd.css 按场景加载 mobile/hd/ 中的高清图。横竖屏月牙湾分别为 3172 × 1984 和 1882 × 3344。其他海域、红树林涨潮、小屋、各水族箱和展厅均为原画宽高的两倍。故事漫画和日记照片约为原画的 1.5 倍，按图格对齐。高像素密度手机上的海浪仍只在视口附近绘制。
+
+手机版单文件只内嵌高清版本，离线可玩，手机无需 WebGL。替换场景原画或修改超分辨率渲染器后，安装 Playwright 和 Chrome，运行 `node scripts/mobile-hd.cjs` 重新生成高清图和样式表。随后按上节打包。用 `node test-mobile-hd.cjs index.html` 和 `node test-mobile-hd.cjs mobile/Play.html` 检查两个入口的实际图片尺寸及横竖屏切换。
+
 ## 电脑端海岸画面
 
-非触控主指针、视口至少 1000 × 560 的电脑会显示更宽的海岸。横屏且支持 WebGL 2 和浮点渲染时，每次切换原画由 `scenery.js` 计算一张宽高各为原图两倍的背景，沿用到原画发生变化。月牙湾输出 3172 × 1984，其余海岸输出 2244 × 2804。分辨率提升来自实时超分辨率处理，原画文件不变。手机、显卡不支持或加载失败时直接显示原画。
+非触控主指针、视口至少 1000 × 560 的电脑会显示更宽的海岸。横屏且支持 WebGL 2 和浮点渲染时，每次切换原画由 `scenery.js` 计算一张宽高各为原图两倍的背景，沿用到原画发生变化。月牙湾输出 3172 × 1984，其余海岸输出 2244 × 2804。分辨率提升来自实时超分辨率处理，原画文件不变。电脑端显卡不支持或加载失败时直接显示原画。手机试玩文件放在电脑上打开也沿用包内高清图。
 
 `coastLayers.js` 移植自 [Anime4K Upscale CNN x2 S](https://github.com/bloc97/Anime4K/blob/master/glsl/Upscale/Anime4K_Upscale_CNN_x2_S.glsl)，文件头保留 MIT 许可。直接双击 index.html 时，浏览器会限制 WebGL 读取本地图片，因此 `desktop/textures/` 也存了一份可由脚本载入的相同图片。替换海岸原画后请运行 `node pack-textures.cjs` 同步这个目录，打包分享文件时会自动同步。静态网站和单文件版会直接使用自身的图片。
 

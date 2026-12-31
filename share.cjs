@@ -13,6 +13,12 @@ const phone = process.argv.includes('--mobile')
 const source = Object.fromEntries(files.map(name => [name, 'assets/'+name+'.png']))
 for(const sheet of ['tideGift','treasures','shoreGirl','museum0','museum1','museum2','museum3','museum4','museum5','museum6','museum7','museum8','coast2','coast3','coast4','coast5','coast6','coast7','coast8','reunion','homecoming','summer1978','storyphotos','storybook','townfolk','weatherlife','gramophone','crabs','prawns','shells','cowries','inshore','lagoon','offshore','reefFish','details','sandcrab','rockShore','mangrove','mangroveFlood','forestFinds','tidalFinds','starReef','whaleBay','kelpForest','lavaCape','coralHall','sandSigns','mudDens','reefDens'])source[sheet]='assets/'+sheet+'.webp'
 Object.assign(source,{shore:'mobile/assets/shore.png'})
+// Embed only one resolution. The phone edition never needs a second GPU pass.
+if(phone){
+  const hd=require('./scripts/mobile-hd.cjs')
+  hd.check()
+  for(const name of hd.sources.keys())source[name]='mobile/hd/'+name+'.webp'
+}
 async function build(){
 const images = {}
 const codec=phone?require('sharp'):null
@@ -26,17 +32,23 @@ for(const [name,file] of Object.entries(source)){
 const embed = `<script>
 const gameImages = {}
 function unpackImage(name,source,progress,type){
-  const data=atob(source), bytes=new Uint8Array(data.length)
-  for(let i=0;i<data.length;i++)bytes[i]=data.charCodeAt(i)
+  let bytes
+  if(Uint8Array.fromBase64)bytes=Uint8Array.fromBase64(source)
+  else{
+    const data=atob(source)
+    bytes=new Uint8Array(data.length)
+    for(let i=0;i<data.length;i++)bytes[i]=data.charCodeAt(i)
+  }
   gameImages[name]=URL.createObjectURL(new Blob([bytes],{type}))
   document.documentElement.style.setProperty('--img-'+name,'url('+gameImages[name]+')')
+  document.currentScript.remove()
   boot.progress(progress,'正在装载海图和图鉴')
 }
 </script>`+Object.entries(images).map(([name,data],i)=>
   `<script>unpackImage('${name}','${data}',${Math.round(2+73*(i+1)/Object.keys(images).length)},'image/${phone||source[name].endsWith('.webp')?'webp':'png'}')</script>`
 ).join('\n')
 function cssAssets(src){
-  return src.replace(/url\(assets\/(\w+)\.(?:png|webp)\)/g, (_, name) => {
+  return src.replace(/url\((?:mobile\/)?assets\/(\w+)\.(?:png|webp)\)/g, (_, name) => {
     if(!images[name])throw Error('Missing asset '+name)
     return 'var(--img-'+name+')'
   })
@@ -48,6 +60,8 @@ for(const name of ['beach','rock','grove','reef','deep','kelp','lava','home','ma
   tracks[name]=match[1]
 }
 const result = read('index.html')
+  .replace('<html lang="zh-CN">',phone?'<html lang="zh-CN" data-hd>':'<html lang="zh-CN">')
+  .replace(/<link rel="stylesheet" href="mobile-hd\.css"[^>]*>/,'')
   .replace('<!-- portable-sound -->',()=>'<script>const gameSound='+JSON.stringify(tracks)+'</script>')
   .replace('<!-- portable-images -->',()=>embed)
   .replace('<link rel="stylesheet" href="style.css">', () => '<style>'+cssAssets(read('style.css'))+'</style>')

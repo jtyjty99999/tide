@@ -39,9 +39,14 @@ async function run(){
     assert.equal(await p.evaluate(async()=>{
       for(let i=4;i<=8;i++){
         const image=new Image()
-        image.src=typeof gameImages==='undefined'?'assets/coast'+i+'.webp':gameImages['coast'+i]
+        const panel=document.createElement('span')
+        panel.className='coastArt coast'+i
+        document.body.append(panel)
+        image.src=getComputedStyle(panel).backgroundImage.slice(5,-2)
+        panel.remove()
         await image.decode()
-        if(image.naturalWidth!==1524||image.naturalHeight!==1002)return false
+        const hd=document.documentElement.hasAttribute('data-hd')||getComputedStyle(document.documentElement).getPropertyValue('--hd-coast'+i)
+        if(image.naturalWidth!==(hd?2286:1524)||image.naturalHeight!==(hd?1503:1002))return false
       }
       return true
     }),true)
