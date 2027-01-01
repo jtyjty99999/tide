@@ -67,7 +67,7 @@ const result = read('index.html')
   .replace('<link rel="stylesheet" href="style.css">', () => '<style>'+cssAssets(read('style.css'))+'</style>')
   .replace('<link rel="stylesheet" href="mobile/mobile.css">', () => '<style>'+cssAssets(read('mobile/mobile.css'))+'</style>')
   .replace(/<script src="(\w+\.js)"><\/script>/g, (_, file) => {
-    if(!['quests.js','expeditions.js','story.js','weather.js','forecast.js','world.js','records.js','journal.js','graphics.js','coastLayers.js','scenery.js','motion.js','wildlife.js','camera.js','house.js','supplies.js','specimens.js','expansion.js','museum.js','soundscape.js','game.js'].includes(file))throw Error(file)
+    if(!['quests.js','expeditions.js','story.js','weather.js','forecast.js','world.js','records.js','journal.js','graphics.js','coastLayers.js','scenery.js','motion.js','wildlife.js','camera.js','house.js','supplies.js','specimens.js','marineMotion.js','expansion.js','museum.js','soundscape.js','game.js'].includes(file))throw Error(file)
     const code = cssAssets(read(file)).replace(/'assets\/(\w+)\.(?:png|webp)'/g, (_, name) => 'gameImages.'+name)
     return '<script>\n'+code+'\n</script>\n'
   })

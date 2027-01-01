@@ -772,7 +772,22 @@ article>.seal,article>.action,article>.pending{display:flex;margin:8px auto}
 #voyage p{margin:0;font-size:14px}
 
 
-.fins{display:block;image-rendering:pixelated;pointer-events:none;background:none}
+/* Keep the still portrait until the first frame has been painted. Extra
+   margin on the canvas lets the ends of legs and antennae leave the cell. */
+.liveArt{display:inline-block;position:relative;flex:none;pointer-events:none}
+.liveArt>.fins{display:none;position:absolute;inset:-6.25%;width:112.5%;height:112.5%;pointer-events:none;image-rendering:auto}
+.liveArt.animated>.sprite{visibility:hidden}
+.liveArt.animated>.fins{display:block}
+.aquatic>.liveArt,.rockWhelk>.liveArt{width:100%!important;height:100%!important;display:block}
+.aquatic .fins,.spot .fins{filter:drop-shadow(0 2px 1px #0b2e4f55)}
+.spot[data-state=dash] .fins{filter:drop-shadow(0 1px 2px #ffe897)}
+.spot.mussel .peek .liveArt+.liveArt{margin:4px 0 0 -6px}
+.shoal .liveArt:first-child{translate:0 9px}
+.peek.exposed:has(.liveArt){animation:none}
+@media(prefers-reduced-motion:reduce){
+  .liveArt.animated>.sprite{visibility:visible}
+  .liveArt.animated>.fins{display:none}
+}
 .aquatic:has(.fins),.spot[data-state] .runner:has(.fins),.spot[data-state] .runner .fins,.aquatic .fins{animation:none!important}
 .gallery .aquatic.featured{outline:2px solid #fff1a1;border-radius:50%}
 @media(prefers-reduced-motion:reduce){.gallery .aquatic{animation:none!important}}
@@ -785,11 +800,7 @@ article>.seal,article>.action,article>.pending{display:flex;margin:8px auto}
 .oysterShelf .habitat{position:absolute;translate:27% 10%}
 .whelkSeat{position:absolute;top:21%;left:27%;width:32px;height:32px;rotate:calc(var(--tilt) * .5);clip-path:inset(0 0 30% 0);pointer-events:none}
 .whelkSeat.revealed{top:3%;left:12%;width:45px;height:45px;clip-path:none}
-.whelkSeat:not(.revealed) .rockWhelk b{display:none}
-.rockWhelk .animal{position:absolute;inset:0;width:100%!important;height:100%!important;transform:rotate(31deg) scaleY(.85);clip-path:polygon(0 0,100% 0,100% 54%,66% 76%,48% 95%,0 100%);filter:drop-shadow(0 2px #241c25)}
-.rockWhelk b{position:absolute;left:20%;top:64%;width:68%;height:15%;background:#b66837;border:1px solid #452f29;border-radius:72% 55% 40% 52%;box-shadow:inset 0 2px #f4b964,0 3px 1px #21191c9e}
-.rockWhelk b:before,.rockWhelk b:after{content:'';position:absolute;bottom:55%;right:0;width:6%;height:160%;background:#d2925b;box-shadow:-1px 0 #532e27;transform-origin:bottom;rotate:41deg}
-.rockWhelk b:after{rotate:-8deg;right:14%;height:120%}
+.rockWhelk .animal{position:absolute;inset:0;width:100%!important;height:100%!important;filter:drop-shadow(0 2px #241c25)}
 #game:has(>#cover:not([hidden])) :is(#scene,#house) *,#game.indoors #scene *,
 #scene .offscreen,#scene .offscreen *,#scene .offscreen:before,#scene .offscreen:after{animation-play-state:paused!important}
 

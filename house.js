@@ -44,7 +44,7 @@ function waterKind(id){
     if(['spire','ear','cone','cowrie','moon','chiton'].includes(species[id].art))return 'snail'
     if([27,30].includes(id))return 'skipper'
     if([10,44,46,53,55,62].includes(id))return 'crawler'
-    if([16,21,22,29,39,41,56,64].includes(id))return 'snail'
+    if([16,21,22,23,29,39,41,56,64,135,154,171,172].includes(id))return 'snail'
     return {鱼类:'swimmer',蟹类:'crawler',虾类:'prawn',贝类:'bivalve'}[species[id].group]
 }
 function aquariumArt(tank){

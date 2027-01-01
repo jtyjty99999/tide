@@ -198,7 +198,7 @@
 - quests.js 管理章节、任务与奖励，story.js 管理三格存档、漫画、日记和居民。执行 `node test-story.cjs` 和 `node test-story-ui.cjs mobile/Play.html` 验证旧档接入、章节触发、交付和结局。
 - weather.js 根据存档种子和简化的游戏日历生成天气及事件，forecast.js 管理海况画面、电视、日历和居民消息。主线可在 s.diaryClues 里加入稳定物种 ID 解锁详细提示。运行 `node test-weather.cjs` 和 `node test-weather-ui.cjs` 检查出没规则和手机流程。
 - records.js 管理个体、日结和收集成就，journal.js 负责对应界面和音乐盒。
-- world.js 管理状态、物种、经济与时间，graphics.js 处理像素图标和海面动态，camera.js 管理地图滚动和小地图，wildlife.js 处理警戒、逃跑、躲藏和场景计时，house.js 管理房间和水族箱，supplies.js 负责小铺、随身道具和厨房，specimens.js 管理图鉴原画索引和地图上的动物轮廓，museum.js 负责馆内行走、展品和修缮，expansion.js 负责水族展厅、交通动画、氧气提示与生物动态绘制，game.js 负责操作、存档和菜单。
+- world.js 管理状态、物种、经济与时间，graphics.js 处理像素图标和海面动态，camera.js 管理地图滚动和小地图，wildlife.js 处理警戒、逃跑、躲藏和场景计时，house.js 管理房间和水族箱，supplies.js 负责小铺、随身道具和厨房，specimens.js 管理图鉴原画索引，marineMotion.js 管理生物关节和动作帧，museum.js 负责馆内行走、展品和修缮，expansion.js 负责水族展厅、交通动画、氧气提示与生物动态绘制，game.js 负责操作、存档和菜单。
 - 运行 `node review-art.cjs mobile/Play.html`，用 Playwright 和本机 Chrome 导出「分享/图鉴校对」分类对照图。新增物种先按 AGENTS.md 检查原画与活动模型。
 - 执行 `node test.cjs` 可检查主要规则和无额外资金的装备成长流程。测试不写入存档。
 - 运行 `node test-saves-ui.cjs mobile/Play.html` 可检查备份往返、空格选择、重复导入和写入失败时的回滚。测试使用独立浏览器环境。
@@ -206,6 +206,12 @@
 - 执行 `node test-journal.cjs` 检查尺寸边界、存档和跨日逻辑。安装 Playwright 和 Chrome 后可执行 `node test-journal-ui.cjs mobile/Play.html` 验证星标、日结、售卖和音乐盒。
 - 装有 Playwright 和 Chrome 时，可执行 `node test-ui.cjs` 检查六段引导、重玩与存档隔离，七口水族箱的切页、家具拖放与收纳、捐赠检索、七个展厅的活动生物、氧气升级与返岸。加上 `mobile/Play.html` 参数可直接测试单文件版。浏览器使用隔离的临时存储。
 - 在装有 Xcode 命令行工具的 Mac 上执行 `./build.sh` 可重新编译打包。运行 `./潮间日记.app/Contents/MacOS/TideDiary --check-game` 可用独立的临时存储检查 WebKit 初始化。
+
+## 生物动作
+
+地图、小屋和博物馆共用图鉴图格。以 128 × 128 图格标注关节，画布四周各留 8 像素给足尖和触须。鱼尾与虾腹按关节传递转角，蟹足根据落脚点计算膝关节，招潮蟹的大螯沿原画轮廓单独转动。减少动态效果或图集尚未就绪时显示静态原画。可见生物共用最多 48 副骨架和 240 帧缓存。
+
+替换图集后运行 `node pack-textures.cjs` 同步本地副本，按图格核对关节位置。运行 `node test-marine-motion.cjs index.html --proof` 检查全部动作，并在「分享/生物动作校对」导出原画和动作帧的并排图。打包后执行 `node test-marine-motion.cjs mobile/Play.html` 检查离线版。
 
 ## 角色步态
 

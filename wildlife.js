@@ -2,7 +2,7 @@
 // Keep live movement out of saves. A patch owns its roots, holes and rocks.
 // Animals move relative to those anchors, including on a resized phone screen.
 const animals=new WeakMap()
-let actors=[],lastFrame=0,elapsed=0
+let actors=[],companions=[],lastFrame=0,elapsed=0
 const minuteMs=5000
 const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
 function behaviour(p){
@@ -16,19 +16,27 @@ function roamingArt(p){
   const kind=behaviour(p)
   if(!kind)return signArt(p)
   const shelter=bedArt(p)
-  const extras=['school','wreck'].includes(p.sign)?'<span class="shoal">'+animal(p.id,26)+animal(p.id,23)+'</span>':''
+  const extras=['school','wreck'].includes(p.sign)?'<span class="shoal">'+livingArt(p.id,26)+livingArt(p.id,23)+'</span>':''
   const size=kind==='rock'?58:kind==='burrow'?42:species[p.id].group==='鱼类'?52:45
   return shelter+extras+(kind==='rock'?'<b class="crack"></b>':'')+'<span class="runner">'+livingArt(p.id,size)+'</span>'+
     (['table','boxer'].includes(p.sign)?'<span class="feelers"></span>':'')
 }
 function bindAnimals(nodes){
-  actors=[]
+  actors=[];companions=[]
   patch(s).forEach((p,i)=>{
     const kind=behaviour(p)
-    if(!kind||!visible(s,p))return
-    if(kind==='rock'&&p.opened&&!auto&&!['peek','dash'].includes(animals.get(p)?.mode))p.opened=false
+    if(!visible(s,p))return
     const node=nodes.get(i)?.node
     if(!node)return
+    // Fish in a small school and exposed shells share the same art, but
+    // are not independent targets and must not enter the escape logic.
+    if(!kind||p.sign==='school'||p.sign==='wreck'){
+      node.querySelectorAll('.peek .fins,.whelkSeat .fins,.shoal .fins').forEach((body,j)=>{
+        companions.push({node,body,id:p.id,seed:i*.37+j*.54,shell:!kind})
+      })
+    }
+    if(!kind)return
+    if(kind==='rock'&&p.opened&&!auto&&!['peek','dash'].includes(animals.get(p)?.mode))p.opened=false
     let a=animals.get(p)
     if(!a){
       p.opened=false
@@ -49,17 +57,19 @@ function bindAnimals(nodes){
 }
 function paintAnimal(a){
   const {node,runner,mode,kind,p,x,y,side}=a
-  if(node.dataset.state===mode&&(mode==='hide'||mode==='rest'))return
+  if(node.dataset.state===mode&&(mode==='hide'||mode==='rest'&&kind==='rock'))return
   if(node.dataset.state!==mode)node.dataset.state=mode
   const buried=mode==='rest'||mode==='hide'
   const retreat=mode==='dash'&&kind!=='rock'?Math.max(0,a.age/a.duration-.72)/.28:0
   const size=buried?.36:mode==='peek'?.88:1-retreat*.72
   const group=species[p.id].group
   const heading=group==='鱼类'?-side:group==='虾类'?(mode==='dash'?side:-side):1
-  const face=a.claw??a.face??heading
+  const topView=a.body&&marineMotion.dorsalView(p.id)
+  const face=topView?1:a.claw??a.face??heading
+  const angle=topView?(a.yaw||0):a.tilt||0
   if(a.body)a.body.style.transform='scaleX('+face+')'
-  runner.style.transform='translate('+x+'px,'+y+'px) rotate('+(a.tilt||0)+'deg) scale('+(a.body?1:face)*size+','+size+')'
-  if(a.body&&mode!=='hide'&&!(mode==='rest'&&kind==='rock'))strokePose(a.body,p.id,a.cycle)
+  runner.style.transform='translate('+x+'px,'+y+'px) rotate('+angle+'deg) scale('+(a.body?1:face)*size+','+size+')'
+  if(a.body&&mode!=='hide'&&!(mode==='rest'&&kind==='rock'))strokePose(a.body,p.id,a.cycle,mode==='dash'?'dash':a.stepping?'move':'idle')
   runner.hidden=mode==='hide'||mode==='rest'&&kind==='rock'
 }
 function moveAnimal(a,mode,x,y,duration){
@@ -175,8 +185,17 @@ function updateAnimal(a,dt,automatic=false,paintRoam=true){
     a.face=(a.turn<0?-1:1)*(.36+.64*Math.abs(a.turn))
     const angle=crab?0:Math.max(-19,Math.min(19,Math.atan2(dy,Math.abs(dx)+.6)*a.side*44))
     a.tilt=(a.tilt||0)+(angle-(a.tilt||0))*blend
-    const stride=crab?11:shrimp?17:32
-    a.cycle=(a.cycle||0)+travelled/stride+dt*(crab?.00004:shrimp?.00046:.00072)
+    a.stepping=travelled>dt*.003
+    if(shrimp&&a.body&&marineMotion.dorsalView(a.p.id)){
+      const yaw=a.stepping?(kick?-1:1)*Math.atan2(dx,Math.abs(dy)+.3)*39:0
+      a.yaw=(a.yaw||0)+(yaw-(a.yaw||0))*blend
+    }
+    // Alternate planted feet with lateral travel, reversing the gait when
+    // the animal turns back. A stopped crab only handles its claws.
+    if(crab){
+      const stride=(kind==='rock'?58:42)*8/(.55*128)
+      a.cycle=(a.cycle||0)+(a.stepping?-dx*(a.claw??1)/stride:dt*.00043)
+    }else a.cycle=(a.cycle||0)+travelled/(shrimp?20:35)+dt*(shrimp?.00055:.00069)
   }
   if(!automatic&&!wearing(s,2)&&(a.mode==='roam'||a.mode==='peek')&&busy&&distanceTo(a)<reach()){flee(a);return}
   if(t===1&&!drawn)switch(a.mode){
@@ -263,6 +282,10 @@ function tick(now){
   const idle=!busy&&!auto&&!view.gesture&&Math.min(view.w,view.h)<560
   const paintRoam=!idle||now>=nextRoamPaint
   if(paintRoam)nextRoamPaint=idle?Math.max(now,nextRoamPaint)+46:now
+  if(paintRoam)for(const a of companions){
+    if(a.node.classList.contains('offscreen')||a.node.dataset.state==='hide')continue
+    strokePose(a.body,a.id,a.seed+now*(a.shell?.00024:.00103))
+  }
   for(const a of actors){
     const x=a.p.x*view.width/100-view.x,y=a.p.y*view.height/100-view.y
     if(x>-120&&x<view.w+120&&y>-120&&y<view.h+120||a.mode==='dash'||a.mode==='peek'||a.mode==='hide')updateAnimal(a,dt,auto,paintRoam)

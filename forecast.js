@@ -226,7 +226,7 @@ function paintSchool(c,t,{w,h,event,underwater,points,scale}){
     if(x<-30||x>w+30||!underwater&&!onWater(x,y,scale))continue
     const size=(event===4?55:17)*(1+.48*k)
     c.globalAlpha=underwater?.31:.4
-    strokePose(shoalStamp,id,t*.9+k)
+    if(!strokePose(shoalStamp,id,t*.9+k))continue
     c.drawImage(shoalStamp,x-size/2,y-size/2,size,size)
   }
   c.globalAlpha=1

@@ -29,17 +29,6 @@ function updateAir(){
   bar.lastChild.textContent='氧气 '+s.air+' / '+airSupply(s)+' 分钟'+(s.air<=30?' !':'')
 }
 
-function illustrate({art:k,color:c,group,id},phase=0,canvas,frame=0){
-  const g=canvas.getContext('2d')
-  // Paint once directly into a blank atlas cell, including clipped fins.
-  g.save()
-  g.translate(frame*52,0)
-  g.beginPath();g.rect(0,0,52,52);g.clip()
-  g.lineJoin='round';g.lineCap='round'
-  drawSpecimen(g,id,group,k,c,phase)
-  g.restore()
-}
-
 // Each hall groups specimens by the same origin as the field guide.
 const halls=['浅沙泻湖','潮池岩岸','热带红树林巨缸','垂直珊瑚礁','深蓝沉船','巨藻森林','熔岩花园']
 const directory={query:'',area:'',group:'',status:''}
@@ -271,54 +260,6 @@ function airWarning(){
   return !el('house').hidden||s.air==null?'':'<p>氧气剩余 '+s.air+' 分钟。等待也会耗氧，耗尽后自动返回月牙湾。</p>'
 }
 
-// Moving versions of the original field guide illustrations.
-const movingPalette={
-  4:'crab 9a5340',5:'fiddle e88631',6:'crab 478a76',7:'swimcrab 598298',
-  8:'shrimp db9858',9:'shrimp 856c54',10:'lobster 428393',12:'bars 878998',13:'spots e56538',14:'bream da5442',
-  18:'stripe 91bcd7',19:'stripe c5b498',20:'shrimp deafa6',24:'spots 7c7862',25:'bars 8f894e',26:'swimcrab 8f5c4d',
-  27:'spots 917649',28:'fiddle e9bd75',30:'spots 746143',32:'clown f48b19',33:'clown 534243',34:'shrimp e84932',
-  35:'pistol e95a53',36:'crab d87747',37:'banner f8c837',38:'stripe 54bcdb',40:'reef 5ee0dc',42:'stripe f4c933',
-  43:'bars b45741',44:'eel 836449',45:'stripe ec9772',46:'flat 86654d',47:'bream dd5240',48:'crab efbb62',
-  49:'spots 959572',50:'bars de795d',51:'bars ad914c',52:'spots 59533c',53:'flat 635346',54:'spider a58145',
-  55:'lobster b54a28',57:'tang fadd0c',58:'disc f2cc58',59:'bars d7b369',60:'stripe 9e8bdb',61:'banner ffc52c',
-  62:'lobster bd5941',63:'pistol c084bd'
-}
-const strokes=new Map()
-function livingArt(id,size){
-  if(id===21)return rockWhelk()
-  if(species[id].group==='贝类'||reducedMotion())return animal(id,size)
-  return `<canvas aria-hidden="true" class="animal fins" width="52" height="52" style="width:${size}px;height:${size}px"></canvas>`
-}
-function strokePose(canvas,id,cycle){
-  if(!canvas)return
-  const frame=Math.floor(cycle*16)&15
-  if(canvas.pose===frame)return
-  canvas.pose=frame
-  if(!strokes.has(id)){
-    const sheet=document.createElement('canvas')
-    sheet.width=52*16;sheet.height=52
-    // A 16-pose sheet costs 169 KiB. Keep at most 48 species (~8 MiB).
-    if(strokes.size>=48){
-      const oldest=strokes.keys().next().value
-      strokes.get(oldest).sheet.width=0
-      strokes.delete(oldest)
-    }
-    strokes.set(id,{sheet,ready:new Set()})
-  }
-  const entry=strokes.get(id)
-  strokes.delete(id);strokes.set(id,entry)
-  const {sheet,ready}=entry
-  if(!ready.has(frame)){
-    const a=species[id]
-    const [art,color]=(movingPalette[id]||'').split(' ')
-    illustrate(a.art?a:{...a,art,color:'#'+color},frame*Math.PI/8,sheet,frame)
-    ready.add(frame)
-  }
-  const ctx=canvas.getContext('2d')
-  ctx.globalCompositeOperation='copy'
-  ctx.drawImage(sheet,frame*52,0,52,52,0,0,52,52)
-}
-
 let aquariumCast=[],lastSwim=0
 let tankResize,tankVisibility
 function clearAquarium(){
@@ -361,7 +302,14 @@ function swimPose(a,dt){
   const t=a.phase,angle=t*Math.PI*2
   let x,y,tilt,face=1,rate
   const group=species[id].group
-  if(kind==='swimmer'||group==='鱼类'&&kind==='crawler'){
+  let mode='move'
+  if(group==='贝类'){
+    // Sessile animals stay anchored. A snail glides on its foot slowly.
+    const crawling=kind==='snail'
+    x=crawling?span*.35*Math.cos(angle):0
+    y=tilt=0
+    rate=crawling?.33:.17
+  }else if(kind==='swimmer'||group==='鱼类'&&kind==='crawler'){
     // A curved return path with a gentle rise on one pass, then a lower glide.
     const theta=angle+.105*Math.sin(3*angle+id)
     const side=Math.sin(theta)
@@ -382,22 +330,26 @@ function swimPose(a,dt){
     const reach=easeStroke(t/.27)+easeStroke((t-.32)/.15)
     x=Math.min(span,kind==='prawn'?11:6)*(.15-.55*reach+1.65*kick-.55*easeStroke((t-.72)/.28))
     y=-(kind==='prawn'?38:11)*kick*(1-easeStroke((t-.56)/.18))
-    tilt=t>.49&&t<.74?-.27*y:1.5*Math.sin(angle*2)
-    rate=t>.49&&t<.56?3.3:t>.74||t<.27?1.6:.38
+    tilt=marineMotion.dorsalView(id)?-26+18*Math.sin(angle):
+      t>.49&&t<.74?-.27*y:1.5*Math.sin(angle*2)
+    mode=t>.49&&t<.56?'dash':t>.74||t<.27?'move':'idle'
+    rate=mode==='dash'?2.45:mode==='move'?1.15:.46
   }else{
     // Short, staggered lateral steps with stationary intervals.
     const k=t*2%1
     const run=.58*easeStroke(k/.3)+.42*easeStroke((k-.43)/.23)
     x=span*(run*2-1)*(t<.5?1:-1)
-    const distance=Math.abs(x-(a.x??x))
-    a.cycle+=distance*.36
-    rate=.045
+    const distance=(x-(a.x??x))*a.tank.unit
+    const stride=Math.max(1,a.tank.unit*parseFloat(node.style.width)*8/(.55*128))
+    a.cycle-=distance/stride
+    mode=Math.abs(distance)<.005?'idle':'move'
+    rate=mode==='idle'?.39:0
     y=distance?Math.sin(a.cycle*12.56)*1.4:0
     tilt=distance?Math.sin(a.cycle*6.28)*2:0
   }
   a.x=x
   a.cycle+=rate*dt
-  strokePose(canvas,id,a.cycle)
+  strokePose(canvas,id,a.cycle,mode)
   const turn=(face<0?-1:1)*(.35+.65*Math.abs(face))
   canvas.style.transform=`scaleX(${turn.toFixed(3)})`
   node.style.transform=`translate(${(x*a.tank.unit).toFixed(2)}px,${y.toFixed(2)}%) rotate(${tilt.toFixed(2)}deg)`

@@ -174,6 +174,7 @@ async function run(){
     assert.equal(total,200)
     const motion=await page.evaluate(async()=>{
       const samples=[]
+      await Promise.all(aquariumCast.map(a=>marineMotion.load(a.id)))
       for(const group of ['鱼类','虾类','蟹类']){
         const a=aquariumCast.find(a=>species[a.id].group===group)
         const poses=new Set(),positions=new Set()
@@ -312,7 +313,8 @@ async function run(){
           if(!url||seen.has(key))throw Error('Duplicate or missing portrait '+a.name)
           seen.add(key);urls.add(url)
         }
-        if(!a.latin||a.group==='贝类')continue
+        if(!a.latin)continue
+        await marineMotion.load(a.id)
         const canvas=document.createElement('canvas')
         canvas.width=canvas.height=52
         const poses=new Set()
@@ -333,7 +335,7 @@ async function run(){
       }))
       if(strokes.size>48)throw Error('Unbounded motion cache')
     })
-    console.log('OK: unique field portraits, decoded sheets, moving silhouettes and motion cache')
+    console.log('OK: unique field portraits, decoded sheets, 200 articulated portraits and motion cache')
     const wide=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:2})
     wide.on('pageerror',err=>errors.push(err.message))
     await wide.goto(entry)

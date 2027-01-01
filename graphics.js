@@ -1,7 +1,7 @@
 'use strict'
 const el=id=>document.getElementById(id)
 const sprite=(id,size=42,src='item',cols=4)=>'<i aria-hidden="true" class="sprite '+src+'" style="width:'+size+'px;height:'+size+'px;background-position:'+(id%cols)*100/(cols-1)+'% '+Math.floor(id/cols)*100/(cols-1)+'%"></i>'
-const animal=(id,size=48)=>id>=65?fieldAnimal(id,size):id>=49?sprite(id-49,size,'animal oceanlife'):id===48?sprite(0,size,'animal portraitArt sandcrab'):sprite(id%16,size,'animal'+(id>=32?' tropics':id>=16?' coastal':''))
+const animal=(id,size=48)=>fieldAnimal(id,size)
 const pixel={
 heart:['..###...###..','. #rrr#.#rrr#.','#rwwrr#rrrrr#','#rwrrrrrrrrr#','#rrrrrrrrrrr#','#rrrrrrrrrrd#','.#rrrrrrrrd#.','..#rrrrrrd#..','...#rrrrd#...','....#rrd#....','.....#d#.....','......#......'],
 coin:['...######...','..#yyyyyo#..','.#ywyyyoyo#.','#ywyoooyyyo#','#yyyowoyyyo#','#yyyoyoyyyo#','#yyyoyoyyyo#','#oyyoyoyyyo#','#oyyoooyyyo#','.#oyyyyyyo#.','..#oooooo#..','...######...'],
@@ -114,15 +114,15 @@ function bedArt(p,site=s.site){
   return '<span class="substrate">'+art+'</span>'
 }
 function rockWhelk(){
-  return '<span class="rockWhelk" aria-hidden="true"><b></b>'+animal(21,44)+'</span>'
+  return '<span class="rockWhelk" aria-hidden="true">'+livingArt(21,44)+'</span>'
 }
 function signArt(p){
   const ground=bedArt(p)
   if(p.id===21)return ground+'<span class="whelkSeat '+(p.opened?'revealed':'')+'">'+rockWhelk()+'</span>'
   if(p.sign==='shine')return animal(p.id,31)+icon('star',19)+icon('star',11)
   if(['hole','slit','trail'].includes(p.sign)&&!p.opened)return ground+'<i class="jet" style="--period:'+(4.1+(p.variant%23)*.13)+'s"></i>'
-  if(p.sign==='mussel')return ground+'<span class="peek">'+animal(p.id,27)+animal(p.id,22)+'</span>'
-  return ground+'<span class="peek '+(p.opened?'exposed':'')+'">'+animal(p.id,p.opened?46:22)+'</span>'
+  if(p.sign==='mussel')return ground+'<span class="peek">'+livingArt(p.id,27)+livingArt(p.id,22)+'</span>'
+  return ground+'<span class="peek '+(p.opened?'exposed':'')+'">'+livingArt(p.id,p.opened?46:22)+'</span>'
 }
 // The two beach paintings have different shore contours. Profiles include
 // the wet sand at the edge of the foam, sampled every 5% of map width.
